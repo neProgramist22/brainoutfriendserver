@@ -1,0 +1,15 @@
+*
+!/.gitattributes
+!/.gitignore
+!/LICENSE
+!/README.md
+!/manifest.json
+!/objects/
+!/objects/*.bin
+!/tools/
+!/tools/build.py
+!/bootstrap/
+!/bootstrap/Update-Client.ps1
+!/bootstrap/Play.cmd
+!/bootstrap/updates.url
+!/BrainOut-Update-Windows.zip

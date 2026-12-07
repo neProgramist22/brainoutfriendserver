@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "files": [
+    {
+      "path": "client/brainout-desktop.jar",
+      "sha256": "2f4f6088dbfbc40508880687a7e7932ff3cd19cab830d9fe6f3f00b0b58e0209",
+      "size": 28139566
+    },
+    {
+      "path": "client/packages/base.zip",
+      "sha256": "d7843a88ce7d5c2f9068ab3357d4073761424d3ca457e034202ccccb8c71a6f6",
+      "size": 39016287
+    },
+    {
+      "path": "client/packages/freeplay.zip",
+      "sha256": "c8397688134e91ed7d32992730a00211b7f1759113ee4113b0fbecfff4829ba1",
+      "size": 17602779
+    },
+    {
+      "path": "client/packages/halloween.zip",
+      "sha256": "f401bba753478ddc0991c37a5a679194c739581948dd8fc2ab3f5c637b8a046f",
+      "size": 654557
+    },
+    {
+      "path": "client/packages/mainmenu.zip",
+      "sha256": "08e6430ee42aca4e8a8c5fa2ab3b358c6ea72af895fe22b9c1235ba4d3f9a6df",
+      "size": 59006779
+    },
+    {
+      "path": "client/packages/sounds.zip",
+      "sha256": "6e84603d0df00c05f12068c835cb63f2221d8f65f894811a9838e46cffc167fb",
+      "size": 29916175
+    }
+  ],
+  "removed": [],
+  "version": "33920a60d41f8d40"
+}
