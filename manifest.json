@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "client/brainout-desktop.jar",
-      "sha256": "50a567a9d491db2d52d713a8188bce502d2b26c3d6bb99f3af6e817f5703f149",
-      "size": 28148750
+      "sha256": "86083271fbab1576799010a9ca5c24668815e3c2283f89816386fb700ff2d6f7",
+      "size": 28148639
     },
     {
       "path": "client/packages/base.zip",
@@ -33,5 +33,5 @@
     }
   ],
   "removed": [],
-  "version": "aeddbacc6d8c98c7"
+  "version": "5b871b94aa852b68"
 }
