@@ -47,10 +47,12 @@ function Fetch([string]$name, [string]$out) {
     if ($script:localDir) { [IO.File]::Copy((Join-Path $script:localDir $name),$out,$true); return }
     $url = "$script:base/$name"
     if ($script:github) { $url += '?ref=client-updates' }
+    $http.Headers['User-Agent']='BrainOut-Friends-Updater'
+    $http.Headers['Accept']='application/vnd.github.raw+json'
     try { $http.DownloadFile($url,$out) }
     catch {
         if (!$script:github -or $http.Headers['Authorization'] -or !$_.Exception.InnerException.Response -or
-            [int]$_.Exception.InnerException.Response.StatusCode -notin @(401,404)) { throw }
+            [int]$_.Exception.InnerException.Response.StatusCode -notin @(401,403,404)) { throw }
         if (!(Get-Command git.exe -ErrorAction SilentlyContinue)) {
             throw 'GitHub не открыл репозиторий. Для закрытого репозитория игроку нужен доступ на чтение и вход через Git for Windows.'
         }
@@ -61,6 +63,8 @@ function Fetch([string]$name, [string]$out) {
         } finally { $env:GIT_TERMINAL_PROMPT=$oldInteractive }
         $password = @($cred | Where-Object { $_ -like 'password=*' } | Select-Object -First 1)
         if (!$password.Count) { throw 'Нет доступа к обновлениям. Проверьте приглашение и войдите через git credential-manager github login.' }
+        $http.Headers['User-Agent']='BrainOut-Friends-Updater'
+        $http.Headers['Accept']='application/vnd.github.raw+json'
         $http.Headers['Authorization']='Bearer '+$password[0].Substring(9)
         $http.DownloadFile($url,$out)
     }
