@@ -1,0 +1,83 @@
+{
+  "dimensions": {
+    "default": {
+      "maps": {
+        "maps/fr-part-first.map": {
+          "position": 1
+        },
+        "maps/fr-part-checkpoint.map": {
+          "position": 2
+        },
+        "maps/fr-part-station.map": {
+          "position": 4
+        },
+        "maps/fr-part-bridge.map": {
+          "position": 5
+        },
+        "maps/fr-part-garage.map": {
+          "position": 6
+        },
+        "maps/fr-part-un.map": {
+          "position": 7
+        },
+        "maps/fr-part-building.map": {
+          "position": 8
+        },
+        "maps/fr-part-gas.map": {
+          "position": 10
+        },
+        "maps/fr-part-building-2.map": {
+          "position": 11
+        },
+        "maps/fr-part-bank.map": {
+          "position": 12
+        },
+        "maps/fr-part-btr.map": {
+          "position": 13
+        },
+        "maps/fr-part-shop.map": {
+          "position": 14
+        },
+        "maps/fr-part-bunker.map": {
+          "position": 15
+        },
+        "maps/fr-part-forest-1.map": {
+          "position": 3
+        },
+        "maps/fr-part-forest-3.map": {
+          "position": 9
+        },
+        "maps/fr-loop-left.map": {
+          "position": 0
+        },
+        "maps/fr-loop-right.map": {
+          "position": 16
+        }
+      },
+      "custom": {
+        "parallax": "parr-freeplay"
+      }
+    },
+    "intro": {
+      "maps": {
+        "maps/fr-intro.map": {}
+      },
+      "custom": {
+        "parallax": "parr-freeplay"
+      }
+    },
+    "forest": {
+      "maps": {
+        "maps/fr-part-forest-2.map": {
+          "position": 0
+        },
+        "maps/fr-part-tower.map": {
+          "position": 1
+        }
+      },
+      "custom": {
+        "parallax": "parr-freeplay-forest"
+      }
+    }
+  }
+}

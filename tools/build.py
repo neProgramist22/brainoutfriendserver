@@ -52,4 +52,7 @@ def build(game):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("game", type=Path)
-    build(parser.parse_args().game.resolve())
+    from assemble import assemble
+    game = parser.parse_args().game.resolve()
+    build(game)
+    assemble(game)

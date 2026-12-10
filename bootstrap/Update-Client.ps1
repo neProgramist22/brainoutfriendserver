@@ -7,6 +7,12 @@ $work = Join-Path $state 'transaction'
 $journal = Join-Path $work 'journal.json'
 $lock = $null
 $http = $null
+function FileDigest([string]$path) {
+    $stream=[IO.File]::OpenRead($path)
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace("-","") }
+    finally { $stream.Dispose(); $sha.Dispose() }
+}
 function PlainPath([string]$path) {
     if (Test-Path -LiteralPath $path) {
         if ((Get-Item -Force -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint) {
@@ -102,7 +108,7 @@ try {
         $dest=GamePath $f.path
         if ($seen.ContainsKey($f.path) -or $f.sha256 -cnotmatch '^[a-f0-9]{64}$' -or [long]$f.size -le 0) { throw 'Некорректная запись обновления' }
         $seen[$f.path]=$true
-        if ([IO.File]::Exists($dest) -and (Get-Item -LiteralPath $dest).Length -eq $f.size -and (Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash -eq $f.sha256) { continue }
+        if ([IO.File]::Exists($dest) -and (Get-Item -LiteralPath $dest).Length -eq $f.size -and (FileDigest $dest) -eq $f.sha256) { continue }
         $changes+=@{path=$f.path; existed=[IO.File]::Exists($dest); sha=$f.sha256; size=$f.size}
     }
     foreach ($required in 'client/brainout-desktop.jar','client/packages/base.zip','client/packages/freeplay.zip','client/packages/mainmenu.zip') {
@@ -123,7 +129,7 @@ try {
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file))
         Write-Host "Загрузка $($item.path)"
         Fetch ('objects/'+$item.sha+'.bin') $file
-        if ((Get-Item -LiteralPath $file).Length -ne $item.size -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $item.sha) {throw 'Контрольная сумма файла не совпала'}
+        if ((Get-Item -LiteralPath $file).Length -ne $item.size -or (FileDigest $file) -ne $item.sha) {throw 'Контрольная сумма файла не совпала'}
     }
     $text=@{changes=$changes}|ConvertTo-Json -Depth 4
     [IO.File]::WriteAllText("$journal.tmp",$text)

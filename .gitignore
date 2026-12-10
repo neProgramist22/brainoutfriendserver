@@ -13,3 +13,17 @@
 !/bootstrap/Play.cmd
 !/bootstrap/updates.url
 !/BrainOut-Update-Windows.zip
+!/bootstrap/Launcher.java
+!/bootstrap/Launcher.class
+!/player/
+!/player/**
+!/server/
+!/server/**
+**/accounts/
+**/Invitations/
+**/account.txt
+**/key.sha256
+**/*.log
+**/settings.json
+**/.brainout-update/
+!/tools/assemble.py
