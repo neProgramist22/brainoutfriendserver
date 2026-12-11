@@ -7,6 +7,7 @@ $state = Join-Path $root '.brainout-update'
 $work = Join-Path $state 'transaction'
 $journal = Join-Path $work 'journal.json'
 $lock = $null
+$script:nonce = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
 $ManifestModulus = 'kwpQkB2D7m2bMUYJK1n5RVjdniMlcRAcRsy7nZcaGjb7sxSNOgCcuEGpadX8+IUz6I1CQt+BeSkNZSc1gnVMD/T60Nl0s2Yc7UiKJTqLTFYfMVLiJY7RdYFh9NnUIqp4rtsfbEEYyO/cjfIgfMzOAqx8TN6ZTR1wiHMehQZHgA7+gZXr/adGLbWt18ndFgeFCDvt8gJw7HRbFgMypw7nv9NMhdXe/ioPzN56XPNW/hVuu+xvP4qGkaYMsRYeBWpzdLNJcCb9hQRHEHZeDDvYjKP1AhqQ2AxVcTecryp+GKhkOK7Qoif7ywe9T7/4ngYH55crtPd/cPXC43WJfMw2zw=='
 $ManifestExponent = 'AQAB'
 
@@ -68,6 +69,9 @@ function Fetch([string]$name, [string]$out) {
     }
 
     $url = "$script:base/$name"
+    if ($name -eq 'manifest.json' -or $name -eq 'manifest.json.sig') {
+        $url += "?t=$script:nonce"
+    }
     $request = [Net.HttpWebRequest]::Create($url)
     $request.UserAgent = 'BrainOut-Friends-Updater'
     $request.Accept = 'application/vnd.github.raw+json'
