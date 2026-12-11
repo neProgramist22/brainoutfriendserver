@@ -78,11 +78,21 @@ def main():
 
     referenced = set()
     errors = 0
+    assembled = PLAYER.is_dir()
 
     for item in manifest.get("files", []):
-        path = PLAYER / item["path"]
         obj = OBJECTS / (item["sha256"] + ".bin")
 
+        if not obj.is_file():
+            errors += fail(f"missing object: {item['sha256']}")
+        elif digest(obj) != item["sha256"]:
+            errors += fail(f"damaged object: {item['sha256']}")
+        referenced.add(item["sha256"])
+
+        if not assembled:
+            continue
+
+        path = PLAYER / item["path"]
         if not path.is_file():
             errors += fail(f"missing player file: {item['path']}")
             continue
@@ -90,11 +100,6 @@ def main():
             errors += fail(f"size mismatch: {item['path']}")
         if digest(path) != item["sha256"]:
             errors += fail(f"hash mismatch: {item['path']}")
-        if not obj.is_file():
-            errors += fail(f"missing object: {item['sha256']}")
-        elif digest(obj) != item["sha256"]:
-            errors += fail(f"damaged object: {item['sha256']}")
-        referenced.add(item["sha256"])
 
     for extra in OBJECTS.glob("*.bin"):
         if extra.stem not in referenced:
@@ -102,21 +107,31 @@ def main():
 
     for name in BOOTSTRAP_COPIES:
         source = ROOT / "bootstrap" / name
+        if not source.is_file():
+            errors += fail(f"missing bootstrap file: {name}")
+            continue
+        if not assembled:
+            continue
         copy = PLAYER / name
-        if not source.is_file() or not copy.is_file() or digest(source) != digest(copy):
+        if not copy.is_file() or digest(source) != digest(copy):
             errors += fail(f"bootstrap copy differs: {name}")
 
     version = manifest["version"].strip() + "\n"
-    for name in ("player/build-version.txt", "server/build-version.txt"):
-        path = ROOT / name
-        if not path.is_file() or path.read_text("utf-8") != version:
-            errors += fail(f"build version missing or stale: {name}")
+    if assembled:
+        for name in ("player/build-version.txt", "server/build-version.txt"):
+            path = ROOT / name
+            if not path.is_file() or path.read_text("utf-8") != version:
+                errors += fail(f"build version missing or stale: {name}")
 
     if errors:
         print(f"{errors} error(s)")
         return 1
 
-    print("Repository OK: manifest, objects, bootstrap and build version match")
+    if assembled:
+        print("Repository OK: manifest, objects, bootstrap and build version match")
+    else:
+        print("Repository OK: manifest, signature and objects match "
+              "(player is not assembled, copy checks skipped)")
     return 0
 
 

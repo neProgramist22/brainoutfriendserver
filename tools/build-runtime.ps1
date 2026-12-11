@@ -1,6 +1,6 @@
-param(
+﻿param(
     [string]$Jdk = "",
-    [string]$Out = "runtime-min"
+    [string]$Out = ""
 )
 
 $ErrorActionPreference = 'Stop'
@@ -10,19 +10,24 @@ if (!$Jdk) {
 }
 
 if (!$Jdk -or !(Test-Path -LiteralPath (Join-Path $Jdk 'bin/jlink.exe'))) {
-    throw 'Укажите полный JDK с jmods: tools/build-runtime.ps1 -Jdk "C:\Program Files\Java\jdk-11"'
+    throw 'A full JDK with jmods is required: tools/build-runtime.ps1 -Jdk "C:\Program Files\Java\jdk-11"'
 }
 
 $jmods = Join-Path $Jdk 'jmods'
 if (!(Test-Path -LiteralPath $jmods)) {
-    throw "В $Jdk нет папки jmods. Нужен полный JDK, а не JRE."
+    throw "No jmods in $Jdk. Point -Jdk to a full JDK, not a JRE."
 }
 
-$modules = 'java.base,java.desktop,java.logging,java.prefs,jdk.unsupported,jdk.crypto.ec,jdk.charsets'
-$target = Join-Path (Get-Location) $Out
+if (!$Out) {
+    $Out = Join-Path (Split-Path $PSScriptRoot -Parent) 'runtime'
+} elseif (![IO.Path]::IsPathRooted($Out)) {
+    $Out = Join-Path (Get-Location) $Out
+}
 
-if (Test-Path -LiteralPath $target) {
-    Remove-Item -LiteralPath $target -Recurse -Force
+$modules = 'java.base,java.desktop,java.logging,java.prefs,java.sql,jdk.unsupported,jdk.crypto.ec,jdk.charsets,jdk.httpserver,jdk.zipfs'
+
+if (Test-Path -LiteralPath $Out) {
+    Remove-Item -LiteralPath $Out -Recurse -Force
 }
 
 & (Join-Path $Jdk 'bin/jlink.exe') `
@@ -32,7 +37,11 @@ if (Test-Path -LiteralPath $target) {
     --strip-debug `
     --compress=2 `
     --add-modules $modules `
-    --output $target
+    --output $Out
 
-Write-Host "Готово: $target"
-Write-Host 'Проверьте клиент и сервер, затем замените player/runtime и server/runtime.'
+if ($LASTEXITCODE -ne 0) {
+    throw "jlink failed with exit code $LASTEXITCODE"
+}
+
+$size = (Get-ChildItem -LiteralPath $Out -Recurse -File | Measure-Object Length -Sum).Sum
+Write-Host ("Runtime: {0} ({1:N1} MB)" -f $Out, ($size / 1MB))

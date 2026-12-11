@@ -4,7 +4,7 @@
 
 ## Скачать
 
-Не скачивайте весь репозиторий через **Code → Download ZIP**: там лежат сервер, история обновлений и служебные файлы, которые игроку не нужны.
+Не скачивайте весь репозиторий через **Code → Download ZIP**: там лежат исходники, серверные файлы, история обновлений и служебные файлы, которые игроку не нужны.
 
 Готовые архивы находятся в [Releases](https://github.com/neProgramist22/brainoutfriendserver/releases/latest):
 
@@ -83,11 +83,14 @@ log.keep=3
 
 ## Разработчику
 
-- Python 3.11+.
+- Python 3.11+ и JDK 11.
+- Исходники: `src/`, инструкция по сборке — `SOURCE.md`.
+- `player` и `server/runtime` не хранятся в git: клиент собирается из `objects/` по манифесту, сервер — из папки `server/`.
 - Подпись манифеста: `manifest.json.sig` создаётся ключом, публичная часть уже в лаунчере/апдейтере.
-- Сборка: `python tools/build.py <папка-игры>`.
+- Сборка клиентского обновления: `python tools/build.py <папка-игры>`.
 - Проверка перед выпуском: `python tools/check.py`.
 - Урезанная среда выполнения: `tools/build-runtime.ps1` (нужен полный JDK с `jmods`).
+- Сборка архивов: `python tools/assemble-release.py runtime`.
 - Подпись обновлений: `manifest.json.sig`; приватный ключ храните вне репозитория.
 - Релиз: поставьте тег `v*` и отправьте его в GitHub — workflow соберёт `BrainOut-Player.zip`, `BrainOut-Server.zip` и контрольные суммы.
 
