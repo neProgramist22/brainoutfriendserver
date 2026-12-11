@@ -1640,6 +1640,10 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
     private void give(ConsumableContainer inventory,String dimension,String id,int amount) {
         Content c = BrainOutServer.ContentMgr.get(id);
+        if (c == null) {
+            if (Log.INFO) Log.info("Skipping unknown content: " + id);
+            return;
+        }
         if (c instanceof Instrument) {
             Instrument instrument = (Instrument)c;
             InstrumentData data = instrument.getData(dimension);

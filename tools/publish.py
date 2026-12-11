@@ -53,15 +53,16 @@ def check_key(key, java, signer_dir):
             raise SystemExit(f"Signing key does not match the public key in {updater.relative_to(ROOT)}")
 
 
-def check_clean(allow_dirty):
-    foreign = []
-    for line in git("status", "--porcelain").splitlines():
-        path = line[3:]
-        if not any(path == p or path.startswith(p) for p in RELEASE_PATHS):
-            foreign.append(line)
-    if foreign and not allow_dirty:
-        raise SystemExit("Uncommitted changes outside the release files:\n" + "\n".join(foreign) +
-                         "\nCommit or stash them, or pass --allow-dirty.")
+def check_clean():
+    dirty = git("status", "--porcelain").splitlines()
+    if dirty:
+        raise SystemExit("Commit or stash all changes before publishing:\n" + "\n".join(dirty))
+
+
+def check_identity():
+    for key in ("user.name", "user.email"):
+        if subprocess.run(["git", "config", key], cwd=ROOT, capture_output=True).returncode != 0:
+            raise SystemExit(f"git {key} is not set; run: git config {key} VALUE")
 
 
 def main():
@@ -73,7 +74,6 @@ def main():
     parser.add_argument("--java", default=os.environ.get("BRAINOUT_JAVA", "java"))
     parser.add_argument("--javac", default=os.environ.get("BRAINOUT_JAVAC", "javac"))
     parser.add_argument("--push", action="store_true", help="push the branch and the tag to GitHub")
-    parser.add_argument("--allow-dirty", action="store_true")
     args = parser.parse_args()
 
     if not TAG.fullmatch(args.tag):
@@ -87,7 +87,8 @@ def main():
         raise SystemExit("The signing key must be outside the repository")
     if args.tag in git("tag", "--list").split():
         raise SystemExit(f"Tag {args.tag} already exists")
-    check_clean(args.allow_dirty)
+    check_clean()
+    check_identity()
 
     with tempfile.TemporaryDirectory() as temp:
         run(args.javac, "-encoding", "UTF-8", "-d", temp, TOOLS / "ManifestSigner.java")

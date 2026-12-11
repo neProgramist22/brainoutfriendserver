@@ -1,4 +1,4 @@
-﻿*
+*
 !/.gitattributes
 !/.gitignore
 !/LICENSE
@@ -48,3 +48,12 @@ dist/
 /server/Invitations/
 !/server-manifest.json
 !/server-manifest.json.sig
+
+# local runtime state and editor leftovers
+.brainout-update/
+**/.brainout-update/
+**/console-command.txt
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store

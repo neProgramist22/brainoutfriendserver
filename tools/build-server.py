@@ -12,8 +12,16 @@ if sys.version_info < (3, 11):
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = ROOT / "server"
 
-EXCLUDED_DIRS = {"runtime", "accounts", "backups", "Invitations", "__pycache__"}
-EXCLUDED_NAMES = {"Start-Server.cmd", "Update-Server.ps1", "updates.url", "build-version.txt", "settings.json"}
+EXCLUDED_DIRS = {"runtime", "accounts", "backups", "Invitations", "__pycache__", ".brainout-update"}
+EXCLUDED_NAMES = {"Start-Server.cmd", "Update-Server.ps1", "updates.url", "build-version.txt", "settings.json",
+                  "console-command.txt", "Thumbs.db", ".DS_Store"}
+EXCLUDED_SUFFIXES = {".log", ".tmp", ".bak"}
+
+
+def is_managed(relative):
+    if any(part in EXCLUDED_DIRS for part in relative.parts[:-1]):
+        return False
+    return relative.name not in EXCLUDED_NAMES and relative.suffix not in EXCLUDED_SUFFIXES
 
 
 def digest(path):
@@ -23,14 +31,8 @@ def digest(path):
 
 def managed_files():
     for path in sorted(SERVER.rglob("*")):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(SERVER)
-        if any(part in EXCLUDED_DIRS for part in relative.parts[:-1]):
-            continue
-        if path.name in EXCLUDED_NAMES or path.suffix == ".log":
-            continue
-        yield relative.as_posix(), path
+        if path.is_file() and is_managed(path.relative_to(SERVER)):
+            yield path.relative_to(SERVER).as_posix(), path
 
 
 def build(sign_key, signer_dir, java):

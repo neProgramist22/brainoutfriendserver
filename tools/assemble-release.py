@@ -21,8 +21,13 @@ SERVER_IGNORE = {
     "accounts",
     "backups",
     "Invitations",
+    ".brainout-update",
     "build-version.txt",
+    "console-command.txt",
+    "Thumbs.db",
+    ".DS_Store",
 }
+SERVER_IGNORE_SUFFIXES = (".log", ".tmp", ".bak")
 
 
 def digest(path):
@@ -46,7 +51,7 @@ def ignore_local(folder, names):
 
     for name in names:
         path = Path(folder) / name
-        if name in SERVER_IGNORE or name.endswith(".log") or name == "settings.json":
+        if name in SERVER_IGNORE or name.endswith(SERVER_IGNORE_SUFFIXES) or name == "settings.json":
             ignored.add(name)
         elif path.is_dir() and name == "__pycache__":
             ignored.add(name)
@@ -105,7 +110,8 @@ def main():
     server = dist / "server"
     shutil.copytree(source_server, server, ignore=ignore_local)
     shutil.copytree(runtime, server / "runtime")
-    (server / "build-version.txt").write_text(version + "\n", "utf-8")
+    server_manifest = json.loads((ROOT / "server-manifest.json").read_text("utf-8"))
+    (server / "build-version.txt").write_text(server_manifest["version"] + "\n", "utf-8")
 
     make_zip(player, dist / "BrainOut-Player.zip")
     make_zip(server, dist / "BrainOut-Server.zip")

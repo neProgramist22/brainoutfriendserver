@@ -18,7 +18,7 @@ function Wait-Exit([int]$processId, [int]$seconds) {
 }
 
 function Send-Command([string]$command) {
-    Add-Content -LiteralPath $control -Value $command -Encoding UTF8
+    [IO.File]::AppendAllText($control, $command + "`n", [Text.UTF8Encoding]::new($false))
 }
 
 $server = Find-Server

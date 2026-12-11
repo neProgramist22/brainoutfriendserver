@@ -68,7 +68,7 @@ public class ServerInput implements Runnable
 
                 for (String line : lines)
                 {
-                    final String input = line.trim();
+                    final String input = line.replace("\uFEFF", "").trim();
 
                     if (input.isEmpty())
                     {

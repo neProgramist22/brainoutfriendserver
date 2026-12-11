@@ -1,4 +1,6 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([switch]$CheckOnly)
+
+$ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $state = Join-Path $root '.brainout-update'
 $work = Join-Path $state 'server-transaction'
@@ -34,6 +36,17 @@ function Recover {
         }
     }
     [IO.File]::Delete($journal)
+}
+
+function Resolve-Base([string]$owner, [string]$repo, [string]$branch) {
+    $headers = @{ 'User-Agent' = 'BrainOut-Server-Updater'; 'Accept' = 'application/vnd.github+json' }
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        $commit = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$repo/commits/$branch" -Headers $headers -TimeoutSec 20
+    } catch {
+        return $null
+    }
+    return "https://raw.githubusercontent.com/$owner/$repo/$($commit.sha)"
 }
 
 function Fetch([string]$name, [string]$out) {
@@ -85,8 +98,12 @@ try {
     $source = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'updates.url')).Trim()
     $script:localDir = $null
     $script:base = $null
-    if ($source -match '^https://raw\.githubusercontent\.com/.+') {
-        $script:base = $source.TrimEnd('/')
+    if ($source -match '^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/?$') {
+        $script:base = Resolve-Base $Matches[1] $Matches[2] $Matches[3]
+        if (!$script:base) {
+            Write-Host 'GitHub недоступен, сервер запускается без обновления.'
+            exit 2
+        }
     } elseif ([IO.Path]::IsPathRooted($source)) {
         $script:localDir = $source
     } else {
