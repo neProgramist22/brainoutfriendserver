@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $java = Join-Path $root 'runtime\bin\java.exe'
 $control = Join-Path $root 'server\console-command.txt'
