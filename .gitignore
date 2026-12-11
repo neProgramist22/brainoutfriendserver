@@ -21,9 +21,17 @@
 !/server/**
 **/accounts/
 **/Invitations/
+**/backups/
 **/account.txt
 **/key.sha256
+**/server-address.txt
+**/launcher.properties
 **/*.log
 **/settings.json
 **/.brainout-update/
 !/tools/assemble.py
+!/tools/check.py
+!/tools/build-runtime.ps1
+!/.github/
+!/.github/**
+**/backups/
