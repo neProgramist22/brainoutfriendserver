@@ -639,7 +639,7 @@ public class PlayerClient extends Client
             {
                 case none:
                 {
-                    if (msg.version.equals(Version.VERSION))
+                    if (Version.VERSION.equals(msg.version))
                     {
                         if (BrainOut.OnlineEnabled())
                         {

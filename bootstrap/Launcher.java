@@ -207,6 +207,7 @@ public class Launcher
         Process update = new ProcessBuilder("powershell.exe", "-NoProfile",
             "-ExecutionPolicy", "Bypass", "-Command",
             "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); & './Update-Client.ps1'; exit $LASTEXITCODE")
+            .directory(root.toFile())
             .redirectErrorStream(true).start();
 
         String last = "";

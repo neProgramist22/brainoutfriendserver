@@ -1,5 +1,6 @@
 package com.desertkun.brainout.mode.freeplay;
 
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.desertkun.brainout.BrainOutServer;
@@ -18,6 +19,8 @@ public class TaskBankGuard extends Task {
     private boolean entry;
     private float scan;
     private ActiveData post;
+    private ActiveData crossing;
+    private String crossingDimension;
 
     public TaskBankGuard(TaskStack stack) { super(stack); }
     public void enterBank() { entry=true; }
@@ -34,6 +37,28 @@ public class TaskBankGuard extends Task {
             door.getComponent(ServerPortalComponentData.class).enter(null,getPlayerData());
         } else if(!getController().isFollowing(door)) {
             getController().follow(door,null,getController()::stopFollowing,null,1.3f);
+        }
+    }
+
+    private ActiveData randomBunkerDoor() {
+        Array<ActiveData> doors = new Array<>();
+        for (ActiveData a : getMap().getActives().values()) {
+            if (!(a instanceof PortalData) || distance(a, getPlayerData()) < 9) continue;
+            ServerPortalComponentData sp = a.getComponent(ServerPortalComponentData.class);
+            PortalData other = sp == null ? null : sp.getOtherPortal();
+            if (other != null && other.getDimension().startsWith("fr-part-bunker-")) doors.add(a);
+        }
+        return doors.size > 0 ? doors.random() : null;
+    }
+
+    private void goThrough(ActiveData door) {
+        if (distance(getPlayerData(), door) < 5f) {
+            door.getComponent(ServerPortalComponentData.class).enter(null, getPlayerData());
+        } else if (!getController().isFollowing(door)) {
+            getController().follow(door, null, () -> {
+                getController().stopFollowing();
+                crossing = null;
+            }, null, 1.3f);
         }
     }
 
@@ -72,6 +97,10 @@ public class TaskBankGuard extends Task {
             return;
         }
 
+        if(crossing!=null){
+            if(dim.equals(crossingDimension)){goThrough(crossing);return;}
+            crossing=null;
+        }
         if(outside && entry){cross("door-bank-1");return;}
         if(outside && post==null)post=getMap().getActiveForTag_(Constants.ActiveTags.PORTAL,
             a->a instanceof PortalData && "door-bank-1".equals(((PortalData)a).getTag()));
@@ -83,6 +112,7 @@ public class TaskBankGuard extends Task {
             boolean local=p.getMap()==getMap();
             if(!local && (outside || !p.getDimension().startsWith(bunker?"fr-part-bunker":"fr-part-bank")))continue;
             if(outside && (post==null || distance(post,p)>40*40))continue;
+            if(bunker && !(local && getController().checkVisibility(p,55,null)))continue;
             float d=local?distance(p,getPlayerData()):Float.MAX_VALUE/2;
             if(d<best){best=d;target=p;}
         }
@@ -91,6 +121,15 @@ public class TaskBankGuard extends Task {
                 if(post!=null && distance(post,getPlayerData())>9*9 && !getController().isFollowing(post))
                     getController().follow(post,null,getController()::stopFollowing,null);
             } else if(!getController().isFollowingAnything()){
+                if(bunker && MathUtils.randomBoolean(0.3f)){
+                    ActiveData door=randomBunkerDoor();
+                    if(door!=null){
+                        crossing=door;
+                        crossingDimension=dim;
+                        goThrough(door);
+                        return;
+                    }
+                }
                 Array<ActiveData> points=new Array<>();
                 for(ActiveData a:getMap().getActives().values())
                     if((a instanceof PortalData || a instanceof ItemData) && distance(a,getPlayerData())>9)points.add(a);

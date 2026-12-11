@@ -1,4 +1,4 @@
-*
+﻿*
 !/.gitattributes
 !/.gitignore
 !/LICENSE
@@ -14,7 +14,6 @@
 !/bootstrap/updates.url
 !/bootstrap/Launcher.java
 !/bootstrap/Launcher.class
-!/BrainOut-Update-Windows.zip
 !/tools/
 !/tools/*.py
 !/tools/*.ps1

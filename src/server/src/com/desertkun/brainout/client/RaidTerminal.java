@@ -47,8 +47,14 @@ final class RaidTerminal {
         if(owner==null || profile==null){request.error(id,"Нет инвентаря.");return;}
         ConsumableContainer inv=owner.getConsumableContainer();
         JSONObject wallet=client.getProfile().economy;
-        BigInteger rub=new BigInteger(wallet.optString("rub",String.valueOf(client.getProfile().getInt("ru",0))));
-        BigInteger tokens=new BigInteger(wallet.optString("tokens","0"));
+        BigInteger rub;
+        BigInteger tokens;
+        try {
+            rub=new BigInteger(wallet.optString("rub",String.valueOf(client.getProfile().getInt("ru",0))));
+            tokens=new BigInteger(wallet.optString("tokens","0"));
+        } catch (NumberFormatException e) {
+            request.error(id,"Баланс повреждён, обратитесь к хосту.");return;
+        }
         String op=args.optString("op","list");
         JSONObject result=new JSONObject();
         if(!op.equals("list")) {
