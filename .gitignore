@@ -46,3 +46,5 @@ dist/
 /server/server/backups/
 /server/backups/
 /server/Invitations/
+!/server-manifest.json
+!/server-manifest.json.sig
