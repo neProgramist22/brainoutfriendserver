@@ -30,6 +30,8 @@
 **/settings.json
 **/.brainout-update/
 !/tools/assemble.py
+!/manifest.json.sig
+!/tools/ManifestSigner.java
 !/tools/check.py
 !/tools/build-runtime.ps1
 !/.github/

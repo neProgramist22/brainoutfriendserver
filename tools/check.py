@@ -26,6 +26,9 @@ def main():
     if not manifest_path.is_file():
         return fail("manifest.json is missing")
 
+    if not (ROOT / "manifest.json.sig").is_file():
+        return fail("manifest.json.sig is missing")
+
     manifest = json.loads(manifest_path.read_text("utf-8"))
     if manifest.get("format") != 1:
         return fail("unsupported manifest format")

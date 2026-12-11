@@ -7,6 +7,8 @@ $state = Join-Path $root '.brainout-update'
 $work = Join-Path $state 'transaction'
 $journal = Join-Path $work 'journal.json'
 $lock = $null
+$ManifestModulus = 'kwpQkB2D7m2bMUYJK1n5RVjdniMlcRAcRsy7nZcaGjb7sxSNOgCcuEGpadX8+IUz6I1CQt+BeSkNZSc1gnVMD/T60Nl0s2Yc7UiKJTqLTFYfMVLiJY7RdYFh9NnUIqp4rtsfbEEYyO/cjfIgfMzOAqx8TN6ZTR1wiHMehQZHgA7+gZXr/adGLbWt18ndFgeFCDvt8gJw7HRbFgMypw7nv9NMhdXe/ioPzN56XPNW/hVuu+xvP4qGkaYMsRYeBWpzdLNJcCb9hQRHEHZeDDvYjKP1AhqQ2AxVcTecryp+GKhkOK7Qoif7ywe9T7/4ngYH55crtPd/cPXC43WJfMw2zw=='
+$ManifestExponent = 'AQAB'
 
 function FileDigest([string]$path) {
     $stream = [IO.File]::OpenRead($path)
@@ -116,6 +118,27 @@ function Fetch([string]$name, [string]$out) {
     }
 }
 
+function Test-ManifestSignature([string]$file, [string]$signatureFile) {
+    try {
+        $rsa = New-Object Security.Cryptography.RSACryptoServiceProvider
+        $parameters = New-Object Security.Cryptography.RSAParameters
+        $parameters.Modulus = [Convert]::FromBase64String($ManifestModulus)
+        $parameters.Exponent = [Convert]::FromBase64String($ManifestExponent)
+        $rsa.ImportParameters($parameters)
+        $signature = [Convert]::FromBase64String(
+            (Get-Content -Raw -Encoding ASCII -LiteralPath $signatureFile).Trim())
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try {
+            return $rsa.VerifyData([IO.File]::ReadAllBytes($file), $sha, $signature)
+        } finally {
+            $sha.Dispose()
+            $rsa.Dispose()
+        }
+    } catch {
+        return $false
+    }
+}
+
 try {
     PlainPath (Join-Path $root 'client')
     PlainPath (Join-Path $root 'client/packages')
@@ -146,6 +169,9 @@ try {
 
     $man = Join-Path $work 'manifest.json'
     Fetch 'manifest.json' $man
+    $manSig = Join-Path $work 'manifest.json.sig'
+    Fetch 'manifest.json.sig' $manSig
+    if (!(Test-ManifestSignature $man $manSig)) { throw 'Подпись манифеста неверна' }
     $m = Get-Content -Raw -Encoding UTF8 -LiteralPath $man | ConvertFrom-Json
     if ($m.format -ne 1 -or $m.version -cnotmatch '^[a-f0-9]{16}$') { throw 'Неверный формат manifest.json' }
 
