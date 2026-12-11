@@ -75,7 +75,7 @@ def build(game, prune=True):
     release = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
 
     tmp = manifest.with_suffix(".tmp")
-    tmp.write_text(json.dumps(dict(**payload, version=release), indent=2) + "\n", "utf-8")
+    tmp.write_text(json.dumps(dict(**payload, version=release), indent=2) + "\n", "utf-8", newline="\n")
     tmp.replace(manifest)
 
     if prune:
@@ -89,9 +89,7 @@ if __name__ == "__main__":
     parser.add_argument("game", type=Path)
     parser.add_argument("--keep-old-objects", action="store_true",
                         help="do not delete objects that the manifest no longer references")
-    from assemble import assemble
 
     args = parser.parse_args()
     game = args.game.resolve()
     build(game, prune=not args.keep_old_objects)
-    assemble(game)
