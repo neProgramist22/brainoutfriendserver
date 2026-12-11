@@ -1,5 +1,7 @@
 """Validate the update repository before release."""
+import base64
 import hashlib
+import hmac
 import json
 import sys
 from pathlib import Path
@@ -9,6 +11,34 @@ PLAYER = ROOT / "player"
 OBJECTS = ROOT / "objects"
 
 BOOTSTRAP_COPIES = ("Launcher.class", "Play.cmd", "Update-Client.ps1", "updates.url")
+
+MANIFEST_MODULUS = (
+    "kwpQkB2D7m2bMUYJK1n5RVjdniMlcRAcRsy7nZcaGjb7sxSNOgCcuEGpadX8+IUz6I1CQt+"
+    "BeSkNZSc1gnVMD/T60Nl0s2Yc7UiKJTqLTFYfMVLiJY7RdYFh9NnUIqp4rtsfbEEYyO/cjfIgf"
+    "MzOAqx8TN6ZTR1wiHMehQZHgA7+gZXr/adGLbWt18ndFgeFCDvt8gJw7HRbFgMypw7nv9NMhdXe/"
+    "ioPzN56XPNW/hVuu+xvP4qGkaYMsRYeBWpzdLNJcCb9hQRHEHZeDDvYjKP1AhqQ2AxVcTecryp+G"
+    "KhkOK7Qoif7ywe9T7/4ngYH55crtPd/cPXC43WJfMw2zw=="
+)
+MANIFEST_EXPONENT = "AQAB"
+
+
+def verify_manifest_signature(manifest_bytes, signature):
+    modulus = int.from_bytes(base64.b64decode(MANIFEST_MODULUS), "big")
+    exponent = int.from_bytes(base64.b64decode(MANIFEST_EXPONENT), "big")
+    signature = int.from_bytes(base64.b64decode(signature), "big")
+    size = (modulus.bit_length() + 7) // 8
+
+    if signature >= modulus:
+        return False
+
+    decoded = pow(signature, exponent, modulus).to_bytes(size, "big")
+    digest = hashlib.sha256(manifest_bytes).digest()
+    prefix = bytes.fromhex("3031300d060960864801650304020105000420")
+    expected = (b"\x00\x01" + b"\xff" * (size - len(prefix) - len(digest) - 3)
+                + b"\x00" + prefix + digest)
+
+    return hmac.compare_digest(decoded, expected)
+
 
 
 def digest(path):
@@ -29,7 +59,18 @@ def main():
     if not (ROOT / "manifest.json.sig").is_file():
         return fail("manifest.json.sig is missing")
 
-    manifest = json.loads(manifest_path.read_text("utf-8"))
+    manifest_bytes = manifest_path.read_bytes()
+    signature = (ROOT / "manifest.json.sig").read_text("ascii").strip()
+
+    try:
+        signature_valid = verify_manifest_signature(manifest_bytes, signature)
+    except Exception:
+        signature_valid = False
+
+    if not signature_valid:
+        return fail("manifest signature is invalid (was the manifest changed without re-signing?)")
+
+    manifest = json.loads(manifest_bytes.decode("utf-8"))
     if manifest.get("format") != 1:
         return fail("unsupported manifest format")
     if len(manifest.get("version", "")) != 16:
