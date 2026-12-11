@@ -68,9 +68,13 @@ function Fetch([string]$name, [string]$out) {
         return
     }
 
-    $url = "$script:base/$name"
-    if ($name -eq 'manifest.json' -or $name -eq 'manifest.json.sig') {
-        $url += "?t=$script:nonce"
+    if ($script:apiBase -and ($name -eq 'manifest.json' -or $name -eq 'manifest.json.sig')) {
+        $url = "$script:apiBase/${name}?ref=$script:branch"
+    } else {
+        $url = "$script:base/$name"
+        if ($name -eq 'manifest.json' -or $name -eq 'manifest.json.sig') {
+            $url += "?t=$script:nonce"
+        }
     }
     $request = [Net.HttpWebRequest]::Create($url)
     $request.UserAgent = 'BrainOut-Friends-Updater'
@@ -158,8 +162,17 @@ try {
     }
 
     $script:localDir = $null
-    if ($Source -match '^https://github\.com/([a-zA-Z0-9-]+)/([a-zA-Z0-9_.-]+?)(?:\.git)?/?$') {
-        $script:base = 'https://raw.githubusercontent.com/' + $Matches[1] + '/' + $Matches[2] + '/client-updates'
+    $script:apiBase = $null
+    $script:branch = $null
+
+    if ($Source -match '^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/?$') {
+        $script:branch = $Matches[3]
+        $script:base = 'https://raw.githubusercontent.com/' + $Matches[1] + '/' + $Matches[2] + '/' + $script:branch
+        $script:apiBase = 'https://api.github.com/repos/' + $Matches[1] + '/' + $Matches[2] + '/contents'
+    } elseif ($Source -match '^https://github\.com/([^/]+)/([^/]+?)(?:\.git)?/?$') {
+        $script:branch = 'client-updates'
+        $script:base = 'https://raw.githubusercontent.com/' + $Matches[1] + '/' + $Matches[2] + '/' + $script:branch
+        $script:apiBase = 'https://api.github.com/repos/' + $Matches[1] + '/' + $Matches[2] + '/contents'
     } elseif ($Source -match '^https://') {
         $script:base = $Source.TrimEnd('/')
     } elseif ([IO.Path]::IsPathRooted($Source)) {
