@@ -47,7 +47,7 @@ def build(sign_key, signer_dir, java):
 
     payload = dict(format=1, files=files, removed=removed)
     release = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
-    manifest_path.write_text(json.dumps(dict(**payload, version=release), indent=2) + "\n", "utf-8")
+    manifest_path.write_text(json.dumps(dict(**payload, version=release), indent=2) + "\n", "utf-8", newline="\n")
     print(f"{release}: {len(files)} server file(s), {len(removed)} removed")
 
     if sign_key:
