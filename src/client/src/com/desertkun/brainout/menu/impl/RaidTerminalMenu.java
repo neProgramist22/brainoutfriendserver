@@ -1,6 +1,8 @@
 package com.desertkun.brainout.menu.impl;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.utils.Array;
+import com.desertkun.brainout.content.gamecase.Case;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
@@ -18,7 +20,6 @@ import com.desertkun.brainout.content.instrument.InstrumentSkin;
 import com.desertkun.brainout.content.shop.PlayerSkinSlotItem;
 
 public class RaidTerminalMenu extends Menu {
-    private final boolean casino;
     private Table panel;
     private String ticket="";
     private boolean busy;
@@ -26,9 +27,9 @@ public class RaidTerminalMenu extends Menu {
     private Table overlay, overlayCenter;
     public static boolean casinoOpen() {
         com.desertkun.brainout.gs.GameState state = BrainOutClient.getInstance().topState();
-        return state != null && state.topMenu() instanceof RaidTerminalMenu && ((RaidTerminalMenu)state.topMenu()).casino;
+        return state != null && state.topMenu() instanceof RaidTerminalMenu;
     }
-    private void batchResult(JSONObject data, boolean cases) {
+    private void batchResult(JSONObject data) {
         renderReply(data);
         results = new Table();
         results.setFillParent(true);
@@ -38,28 +39,6 @@ public class RaidTerminalMenu extends Menu {
         results.add(summary).pad(8);
         addActor(results);
         JSONArray outcomes = data.getJSONArray("outcomes");
-        if (cases) {
-            label(summary, "Итоги 10 прокрутов"); summary.row();
-            Table strip = new Table();
-            strip.setName("case-rewards");
-            for (int i=0; i<outcomes.length(); i++) {
-                String id = outcomes.getJSONObject(i).getString("prize");
-                Table card = new Table(BrainOutClient.Skin);
-                card.setName(id);
-                card.setBackground("form-gray");
-                Table icon = preview(BrainOutClient.ContentMgr.get(id)); icon.setClip(true);
-                card.add(icon).size(140,64).row();
-                Label name = new Label(title(id), BrainOutClient.Skin,"title-small");
-                name.setWrap(true); card.add(name).width(138);
-                strip.add(card).width(148).fillY().pad(2);
-            }
-            ScrollPane scroll = new ScrollPane(strip, BrainOutClient.Skin,"scroll-default");
-            scroll.setScrollingDisabled(false,true);
-            scroll.setFadeScrollBars(false);
-            summary.add(scroll).width(Math.min(800,getWidth()-48)).height(160).row();
-            setScrollFocus(scroll);
-            playSound(MenuSound.contentOwned);
-        } else {
         label(summary,"Итоги 10 прокрутов"); summary.row();
         for (int i=0;i<outcomes.length();i++) {
             JSONObject roll = outcomes.getJSONObject(i);
@@ -69,7 +48,6 @@ public class RaidTerminalMenu extends Menu {
             label(summary,(i+1)+". "+(reward.isEmpty() ? (won>0 ? "+"+won+" жет." : "мимо") : "контейнер: "+title(reward)));
             summary.row();
             if (!reward.isEmpty()) pending.add(reward);
-        }
         }
         button(summary,"Назад", this::closeResults);
         busy = false;
@@ -449,11 +427,11 @@ public class RaidTerminalMenu extends Menu {
                 new java.util.LinkedHashMap<>();
             java.util.Map<String, String> titles = new java.util.HashMap<>();
 
+            com.desertkun.brainout.online.UserProfile profile =
+                BrainOutClient.ClientController.getUserProfile();
             for(OwnableContent c:pool){
                 if (Category.of(c) != category) continue;
                 total++;
-                com.desertkun.brainout.online.UserProfile profile =
-                    BrainOutClient.ClientController.getUserProfile();
                 boolean unlocked=profile != null && profile.hasItem(c);
                 if (unlocked) owned++;
                 if ((filter==Filter.OWNED && !unlocked) || (filter==Filter.LOCKED && unlocked)) continue;
@@ -495,8 +473,6 @@ public class RaidTerminalMenu extends Menu {
                 }
                 for (OwnableContent c : group.getValue()) {
                     visible++;
-                    com.desertkun.brainout.online.UserProfile profile =
-                        BrainOutClient.ClientController.getUserProfile();
                     boolean unlocked=profile != null && profile.hasItem(c);
                     rows.add(preview(c)).width(Math.min(146, getWidth() * .16f)).height(68);
                     Label title = new Label(c.getTitle().get(), BrainOutClient.Skin, "title-small");
@@ -527,13 +503,13 @@ public class RaidTerminalMenu extends Menu {
     void buyCase(String caseId, CaseShopMenu shop) {
         if (busy) return;
         busy = true;
-        JSONObject a = new JSONObject().put("op","choose_case").put("casino",casino).put("ticket",ticket).put("case",caseId);
+        JSONObject a = new JSONObject().put("op","choose_case").put("casino",true).put("ticket",ticket).put("case",caseId);
         BrainOutClient.SocialController.sendRequest("raid_terminal", a, new SocialController.RequestCallback() {
             public void success(JSONObject reply) {
                 Gdx.app.postRunnable(() -> {
                     busy = false;
                     shop.pop();
-                    animate(reply, true);
+                    showCaseRoulette(reply);
                 });
             }
             public void error(String reason) {
@@ -774,11 +750,13 @@ public class RaidTerminalMenu extends Menu {
         Table backHolder = new Table(BrainOutClient.Skin);
         final Label result = new Label("Крутим 10 кейсов...", BrainOutClient.Skin, "title-small");
 
+        Array<Case> candidates = BrainOutClient.ContentMgr.queryContent(Case.class,
+            item -> !"case-secret".equals(item.getID()));
         for (int rowIndex = 0; rowIndex < total; rowIndex++) {
             final String prize = outcomes.getJSONObject(rowIndex).optString("prize", "");
-            com.badlogic.gdx.utils.Array<com.desertkun.brainout.content.gamecase.Case> pool =
-                BrainOutClient.ContentMgr.queryContent(com.desertkun.brainout.content.gamecase.Case.class,
-                    c -> !prize.equals(c.getID()) && !"case-secret".equals(c.getID()));
+            Array<Case> pool = new Array<>(candidates.size);
+            for (Case candidate : candidates)
+                if (!prize.equals(candidate.getID())) pool.add(candidate);
             pool.shuffle();
             if (pool.size > 17) pool.truncate(17);
 
@@ -819,8 +797,6 @@ public class RaidTerminalMenu extends Menu {
 
             viewport.addAction(new com.badlogic.gdx.scenes.scene2d.Action() {
                 float elapsed;
-                int lastTick = -1;
-
                 public boolean act(float dt) {
                     elapsed += dt;
                     float t = Math.min(brake, Math.max(0, elapsed - cruise));
@@ -830,11 +806,6 @@ public class RaidTerminalMenu extends Menu {
                         float offset = i - pos;
                         offset -= count * (float) Math.floor(offset / count + .5f);
                         cards[i].setPosition((viewport.getWidth() - width) / 2 + offset * width, 2);
-                    }
-
-                    int tick = Math.round(pos);
-                    if (tick != lastTick) {
-                        lastTick = tick;
                     }
 
                     if (elapsed < cruise + brake + .5f) return false;
@@ -860,17 +831,9 @@ public class RaidTerminalMenu extends Menu {
         center.add(window).center();
     }
 
-    private void animate(JSONObject data, boolean box) {
-        if (box) {
-            showCaseRoulette(data);
-        } else {
-            showSlotSpin(data);
-        }
-    }
-
     @Override
     protected TextureRegion getBackground() {
-        return casino ? BrainOutClient.getRegion("bg-freeplay") : null;
+        return BrainOutClient.getRegion("bg-freeplay");
     }
 
     @Override
@@ -878,9 +841,8 @@ public class RaidTerminalMenu extends Menu {
         return MenuAlign.center;
     }
 
-    public RaidTerminalMenu(boolean casino){this.casino=casino;}
     public Table createUI(){
-        if (casino && panel != null) return panel;
+        if (panel != null) return panel;
         panel=new Table(BrainOutClient.Skin);
         Gdx.app.postRunnable(()->send("list")); return panel;
     }
@@ -895,10 +857,20 @@ public class RaidTerminalMenu extends Menu {
         if(busy)return;
         if(prizesBusy() && (op.equals("spin")||op.equals("spin10")||op.equals("case")||op.equals("case10"))) return;
         busy=true;
-        JSONObject a=new JSONObject().put("op",op).put("casino",casino).put("ticket",ticket);
-        if (op.equals("checkout")) a.put("items", saleLines());
+        JSONObject a=new JSONObject().put("op",op).put("casino",true).put("ticket",ticket);
         BrainOutClient.SocialController.sendRequest("raid_terminal",a,new SocialController.RequestCallback(){
-            public void success(JSONObject reply){Gdx.app.postRunnable(()->{if (op.equals("case10")) {busy=false; showCase10(reply);} else if (casino && reply.has("outcomes")) batchResult(reply,false); else if (op.equals("checkout")) {playSound(MenuSound.itemSold); pop();} else if(casino && reply.has("reels")) showSlotSpin(reply); else if(casino && reply.has("prize")) animate(reply,true); else {busy=false;renderReply(reply);}});}
+            public void success(JSONObject reply) {
+                Gdx.app.postRunnable(() -> {
+                    if (op.equals("case10")) showCase10(reply);
+                    else if (reply.has("outcomes")) batchResult(reply);
+                    else if (reply.has("reels")) showSlotSpin(reply);
+                    else if (reply.has("prize")) showCaseRoulette(reply);
+                    else {
+                        busy = false;
+                        renderReply(reply);
+                    }
+                });
+            }
             public void error(String reason){Gdx.app.postRunnable(()->{busy=false; panel.clearChildren();if (op.equals("case") || op.equals("case10")) {
                 label(panel,reason.equals("Недостаточно жетонов.") || reason.equals("Недостаточно средств.") ? "Недостаточно жетонов" : reason);
                 panel.row(); button(panel,"Назад",()->send("list")); return;
@@ -906,161 +878,6 @@ public class RaidTerminalMenu extends Menu {
             label(panel,reason);panel.row();button(panel,"Обновить",()->send("list"));button(panel,"Закрыть",()->pop());});}
         });
     }
-    private JSONArray inventory;
-    private final java.util.Map<Integer, Integer> selected = new java.util.HashMap<>();
-    private JSONArray saleLines() {
-        JSONArray lines = new JSONArray();
-        for (int i = 0; i < inventory.length(); i++) {
-            JSONObject r = inventory.getJSONObject(i);
-            Integer count = selected.get(r.getInt("id"));
-            if (count != null) lines.put(new JSONObject().put("record", r.getInt("id"))
-                .put("content", r.getString("content")).put("amount", count));
-        }
-        return lines;
-    }
-
-    private void move(JSONObject row, boolean fromCart, int quantity) {
-        int id = row.getInt("id");
-        int count = selected.getOrDefault(id, 0) + (fromCart ? -quantity : quantity);
-        if (count == 0) selected.remove(id); else selected.put(id, count);
-        playSound(MenuSound.select);
-        drawSale();
-    }
-
-    private void addCard(Table grid, JSONObject row, boolean fromCart, int quantity, float width) {
-        Table card = new Table(BrainOutClient.Skin);
-        card.setBackground("form-default");
-        card.pad(3);
-
-        Content content = BrainOutClient.ContentMgr.get(row.getString("content"));
-        Table art = new Table();
-        if (content instanceof com.desertkun.brainout.content.instrument.Instrument && !content.hasComponent(IconComponent.class)) {
-            com.desertkun.brainout.content.instrument.Instrument weapon = (com.desertkun.brainout.content.instrument.Instrument)content;
-            if (weapon.getSlotItem() != null)
-                com.desertkun.brainout.utils.ContentImage.RenderInstrument(art, weapon, weapon.getSlotItem().getDefaultSkin());
-        } else if (content != null && (!content.hasComponent(IconComponent.class) ||
-                   content.getComponent(IconComponent.class).getIcon() != null)) {
-            com.desertkun.brainout.utils.ContentImage.RenderImage(content, art, quantity);
-        }
-        card.add(art).size(64, 48).expand().center().row();
-
-        Table footer = new Table(BrainOutClient.Skin);
-        footer.add(new Label("×" + quantity, BrainOutClient.Skin, "title-small")).left().expandX();
-        if (row.optBoolean("held"))
-            footer.add(new Label("В РУКАХ", BrainOutClient.Skin, "title-small")).right();
-        card.add(footer).fillX();
-
-        long unitPrice = row.optLong("price", 0);
-        if (unitPrice > 0) {
-            com.badlogic.gdx.scenes.scene2d.ui.Container<Label> price =
-                new com.badlogic.gdx.scenes.scene2d.ui.Container<>(
-                    new Label(unitPrice + " руб.", BrainOutClient.Skin, "title-small"));
-            price.setFillParent(true);
-            price.top().right().pad(3);
-            price.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
-            card.addActor(price);
-        }
-
-        card.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ClickListener() {
-            public void clicked(com.badlogic.gdx.scenes.scene2d.InputEvent event, float x, float y) {
-                if (busy) return;
-                if (quantity == 1 || !(Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.SHIFT_LEFT) || Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.SHIFT_RIGHT))) move(row, fromCart, quantity);
-                else pushMenu(new AmountMenu(quantity, quantity) {
-                    public void approve(int amount) { move(row, fromCart, amount); }
-                    public void cancel() {}
-                });
-            }
-        });
-        grid.add(card).width(width).height(width).pad(3);
-    }
-
-    private ScrollPane inventoryPane(Table grid) {
-        grid.top().left();
-        ScrollPane pane = new ScrollPane(grid, BrainOutClient.Skin, "scroll-default");
-        pane.setScrollingDisabled(true, false);
-        pane.setFadeScrollBars(false);
-        return pane;
-    }
-
-    private float bagScroll, cartScroll;
-    private ScrollPane bagPane, cartPane;
-    private void drawSale() {
-        if (bagPane != null) {
-            bagScroll = bagPane.getScrollY();
-            cartScroll = cartPane.getScrollY();
-        }
-        panel.clearChildren();
-        Table layout = new Table();
-        panel.add(layout).pad(8);
-        layout.add(new Label("Продажа", BrainOutClient.Skin, "title-medium")).colspan(2).pad(6).row();
-
-        float side = Math.min(460, (getWidth() - 60) / 2f);
-        int columns = 4;
-        float width = (side - 16) / columns - 6;
-        Table bag = new Table(), cart = new Table();
-        int left = 0, right = 0;
-        java.math.BigInteger total = java.math.BigInteger.ZERO;
-        for (int i = 0; i < inventory.length(); i++) {
-            JSONObject r = inventory.getJSONObject(i);
-            int staged = selected.getOrDefault(r.getInt("id"), 0);
-            int available = r.getInt("amount") - staged;
-            if (available > 0) {
-                addCard(bag, r, false, available, width);
-                if (++left % columns == 0) bag.row();
-            }
-            if (staged > 0) {
-                addCard(cart, r, true, staged, width);
-                if (++right % columns == 0) cart.row();
-                total = total.add(java.math.BigInteger.valueOf((long) r.getInt("price") * staged));
-            }
-        }
-        bagPane = inventoryPane(bag); cartPane = inventoryPane(cart);
-        float height = Math.max(300, getHeight() - 270);
-
-        Table bagBox = new Table(BrainOutClient.Skin);
-        bagBox.setBackground("form-gray");
-        Table bagHead = new Table(BrainOutClient.Skin);
-        bagHead.setBackground("form-dark-blue");
-        Label bagTitle = new Label("ИНВЕНТАРЬ", BrainOutClient.Skin, "title-medium");
-        bagTitle.setAlignment(com.badlogic.gdx.utils.Align.center);
-        bagHead.add(bagTitle).expandX().pad(6);
-        bagBox.add(bagHead).fillX().row();
-        bagBox.add(bagPane).size(side - 12, height - 38).pad(6);
-
-        Table cartBox = new Table(BrainOutClient.Skin);
-        cartBox.setBackground("form-gray");
-        Table cartHead = new Table(BrainOutClient.Skin);
-        cartHead.setBackground("form-dark-blue");
-        Label cartTitle = new Label("К ПРОДАЖЕ", BrainOutClient.Skin, "title-medium");
-        cartTitle.setAlignment(com.badlogic.gdx.utils.Align.center);
-        cartHead.add(cartTitle).expandX().pad(6);
-        cartBox.add(cartHead).fillX().row();
-        cartBox.add(cartPane).size(side - 12, height - 38).pad(6);
-
-        layout.add(bagBox).size(side, height).padRight(8);
-        layout.add(cartBox).size(side, height).row();
-        layout.add(new Label("Клик — продать или вернуть, Shift + клик — выбрать количество", BrainOutClient.Skin, "title-small")).colspan(2).pad(3).row();
-
-        TextButton close = new TextButton("Закрыть", BrainOutClient.Skin, "button-default");
-        close.addListener(new ChangeListener() { public void changed(ChangeEvent event, Actor actor) { if (!busy) pop(); } });
-        TextButton confirm = new TextButton(
-            selected.isEmpty() ? "Подтвердить продажу" : "Продать за " + total + " руб.",
-            BrainOutClient.Skin, "button-default");
-        confirm.setDisabled(selected.isEmpty());
-        confirm.addListener(new ChangeListener() {
-            public void changed(ChangeEvent event, Actor actor) { if (!selected.isEmpty()) send("checkout"); }
-        });
-        Table buttons = new Table();
-        buttons.add(close).width(170).height(52).padRight(8);
-        buttons.add(confirm).expandX().fillX().height(52);
-        layout.add(buttons).colspan(2).fillX().padTop(4).row();
-
-        layout.pack();
-        bagPane.layout(); cartPane.layout();
-        bagPane.setScrollY(bagScroll); cartPane.setScrollY(cartScroll);
-        bagPane.updateVisualScroll(); cartPane.updateVisualScroll();
-    }
-
     @Override public boolean lockInput() { return true; }
 
     @Override public boolean escape() {
@@ -1106,8 +923,6 @@ public class RaidTerminalMenu extends Menu {
     private void renderReply(JSONObject data){
         ticket = data.getString("ticket");
         panel.clearChildren();
-
-        if (!casino) { selected.clear(); inventory = data.getJSONArray("rows"); drawSale(); return; }
 
         Table layout = new Table(BrainOutClient.Skin);
         layout.pad(10);

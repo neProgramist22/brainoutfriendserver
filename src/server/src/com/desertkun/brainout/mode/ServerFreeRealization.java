@@ -809,24 +809,6 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         return have;
     }
 
-    private int getJunkInConsumableContainer(ConsumableContainer cnt)
-    {
-        int have = 0;
-
-        for (ObjectMap.Entry<Integer, ConsumableRecord> entry : cnt.getData())
-        {
-            ConsumableRecord record = entry.value;
-            ConsumableItem item = record.getItem();
-
-            if (item.getContent().getID().startsWith("consumable-item-junk"))
-            {
-                have += record.getAmount();
-            }
-        }
-
-        return have;
-    }
-
     private int getContainersInConsumableContainer(ConsumableContainer cnt)
     {
         int have = 0;
@@ -981,70 +963,6 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                     continue;
 
                 have += getContainersInConsumableContainer(poc.getConsumableContainer());
-            }
-        }
-
-        return have;
-    }
-
-    private int consumablesHave(String tag)
-    {
-        int have = 0;
-
-        for (Map map : Map.All())
-        {
-            if (map.isSafeMap())
-                continue;
-
-            for (ActiveData activeData : map.getActivesForTag(Constants.ActiveTags.ITEM, false))
-            {
-                if (!(activeData instanceof ItemData))
-                    continue;
-
-                ItemData itemData = ((ItemData) activeData);
-                have += getConsumablesInConsumableContainer(itemData.getRecords(), tag);
-            }
-
-            for (ActiveData activeData : map.getActivesForTag(Constants.ActiveTags.PLAYERS, false))
-            {
-                PlayerOwnerComponent poc = activeData.getComponent(PlayerOwnerComponent.class);
-
-                if (poc == null)
-                    continue;
-
-                have += getConsumablesInConsumableContainer(poc.getConsumableContainer(), tag);
-            }
-        }
-
-        return have;
-    }
-
-    private int consumablesHaveID(String id)
-    {
-        int have = 0;
-
-        for (Map map : Map.All())
-        {
-            if (map.isSafeMap())
-                continue;
-
-            for (ActiveData activeData : map.getActivesForTag(Constants.ActiveTags.ITEM, false))
-            {
-                if (!(activeData instanceof ItemData))
-                    continue;
-
-                ItemData itemData = ((ItemData) activeData);
-                have += getConsumablesInConsumableContainerID(itemData.getRecords(), id);
-            }
-
-            for (ActiveData activeData : map.getActivesForTag(Constants.ActiveTags.PLAYERS, false))
-            {
-                PlayerOwnerComponent poc = activeData.getComponent(PlayerOwnerComponent.class);
-
-                if (poc == null)
-                    continue;
-
-                have += getConsumablesInConsumableContainerID(poc.getConsumableContainer(), id);
             }
         }
 
@@ -1317,8 +1235,23 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         {
             if (Log.INFO) Log.info("Generating freeplay items");
 
-            boolean occupied=false;
-            for(Map map:Map.All())if(map.getDimension().startsWith("fr-part-bunker") && hasLivingPlayer(map))occupied=true;
+            ObjectSet<Map> occupiedRooms = new ObjectSet<>();
+            for (Client client : BrainOutServer.Controller.getClients().values())
+            {
+                if (!(client instanceof PlayerClient)) continue;
+                PlayerData player = client.getPlayerData();
+                if (player != null && player.isAlive() && player.getMap() != null)
+                    occupiedRooms.add(player.getMap());
+            }
+            boolean occupied = false;
+            for (Map room : occupiedRooms)
+            {
+                if (room.getDimension().startsWith("fr-part-bunker"))
+                {
+                    occupied = true;
+                    break;
+                }
+            }
             if(!occupied) {
                 Array<ItemData> holders=crateItems.get("elevator-holder");
                 ConsumableContent fuse=BrainOutServer.ContentMgr.get("freeplay-quest-fuse",ConsumableContent.class);
@@ -1327,11 +1260,11 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                     if(n>0){holder.getRecords().decConsumable(fuse,n);holder.updated();}
                 }
             }
-            FreePlayItemsContent.Get().enforce(this::query);
+            final boolean bunkerOccupied = occupied;
+            FreePlayItemsContent.Get().enforce((tag, noPlayer) ->
+                query(tag, noPlayer, occupiedRooms, bunkerOccupied));
         }
     }
-
-    private static Array<ItemData> query_tmp = new Array<>();
 
     private boolean hasLivingPlayer(Map map) {
         for (Client client : BrainOutServer.Controller.getClients().values()) {
@@ -1341,42 +1274,20 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         return false;
     }
 
-    private Array<ItemData> query(String tag, boolean noPlayer)
+    private Array<ItemData> query(String tag, boolean noPlayer, ObjectSet<Map> occupiedRooms,
+                                  boolean bunkerOccupied)
     {
-        if (tag.startsWith("bunker")) {
-            for (Map map: Map.All()) if (map.getDimension().startsWith("fr-part-bunker") && hasLivingPlayer(map)) return null;
-        }
-        if (noPlayer)
+        if (bunkerOccupied && tag.startsWith("bunker")) return null;
+        Array<ItemData> original = crateItems.get(tag);
+        if (!noPlayer || original == null) return original;
+
+        Array<ItemData> available = new Array<>();
+        for (ItemData item : original)
         {
-            Array<ItemData> original = crateItems.get(tag);
-
-            query_tmp.clear();
-
-            if (original == null) return null;
-
-            for (ItemData itemData : original)
-            {
-                Map map = itemData.getMap();
-                if (map == null)
-                    continue;
-
-                if (hasLivingPlayer(map))
-                    continue;
-
-                query_tmp.add(itemData);
-            }
-
-            if (query_tmp.size == 0)
-            {
-                return null;
-            }
-
-            return query_tmp;
+            Map room = item.getMap();
+            if (room != null && !occupiedRooms.contains(room)) available.add(item);
         }
-        else
-        {
-            return crateItems.get(tag);
-        }
+        return available.size == 0 ? null : available;
     }
 
     private void generateItems()
@@ -1526,57 +1437,6 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         }
 
         if (Log.INFO) Log.info("--- Generating new items done");
-    }
-
-    private void placeItemOnTheGround(String item)
-    {
-        ConsumableContent cnt = BrainOutServer.ContentMgr.get(item, ConsumableContent.class);
-        Item dropItem = cnt.getComponent(ItemComponent.class).getDropItem();
-
-        Array<ConsumableRecord> records = new Array<>();
-        ConsumableRecord r = new ConsumableRecord(cnt.acquireConsumableItem(), 1, 0);
-        QualityComponent q = cnt.getComponent(QualityComponent.class);
-        if (q != null)
-        {
-            r.setQuality(q.pick());
-        }
-        records.add(r);
-
-        Map map = Map.Get(dims.random());
-        float x = MathUtils.random(64, map.getWidth() - 64);
-
-        float y = map.getHeight() - 1;
-
-        while (map.getBlockAt(x, y, Constants.Layers.BLOCK_LAYER_FOREGROUND) == null)
-        {
-            y -= 1;
-
-            if (y < 0)
-            {
-                return;
-            }
-        }
-
-        y += 1;
-
-        ServerMap.dropItem(map.getDimension(), dropItem, records, -1, x, y, 0);
-
-        if (Log.INFO) Log.info("Placing item " + item + " on " + map.getDimension() + " at " + x + ", " + y);
-    }
-
-    private void ensureItemsOnTheGround(String item, int consumablesNeed)
-    {
-        int have = consumablesHaveID(item);
-
-        if (consumablesNeed > have)
-        {
-            int add = consumablesNeed - have;
-
-            for (int i = 0; i < add; i++)
-            {
-                placeItemOnTheGround(item);
-            }
-        }
     }
 
     private void refreshBunkerAndClaymores()
@@ -1764,9 +1624,9 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
     public void changeSafeCode(boolean notify, boolean cleanup)
     {
+        boolean hasAnyoneInTheBunker = false;
         if (cleanup)
         {
-            boolean hasAnyoneInTheBunker = false;
 
             Array<Map> bunkerMaps = new Array<>();
 
@@ -1816,6 +1676,19 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             }
         }
 
+        if (!hasAnyoneInTheBunker)
+            rotateSafeCode(notify);
+
+        // Other locations still need their scheduled refresh when the bunker is occupied.
+        if (cleanup)
+        {
+            generateNewItems();
+            generateSpecialItems();
+        }
+    }
+
+    private void rotateSafeCode(boolean notify)
+    {
         StringBuilder code_ = new StringBuilder();
         for (int i = 0; i < 4; i++)
         {
@@ -1845,11 +1718,6 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             BrainOutServer.Controller.getClients().sendTCP(new FreePlayRadioMsg(code, 3));
         }
 
-        if (cleanup)
-        {
-            generateNewItems();
-            generateSpecialItems();
-        }
     }
 
     private void spendAMinute()
@@ -1931,14 +1799,11 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     private long nightDay = -1;
     private int nightPhase;
     private boolean bankStarted;
-    private int wavesRemaining;
-    private long nextWave;
     private final Array<PlayerData> guards = new Array<>();
 
     private void resetBank()
     {
         bankStarted = false;
-        wavesRemaining = 0;
         for (PlayerData guard : guards)
             if (guard.isAlive() && guard.getMap() != null) guard.getMap().removeActive(guard,true,true,false);
         guards.clear();
@@ -2103,65 +1968,6 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         owner.setCurrentInstrument(weapon);p.setCurrentInstrument(wd);remote.setCurrentInstrument(wd);
         m.addActive(m.generateServerId(),p,true,true,ActiveData.ComponentWriter.TRUE);
         return p;
-    }
-
-    private void spawnZombies()
-    {
-        if (!getGameMode().isNight())
-        {
-            // zombies only spawn at night
-            return;
-        }
-
-        Player player = BrainOutServer.ContentMgr.get(ZOMBIES.random(), Player.class);
-        Team team = BrainOutServer.ContentMgr.get("team-freeplay", Team.class);
-
-        for (String dim : dims)
-        {
-            Map map = Map.Get(dim);
-
-            int have = map.countActivesForIDStartsWith("player-zombie-");
-            int need = 6;
-
-            if (have < need)
-            {
-                ActiveData spawnAt = spawnPool.random();
-
-                if (spawnAt != null && spawnAt.getDimension().equals(map.getDimension()))
-                {
-                    PlayerData playerData = (PlayerData)player.getData(map.getDimension());
-                    playerData.setTeam(team);
-
-                    BotControllerComponentData botController = new BotControllerComponentData(playerData);
-                    PlayerOwnerComponent poc = new PlayerOwnerComponent(playerData);
-                    botController.getTasksStack().pushTask(new TaskZombie(botController.getTasksStack()));
-                    playerData.addComponent(botController);
-                    playerData.addComponent(poc);
-                    playerData.addComponent(new PlayerRemoteComponent(playerData));
-                    playerData.setPosition(
-                        spawnAt.getX(),
-                        spawnAt.getY());
-
-                    map.addActive(map.generateServerId(), playerData, true, true, ActiveData.ComponentWriter.TRUE);
-
-                    {
-                        Weapon knife = BrainOutServer.ContentMgr.get("weapon-zombie-knife", Weapon.class);
-                        WeaponData ki = knife.getData(map.getDimension());
-                        ki.init();
-                        InstrumentConsumableItem ici = new InstrumentConsumableItem(ki, map.getDimension());
-                        ConsumableRecord r = new ConsumableRecord(
-                            ici, 1, poc.getConsumableContainer().newId()
-                        );
-
-                        poc.getConsumableContainer().addRecord(r);
-                        poc.setCurrentInstrument(r);
-                        playerData.setCurrentInstrument(ki);
-                    }
-
-                    if (Log.INFO) Log.info("Spawned a zombie at " + map.getDimension());
-                }
-            }
-        }
     }
 
     private void updateRain()
@@ -3779,34 +3585,6 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                 }
             }
         }
-    }
-
-    private int getPlayersAlive()
-    {
-        int count = 0;
-
-        for (Map map : Map.All())
-        {
-            count += map.countActivesForTag(Constants.ActiveTags.PLAYERS,
-                activeData ->
-            {
-                int owner = activeData.getOwnerId();
-
-                Client client = BrainOutServer.Controller.getClients().get(owner);
-
-                if (client == null || !client.isConnected())
-                    return false;
-
-                if (getGameMode().getPhase() == GameMode.Phase.game && client.isAlive())
-                {
-                    return false;
-                }
-
-                return true;
-            });
-        }
-
-        return count;
     }
 
     public Party getParty(String partyId)

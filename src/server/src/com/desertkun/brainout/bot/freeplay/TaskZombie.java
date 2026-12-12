@@ -19,9 +19,8 @@ public class TaskZombie extends Task
         float best=Float.MAX_VALUE;
         for(com.desertkun.brainout.client.Client c : com.desertkun.brainout.BrainOutServer.Controller.getClients().values()) {
             com.desertkun.brainout.data.active.PlayerData p=c.getPlayerData();
-            if(!(c instanceof com.desertkun.brainout.client.PlayerClient) || p==null || !p.isAlive() || p.getMap()==null || p.getMap().isSafeMap()) continue;
+            if(!(c instanceof com.desertkun.brainout.client.PlayerClient) || p==null || !p.isAlive() || p.getMap()==null || p.getMap()!=getMap() || p.getMap().isSafeMap()) continue;
             float d=com.badlogic.gdx.math.Vector2.dst2(p.getX(),p.getY(),getPlayerData().getX(),getPlayerData().getY());
-            if(p.getMap()!=getMap())d+=10000000;
             if(d<best){best=d;nearest=p;}
         }
         if(nearest==null){getController().stopFollowing();return;}

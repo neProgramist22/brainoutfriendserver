@@ -114,7 +114,7 @@ public class ClientMenuActivatorComponentData extends ClientActiveActivatorCompo
 
                 return new SaleMenu(gameController.getPlayerData());
             }
-            case "friends-casino": return RaidTerminalMenu.casinoOpen() ? null : new RaidTerminalMenu(true);
+            case "friends-casino": return RaidTerminalMenu.casinoOpen() ? null : new RaidTerminalMenu();
             case "workbench":
             {
                 final CSGame gameController = BrainOutClient.ClientController.getState(CSGame.class);
