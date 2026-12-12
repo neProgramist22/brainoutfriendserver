@@ -22,7 +22,7 @@ public class RaidTerminalMenu extends Menu {
     private Table panel;
     private String ticket="";
     private boolean busy;
-    private Table reelArea, results;
+    private Table results;
     private Table overlay, overlayCenter;
     public static boolean casinoOpen() {
         com.desertkun.brainout.gs.GameState state = BrainOutClient.getInstance().topState();
@@ -1098,45 +1098,12 @@ public class RaidTerminalMenu extends Menu {
         Table layout = new Table(BrainOutClient.Skin);
         layout.pad(10);
 
-        layout.add(new Label("КАЗИК", BrainOutClient.Skin, "title-medium")).colspan(2).pad(6).row();
-
-        Table machine = new Table(BrainOutClient.Skin);
-        machine.align(com.badlogic.gdx.utils.Align.top);
-
-        Label machineTitle = new Label("АВТОМАТ", BrainOutClient.Skin, "title-small");
-        machineTitle.setAlignment(com.badlogic.gdx.utils.Align.center);
-        machine.add(new com.desertkun.brainout.menu.ui.BorderActor(machineTitle, 192))
-            .fillX().row();
-
-        Table body = new Table(BrainOutClient.Skin);
-        body.setBackground("form-gray");
-        body.pad(10);
-
-        Table reels = new Table(BrainOutClient.Skin);
-        int mask = data.optInt("reels", 0);
-
-        for (int i = 0; i < 3; i++) {
-            Table slot = new Table(BrainOutClient.Skin);
-            slot.setBackground("form-default");
-            if ((mask & (1 << i)) != 0) slot.add(seven()).size(32);
-            reels.add(slot).size(55).pad(3);
-        }
-
-        reelArea = new Table();
-        reelArea.add(reels);
-        body.add(reelArea).row();
-
-        machine.add(body).width(230).padTop(4).row();
+        layout.add(new Label("КАЗИК", BrainOutClient.Skin, "title-medium")).pad(6).row();
 
         Table right = new Table(BrainOutClient.Skin);
-        right.align(com.badlogic.gdx.utils.Align.top);
-
-        Label balanceTitle = new Label("БАЛАНС", BrainOutClient.Skin, "title-yellow");
-        balanceTitle.setAlignment(com.badlogic.gdx.utils.Align.center);
-        right.add(new com.desertkun.brainout.menu.ui.BorderActor(balanceTitle, 192)).fillX().row();
+        right.align(com.badlogic.gdx.utils.Align.center);
 
         Table balance = new Table(BrainOutClient.Skin);
-        balance.setBackground("form-gray");
         balance.add(new Label(data.getString("rub") + " РУБ.", BrainOutClient.Skin, "title-medium"))
             .pad(8).left();
         balance.add(new Label("ЖЕТОНЫ: " + data.getString("tokens"), BrainOutClient.Skin, "title-yellow"))
@@ -1145,16 +1112,14 @@ public class RaidTerminalMenu extends Menu {
 
         styledButton(right, "Крутка - 100 рублей", "button-checkable-green", () -> send("spin"));
         styledButton(right, "Крутка х10 - 1000 рублей", "button-default", () -> send("spin10"));
-        styledButton(right, "Купить случайный кейс - 10 жетонов", "button-default", () -> send("case"));
-        styledButton(right, "Купить 10 случайных кейсов - 100 жетонов", "button-default", () -> send("case10"));
-        styledButton(right, "Купить кейс на выбор - 100 жетонов", "button-default",
+        styledButton(right, "Открыть случайный кейс - 10 жетонов", "button-default", () -> send("case"));
+        styledButton(right, "Открыть 10 случайных кейсов - 100 жетонов", "button-default", () -> send("case10"));
+        styledButton(right, "Открыть кейс на выбор - 100 жетонов", "button-default",
             () -> pushMenu(new CaseShopMenu(this)));
 
-        layout.add(machine).top().pad(8);
-        layout.add(right).top().pad(8).row();
+        layout.add(right).center().pad(8).row();
 
         Table bottom = new Table(BrainOutClient.Skin);
-        bottom.add().expandX();
 
         TextButton stash = new TextButton("НА СКЛАД", BrainOutClient.Skin, "button-default");
         stash.addListener(new ChangeListener()
@@ -1178,7 +1143,7 @@ public class RaidTerminalMenu extends Menu {
         });
         bottom.add(close).width(170).height(42);
 
-        layout.add(bottom).colspan(2).fillX().padTop(8).row();
+        layout.add(bottom).padTop(8).row();
 
         panel.add(layout);
     }
