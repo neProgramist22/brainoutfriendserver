@@ -3,18 +3,18 @@
   "files": [
     {
       "path": "Backup-Accounts.cmd",
-      "sha256": "2c7e83efea044dbcd61163e74aa99493d944ee6432860a1bfac496f0e7001c4c",
-      "size": 117
+      "sha256": "a4dfc6c2239a9507abadc32dff4a8f578baa93ca10e39aa61f93021b08f7b21c",
+      "size": 114
     },
     {
       "path": "Backup-Accounts.ps1",
-      "sha256": "b72cd72241652dfb05326e17c0a74d074da7f26a9a7739c8eacf29e48f969b85",
-      "size": 777
+      "sha256": "bd61cf5697b57810a033270a7d922ea1d0e1ff30803b0cd35d6d04c8d88bb185",
+      "size": 753
     },
     {
       "path": "Create-Account.cmd",
-      "sha256": "94539545266a299875f4335c8193cdde71eef32fdd311631a9088aad4e7fa3e7",
-      "size": 195
+      "sha256": "be4c0f7606e159ecdcf69709f6ac7d2d303cddf751e871d4c6a6fb8cae2e92f8",
+      "size": 188
     },
     {
       "path": "LICENSE",
@@ -23,18 +23,18 @@
     },
     {
       "path": "Manage-Accounts.cmd",
-      "sha256": "d6abc67add0bf7d7c13bda5d8de71deb799c650aef36b75f9fe757ac1ecab0b7",
-      "size": 117
+      "sha256": "79d8f2398e677e20cd2cbd446b3949131e4c204bf36e8414662d5301de0c6043",
+      "size": 114
     },
     {
       "path": "Manage-Accounts.ps1",
-      "sha256": "acd35d9ad455c2cb8a4abbb507ab3f588a3cea7754d064ec6717be83a14e429d",
-      "size": 3576
+      "sha256": "0c2525a85683afc0ead036b5a1aa42e09920261812463e6fe39bba73bde01e0b",
+      "size": 3478
     },
     {
       "path": "server/brainout-server.jar",
-      "sha256": "831c9cc5a810d0d70ac73161341727fe1b0531046693f357737cb8a5027de715",
-      "size": 19671251
+      "sha256": "b81f7bf7a95191d7f669319d605b3770bf799d1fdb57dc05a9a104464568ad89",
+      "size": 19669823
     },
     {
       "path": "server/CreateAccount.class",
@@ -278,5 +278,5 @@
     }
   ],
   "removed": [],
-  "version": "192d9a40cc8f0811"
+  "version": "3e5d3be707a56d76"
 }
