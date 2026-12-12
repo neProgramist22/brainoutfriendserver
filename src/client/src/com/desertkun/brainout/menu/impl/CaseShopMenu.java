@@ -38,6 +38,12 @@ public class CaseShopMenu extends Menu
     private ScrollPane detailsPane;
     private Label status;
 
+    @Override
+    public void pop()
+    {
+        if (!terminal.isBusy()) super.pop();
+    }
+
     public CaseShopMenu(RaidTerminalMenu terminal)
     {
         this.terminal = terminal;

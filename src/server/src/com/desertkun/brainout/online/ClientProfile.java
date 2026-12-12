@@ -144,9 +144,6 @@ public class ClientProfile extends UserProfile
 
         client.log("Flushing user profile");
 
-        dirty = false;
-        locked = true;
-
         JSONObject ext = new JSONObject();
 
         JSONObject items = new JSONObject();
@@ -256,36 +253,66 @@ public class ClientProfile extends UserProfile
             limits.put(entry.key, limit);
         }
 
-        dumpProfile(ext);
-
-        BrainOutServer.EventMgr.sendDelayedEvent(PlayerSavedEvent.obtain(client));
+        dirty = false;
+        locked = true;
+        try
+        {
+            dumpProfile(ext);
+        }
+        catch (RuntimeException error)
+        {
+            locked = false;
+            dirty = true;
+            throw error;
+        }
     }
 
     private void dumpProfile(JSONObject ext)
     {
         PlayerClient client = getClient();
         if (client == null)
+        {
+            locked = false;
+            dirty = true;
             return;
+        }
 
         if (!BrainOut.OnlineEnabled())
         {
-            locked = false;
             try
             {
                 FriendsAccounts.save(client.getAccount(), ext);
             }
-            catch (java.io.IOException e)
+            catch (java.io.IOException firstFailure)
             {
-                dirty = true;
-                Log.error("Cannot save profile for " + client.getAccount(), e);
+                // Retry a transient file failure before the player can disconnect.
+                try
+                {
+                    FriendsAccounts.save(client.getAccount(), ext);
+                }
+                catch (java.io.IOException retryFailure)
+                {
+                    dirty = true;
+                    retryFailure.addSuppressed(firstFailure);
+                    Log.error("Cannot save profile for " + client.getAccount(), retryFailure);
+                    return;
+                }
             }
+            finally
+            {
+                locked = false;
+            }
+            BrainOutServer.EventMgr.sendDelayedEvent(PlayerSavedEvent.obtain(client));
             return;
         }
 
         JSONObject diff = JSONDiff.Diff(profile, ext);
 
         if (diff == null)
+        {
+            locked = false;
             return;
+        }
 
         ProfileService.Get().updateMyProfile(client.getAccessToken(), diff, null, true,
             (service, request, result, profile1) ->
@@ -295,12 +322,14 @@ public class ClientProfile extends UserProfile
             if (result == Request.Result.success)
             {
                 profile = profile1;
+                BrainOutServer.EventMgr.sendDelayedEvent(PlayerSavedEvent.obtain(client));
 
                 if (Log.INFO)
                     Log.info("Profile " + client.getAccessTokenAccount() + " was saved.");
             }
             else
             {
+                dirty = true;
                 if (Log.INFO) Log.info("Failed to save profile for " +
                         client.getAccessTokenAccount() + ": " + result.toString());
             }

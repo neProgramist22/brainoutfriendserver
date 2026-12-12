@@ -520,6 +520,10 @@ public class RaidTerminalMenu extends Menu {
             pane.updateVisualScroll();
         }
     }
+    boolean isBusy() {
+        return busy;
+    }
+
     void buyCase(String caseId, CaseShopMenu shop) {
         if (busy) return;
         busy = true;
@@ -543,6 +547,7 @@ public class RaidTerminalMenu extends Menu {
 
     private Table openOverlay() {
         closeOverlay();
+        busy = true;
 
         overlay = new Table();
         overlay.setFillParent(true);
@@ -573,10 +578,11 @@ public class RaidTerminalMenu extends Menu {
 
     private TextButton overlayBack() {
         TextButton back = new TextButton("Назад", BrainOutClient.Skin, "button-default");
+        back.setVisible(false);
         back.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                closeOverlay();
+                if (!busy) closeOverlay();
             }
         });
         return back;
@@ -735,7 +741,13 @@ public class RaidTerminalMenu extends Menu {
         center.add(window).center();
 
         window.addAction(Actions.sequence(Actions.delay(1.35f), Actions.run(() -> {
+            if (data.has("prize"))
+            {
+                showCaseRoulette(data);
+                return;
+            }
             busy = false;
+            back.setVisible(true);
         })));
     }
 
@@ -753,6 +765,7 @@ public class RaidTerminalMenu extends Menu {
         JSONArray outcomes = data.getJSONArray("outcomes");
         final int total = outcomes.length();
         final int[] done = {0};
+        TextButton back = overlayBack();
 
         float viewWidth = Math.min(920, getWidth() - 100);
         float width = 64;
@@ -828,6 +841,7 @@ public class RaidTerminalMenu extends Menu {
 
                     if (++done[0] >= total) {
                         busy = false;
+                        back.setVisible(true);
                         result.setText("Получено контейнеров: " + total);
                     }
                     return true;
@@ -837,7 +851,6 @@ public class RaidTerminalMenu extends Menu {
             rows.add(row).padBottom(1).row();
         }
 
-        TextButton back = overlayBack();
         backHolder.add(result).expandX().left().pad(4);
         backHolder.add(back).width(170).height(40);
 
@@ -885,7 +898,7 @@ public class RaidTerminalMenu extends Menu {
         JSONObject a=new JSONObject().put("op",op).put("casino",casino).put("ticket",ticket);
         if (op.equals("checkout")) a.put("items", saleLines());
         BrainOutClient.SocialController.sendRequest("raid_terminal",a,new SocialController.RequestCallback(){
-            public void success(JSONObject reply){Gdx.app.postRunnable(()->{if (op.equals("case10")) {busy=false; showCase10(reply);} else if (casino && reply.has("outcomes")) batchResult(reply,false); else if (op.equals("checkout")) {playSound(MenuSound.itemSold); pop();} else if(casino && reply.has("reels")) animate(reply, reply.has("prize")); else if(casino && reply.has("prize")) animate(reply,true); else {busy=false;renderReply(reply);}});}
+            public void success(JSONObject reply){Gdx.app.postRunnable(()->{if (op.equals("case10")) {busy=false; showCase10(reply);} else if (casino && reply.has("outcomes")) batchResult(reply,false); else if (op.equals("checkout")) {playSound(MenuSound.itemSold); pop();} else if(casino && reply.has("reels")) showSlotSpin(reply); else if(casino && reply.has("prize")) animate(reply,true); else {busy=false;renderReply(reply);}});}
             public void error(String reason){Gdx.app.postRunnable(()->{busy=false; panel.clearChildren();if (op.equals("case") || op.equals("case10")) {
                 label(panel,reason.equals("Недостаточно жетонов.") || reason.equals("Недостаточно средств.") ? "Недостаточно жетонов" : reason);
                 panel.row(); button(panel,"Назад",()->send("list")); return;
@@ -1051,6 +1064,7 @@ public class RaidTerminalMenu extends Menu {
     @Override public boolean lockInput() { return true; }
 
     @Override public boolean escape() {
+        if (busy) return true;
         if (overlay != null) { closeOverlay(); return true; }
         if (results != null) { closeResults(); return true; }
         pop();
@@ -1082,7 +1096,7 @@ public class RaidTerminalMenu extends Menu {
             @Override
             public void changed(ChangeEvent event, Actor actor)
             {
-                action.run();
+                if (!busy) action.run();
             }
         });
         parent.add(button).growX().height(44).padTop(4).row();
@@ -1127,7 +1141,7 @@ public class RaidTerminalMenu extends Menu {
             @Override
             public void changed(ChangeEvent event, Actor actor)
             {
-                teleportTo("stash");
+                if (!busy) teleportTo("stash");
             }
         });
         bottom.add(stash).width(160).height(42).padRight(8);
@@ -1138,7 +1152,7 @@ public class RaidTerminalMenu extends Menu {
             @Override
             public void changed(ChangeEvent event, Actor actor)
             {
-                pop();
+                if (!busy) pop();
             }
         });
         bottom.add(close).width(170).height(42);

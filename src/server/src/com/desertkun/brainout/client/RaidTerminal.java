@@ -59,7 +59,7 @@ final class RaidTerminal {
         JSONObject result=new JSONObject();
         if(!op.equals("list")) {
             if(ticket.isEmpty() || !ticket.equals(args.optString("ticket"))) {request.error(id,"Обновите список.");return;}
-            ticket="";
+            // Consume the ticket only after validation, before the first mutation.
             if (!casino && (op.equals("checkout") || op.equals("sell") || op.equals("all"))) {
                 JSONArray items = args.optJSONArray("items");
                 if (op.equals("sell")) items = new JSONArray().put(args);
@@ -87,6 +87,7 @@ final class RaidTerminal {
                     sale.put(record, count);
                     rub = rub.add(BigInteger.valueOf((long) RaidPrices.price(record) * count));
                 }
+                ticket = "";
                 for (java.util.Map.Entry<ConsumableRecord, Integer> line : sale.entrySet()) {
                     ConsumableRecord record = line.getKey();
                     if (line.getValue() == record.getAmount()) owner.removeConsumable(record);
@@ -100,6 +101,7 @@ final class RaidTerminal {
                 if (rub.compareTo(cost)<0) {
                     request.error(id,"Недостаточно средств."); return;
                 }
+                ticket = "";
                 JSONArray outcomes = new JSONArray();
                 Array<Case> pool = null;
                 int earned = 0;
@@ -132,6 +134,7 @@ final class RaidTerminal {
                 if (pool.size == 0) {
                     request.error(id,"Нет доступных контейнеров."); return;
                 }
+                ticket = "";
                 Case prize = pool.get(rng.nextInt(pool.size));
                 tokens=tokens.subtract(cost);
                 profile.addItem(prize.getID(), 1);
@@ -145,6 +148,7 @@ final class RaidTerminal {
                 if (pool.size == 0) {
                     request.error(id,"Нет доступных контейнеров."); return;
                 }
+                ticket = "";
                 JSONArray outcomes = new JSONArray();
                 for (int i=0; i<10; i++) {
                     Case prize = pool.get(rng.nextInt(pool.size));
@@ -163,6 +167,7 @@ final class RaidTerminal {
                 if (tokens.compareTo(cost)<0) {
                     request.error(id,"Недостаточно жетонов."); return;
                 }
+                ticket = "";
                 tokens=tokens.subtract(cost);
                 profile.addItem(prize.getID(), 1);
                 result.put("prize",prize.getID());

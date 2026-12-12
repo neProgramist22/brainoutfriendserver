@@ -350,61 +350,55 @@ public class SaleMenu extends Menu
         refreshEquipped();
     }
 
-    private void toCart(ConsumableRecord record, int amount)
+    private static void transfer(ConsumableContainer from, ConsumableContainer to,
+                                 ConsumableRecord record, int amount)
     {
-        if (inventory == null || record == null)
+        if (record == null || from.get(record.getId()) != record || amount <= 0)
             return;
 
         int take = Math.min(amount, record.getAmount());
-
-        if (take <= 0)
+        ConsumableRecord existing = to.get(record.getId());
+        // A split stack keeps its server ID on both sides of the sale.
+        if (existing != null && existing.getItem() != record.getItem())
             return;
 
-        ConsumableRecord moved;
-
+        ConsumableRecord moved = record;
         if (take == record.getAmount())
         {
-            inventory.removeRecord(record, false);
-            moved = record;
+            from.removeRecord(record, false);
         }
         else
         {
-            inventory.decConsumable(record, take);
-            moved = new ConsumableRecord(record.getItem(), take, record.getQuality());
-            moved.setTag(record.getTag());
+            from.decConsumable(record, take);
+            if (existing == null)
+            {
+                moved = new ConsumableRecord(record.getItem(), take, record.getId());
+                moved.setQuality(record.getQuality());
+                moved.setTag(record.getTag());
+                moved.setWho(record.getWho());
+            }
         }
 
-        cart.addRecord(moved);
-        cart.updateWeight();
+        if (existing == null)
+            to.addRecord(moved);
+        else
+            existing.setAmount(existing.getAmount() + take);
+
+        from.updateWeight();
+        to.updateWeight();
+    }
+
+    private void toCart(ConsumableRecord record, int amount)
+    {
+        if (busy || inventory == null) return;
+        transfer(inventory, cart, record, amount);
         refreshPanels();
     }
 
     private void toInventory(ConsumableRecord record, int amount)
     {
-        if (inventory == null || record == null)
-            return;
-
-        int take = Math.min(amount, record.getAmount());
-
-        if (take <= 0)
-            return;
-
-        ConsumableRecord moved;
-
-        if (take == record.getAmount())
-        {
-            cart.removeRecord(record, false);
-            moved = record;
-        }
-        else
-        {
-            cart.decConsumable(record, take);
-            moved = new ConsumableRecord(record.getItem(), take, record.getQuality());
-            moved.setTag(record.getTag());
-        }
-
-        inventory.addRecord(moved);
-        inventory.updateWeight();
+        if (busy || inventory == null) return;
+        transfer(cart, inventory, record, amount);
         refreshPanels();
     }
 
@@ -478,8 +472,7 @@ public class SaleMenu extends Menu
 
         for (ConsumableRecord record : records)
         {
-            cart.removeRecord(record, false);
-            inventory.addRecord(record);
+            transfer(cart, inventory, record, record.getAmount());
         }
 
         inventory.updateWeight();
@@ -488,6 +481,7 @@ public class SaleMenu extends Menu
     @Override
     public void pop()
     {
+        if (busy) return;
         if (!sold)
         {
             restoreCart();
