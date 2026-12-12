@@ -147,17 +147,6 @@ public class SaleMenu extends Menu
 
         bottom.add(status).expandX().left();
 
-        TextButton casino = new TextButton("В КАЗИК", BrainOutClient.Skin, "button-default");
-        casino.addListener(new ChangeListener()
-        {
-            @Override
-            public void changed(ChangeEvent event, Actor actor)
-            {
-                teleport("casino");
-            }
-        });
-        bottom.add(casino).width(160).height(42).padRight(8);
-
         bottom.add(close).width(170).height(42);
         window.add(bottom).colspan(3).fillX().padTop(8).row();
 
@@ -350,27 +339,6 @@ public class SaleMenu extends Menu
         }
 
         equippedRows.add(row).width(392).padBottom(3).row();
-    }
-
-    private void teleport(String to)
-    {
-        JSONObject args = new JSONObject().put("to", to);
-
-        BrainOutClient.SocialController.sendRequest("friends_teleport", args,
-            new SocialController.RequestCallback()
-        {
-            @Override
-            public void success(JSONObject reply)
-            {
-                Gdx.app.postRunnable(SaleMenu.this::pop);
-            }
-
-            @Override
-            public void error(String reason)
-            {
-                Gdx.app.postRunnable(() -> status.setText(reason));
-            }
-        });
     }
 
     private void refreshPanels()

@@ -30,6 +30,7 @@ public class CaseShopMenu extends Menu
     private final RaidTerminalMenu terminal;
     private final Array<Case> cases;
     private final ObjectMap<CardGroup, Array<Card>> cardsByGroup;
+    private final ObjectMap<String, OwnableContent> contentByTitle;
 
     private Case selected;
     private Table listRows;
@@ -46,6 +47,19 @@ public class CaseShopMenu extends Menu
         cases.sort((a, b) -> a.getTitle().get().compareToIgnoreCase(b.getTitle().get()));
 
         cardsByGroup = new ObjectMap<>();
+        contentByTitle = new ObjectMap<>();
+
+        for (OwnableContent content : BrainOutClient.ContentMgr.queryContentTpl(OwnableContent.class, c -> true))
+        {
+            if (content.getTitle() == null)
+                continue;
+
+            String title = content.getTitle().get();
+
+            if (title != null && !title.isEmpty())
+                contentByTitle.put(title, content);
+        }
+
         Array<Card> cards = BrainOutClient.ContentMgr.queryContent(Card.class, c -> true);
 
         for (Card card : cards)
@@ -319,6 +333,33 @@ public class CaseShopMenu extends Menu
                 line.add(new Label(String.format("%.2f%%", chance), BrainOutClient.Skin, "title-small"))
                     .right().padLeft(8);
                 slotTable.add(line).fillX().padLeft(8).row();
+
+                ContentCardComponent cardComponent = card.getComponent(ContentCardComponent.class);
+                OwnableContent reward = cardComponent != null ? cardComponent.getOwnableContent() : null;
+
+                if (reward == null && card instanceof com.desertkun.brainout.content.gamecase.gen.ContentCard)
+                {
+                    reward = ((com.desertkun.brainout.content.gamecase.gen.ContentCard) card).getContent();
+                }
+
+                if (reward == null)
+                {
+                    reward = contentByTitle.get(rewardTitle(card));
+                }
+
+                boolean skin = reward instanceof com.desertkun.brainout.content.instrument.InstrumentSkin
+                    || reward instanceof com.desertkun.brainout.content.shop.PlayerSkinSlotItem;
+
+                if (skin)
+                {
+                    Table rewardIcon = RaidTerminalMenu.preview(reward);
+                    if (rewardIcon.getChildren().size > 0)
+                    {
+                        rewardIcon.setClip(true);
+                        slotTable.add(rewardIcon).size(110, 44).left().padLeft(8).row();
+                    }
+                }
+
                 shown++;
             }
 

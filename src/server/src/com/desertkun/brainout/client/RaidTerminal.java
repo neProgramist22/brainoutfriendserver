@@ -136,6 +136,23 @@ final class RaidTerminal {
                 tokens=tokens.subtract(cost);
                 profile.addItem(prize.getID(), 1);
                 result.put("prize",prize.getID());
+            } else if (casino && op.equals("case10")) {
+                BigInteger cost = BigInteger.valueOf(100);
+                if (tokens.compareTo(cost)<0) {
+                    request.error(id,"Недостаточно жетонов."); return;
+                }
+                Array<Case> pool = applicableCases(profile);
+                if (pool.size == 0) {
+                    request.error(id,"Нет доступных контейнеров."); return;
+                }
+                JSONArray outcomes = new JSONArray();
+                for (int i=0; i<10; i++) {
+                    Case prize = pool.get(rng.nextInt(pool.size));
+                    profile.addItem(prize.getID(), 1);
+                    outcomes.put(new JSONObject().put("prize", prize.getID()));
+                }
+                tokens=tokens.subtract(cost);
+                result.put("outcomes", outcomes);
             } else if (casino && op.equals("choose_case")) {
                 String caseId = args.optString("case","");
                 Case prize = BrainOutServer.ContentMgr.get(caseId, Case.class);

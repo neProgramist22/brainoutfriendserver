@@ -1,5 +1,6 @@
 package com.desertkun.brainout.menu.impl;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.ProgressBar;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -56,6 +57,27 @@ public class MarketExchangeInventoryMenu extends ExchangeInventoryMenu
                         activeData.getComponent(com.desertkun.brainout.data.components.ClientMenuActivatorComponentData.class);
                     return menu == null || !menu.isWarehouseWorkbench();
                 });
+    }
+
+    private void goCasino()
+    {
+        JSONObject args = new JSONObject().put("to", "casino");
+
+        BrainOutClient.SocialController.sendRequest("friends_teleport", args,
+            new SocialController.RequestCallback()
+        {
+            @Override
+            public void success(JSONObject reply)
+            {
+                Gdx.app.postRunnable(MarketExchangeInventoryMenu.this::pop);
+            }
+
+            @Override
+            public void error(String reason)
+            {
+                Gdx.app.postRunnable(() -> pushMenu(new AlertPopup(reason)));
+            }
+        });
     }
 
     @Override
@@ -334,6 +356,9 @@ public class MarketExchangeInventoryMenu extends ExchangeInventoryMenu
             @Override
             public void highlightStatus(InventoryRecord iv, boolean h)
             {
+                if (!BrainOut.OnlineEnabled())
+                    return;
+
                 if (!(iv instanceof MarketInventoryRecord))
                     return;
 
@@ -356,6 +381,23 @@ public class MarketExchangeInventoryMenu extends ExchangeInventoryMenu
             @Override
             public TextButton customFriendlyButton()
             {
+                if (!BrainOut.OnlineEnabled())
+                {
+                    TextButton casino = new TextButton("В КАЗИК",
+                            BrainOutClient.Skin, "button-default");
+
+                    casino.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ChangeListener()
+                    {
+                        @Override
+                        public void changed(ChangeEvent event, com.badlogic.gdx.scenes.scene2d.Actor actor)
+                        {
+                            goCasino();
+                        }
+                    });
+
+                    return casino;
+                }
+
                 TextButton market = new TextButton(L.get("MENU_MARKET"),
                         BrainOutClient.Skin, "button-checkable-market");
 
