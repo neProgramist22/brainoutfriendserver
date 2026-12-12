@@ -61,7 +61,9 @@ public class Launcher
         return Files.isRegularFile(client.resolve("brainout-desktop.jar"))
             && Files.isRegularFile(client.resolve("packages/base.zip"))
             && Files.isRegularFile(client.resolve("packages/freeplay.zip"))
-            && Files.isRegularFile(client.resolve("packages/mainmenu.zip"));
+            && Files.isRegularFile(client.resolve("packages/mainmenu.zip"))
+            && Files.isRegularFile(client.resolve("packages/sounds.zip"))
+            && Files.isRegularFile(client.resolve("packages/halloween.zip"));
     }
 
     private void start()
@@ -92,13 +94,14 @@ public class Launcher
 
                 if (updateAvailable)
                 {
-                    runUpdater();
+                    runUpdater(false);
                 }
                 else
                 {
                     SwingUtilities.invokeLater(() ->
                         status.setText("GitHub недоступен, запускаю без обновления…"));
 
+                    runUpdater(true);
                     if (!clientReady())
                         throw new IOException("Клиент не найден, а обновление недоступно. Проверьте интернет.");
                 }
@@ -202,11 +205,12 @@ public class Launcher
         }
     }
 
-    private void runUpdater() throws Exception
+    private void runUpdater(boolean offline) throws Exception
     {
         Process update = new ProcessBuilder("powershell.exe", "-NoProfile",
             "-ExecutionPolicy", "Bypass", "-Command",
-            "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); & './Update-Client.ps1'; exit $LASTEXITCODE")
+            "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); & './Update-Client.ps1'" +
+                (offline ? " -Offline" : "") + "; exit $LASTEXITCODE")
             .directory(root.toFile())
             .redirectErrorStream(true).start();
 

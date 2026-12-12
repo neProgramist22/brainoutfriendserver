@@ -98,6 +98,8 @@ def main():
     for name in BOOTSTRAP_NAMES:
         copy(ROOT / "bootstrap" / name, player / name)
 
+    for name in ("manifest.json", "manifest.json.sig"):
+        copy(ROOT / name, player / ".brainout-update" / "installed" / name)
     shutil.copytree(runtime, player / "runtime")
     copy(ROOT / "LICENSE", player / "LICENSE")
     (player / "build-version.txt").write_text(version + "\n", "utf-8")

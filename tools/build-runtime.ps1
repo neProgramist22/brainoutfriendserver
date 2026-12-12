@@ -27,7 +27,7 @@ if (!$Out) {
 $modules = 'java.base,java.desktop,java.logging,java.prefs,java.sql,jdk.unsupported,jdk.crypto.ec,jdk.charsets,jdk.httpserver,jdk.zipfs'
 
 if (Test-Path -LiteralPath $Out) {
-    Remove-Item -LiteralPath $Out -Recurse -Force
+    throw "Output path already exists. Choose a new -Out directory: $Out"
 }
 
 & (Join-Path $Jdk 'bin/jlink.exe') `

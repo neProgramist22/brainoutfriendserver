@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([string]$Source, [switch]$CheckOnly)
+param([string]$Source, [switch]$CheckOnly, [switch]$Offline)
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -48,6 +48,16 @@ function Recover {
         }
     }
     [IO.File]::Delete($journal)
+}
+
+function SaveManifest {
+    PlainPath $cache
+    [void][IO.Directory]::CreateDirectory($cache)
+    foreach ($name in 'manifest.json', 'manifest.json.sig') {
+        $dest = Join-Path $cache $name
+        PlainPath $dest
+        [IO.File]::Copy((Join-Path $work $name), $dest, $true)
+    }
 }
 
 function CleanWork {
@@ -157,6 +167,8 @@ try {
     Recover
     CleanWork
 
+    $cache = Join-Path $state 'installed'
+    if ($Offline) { $Source = $cache }
     if (!$Source) {
         $Source = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'updates.url')).Trim()
     }
@@ -207,7 +219,7 @@ try {
         $changes += @{ path = $f.path; existed = [IO.File]::Exists($dest); sha = $f.sha256; size = $f.size }
     }
 
-    foreach ($required in 'client/brainout-desktop.jar', 'client/packages/base.zip', 'client/packages/freeplay.zip', 'client/packages/mainmenu.zip') {
+    foreach ($required in 'client/brainout-desktop.jar', 'client/packages/base.zip', 'client/packages/freeplay.zip', 'client/packages/mainmenu.zip', 'client/packages/sounds.zip', 'client/packages/halloween.zip') {
         if (!$seen.ContainsKey($required)) { throw "В манифесте отсутствует $required" }
     }
 
@@ -218,7 +230,13 @@ try {
         if ([IO.File]::Exists($dest)) { $changes += @{ path = $name; existed = $true } }
     }
 
+    if ($Offline) {
+        if ($changes.Count) { throw 'Файлы клиента повреждены. Для восстановления нужен интернет.' }
+        exit 0
+    }
+
     if (!$changes.Count) {
+        if (!$CheckOnly) { SaveManifest }
         Write-Host "Обновлений нет ($($m.version))."
         exit 0
     }
@@ -256,6 +274,7 @@ try {
     }
 
     [IO.File]::Delete($journal)
+    SaveManifest
     Write-Host "Обновление завершено ($($m.version))."
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)

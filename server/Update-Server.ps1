@@ -3,6 +3,7 @@
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $state = Join-Path $root '.brainout-update'
+$lock = $null
 $work = Join-Path $state 'server-transaction'
 $journal = Join-Path $work 'journal.json'
 $ManifestModulus = 'kwpQkB2D7m2bMUYJK1n5RVjdniMlcRAcRsy7nZcaGjb7sxSNOgCcuEGpadX8+IUz6I1CQt+BeSkNZSc1gnVMD/T60Nl0s2Yc7UiKJTqLTFYfMVLiJY7RdYFh9NnUIqp4rtsfbEEYyO/cjfIgfMzOAqx8TN6ZTR1wiHMehQZHgA7+gZXr/adGLbWt18ndFgeFCDvt8gJw7HRbFgMypw7nv9NMhdXe/ioPzN56XPNW/hVuu+xvP4qGkaYMsRYeBWpzdLNJcCb9hQRHEHZeDDvYjKP1AhqQ2AxVcTecryp+GKhkOK7Qoif7ywe9T7/4ngYH55crtPd/cPXC43WJfMw2zw=='
@@ -91,6 +92,7 @@ function Test-ManifestSignature([string]$file, [string]$signatureFile) {
 
 try {
     [void][IO.Directory]::CreateDirectory($state)
+    $lock = [IO.File]::Open((Join-Path $state 'server.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
     Recover
     if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
     [void][IO.Directory]::CreateDirectory($work)
@@ -129,12 +131,15 @@ try {
             throw 'Повреждён server-manifest.json'
         }
         $seen[$f.path] = $true
+        # The host owns the live configuration. Restore defaults only if it is missing.
+        if ($f.path -eq 'server/server-free.json' -and [IO.File]::Exists($dest)) { continue }
         if ([IO.File]::Exists($dest) -and (Get-Item -LiteralPath $dest).Length -eq $f.size -and (FileDigest $dest) -eq $f.sha256) {
             continue
         }
         $changes += @{ path = $f.path; existed = [IO.File]::Exists($dest); sha = $f.sha256; size = $f.size }
     }
     foreach ($name in $m.removed) {
+        if ($name -eq 'server/server-free.json') { continue }
         $dest = LocalPath $name
         if ($seen.ContainsKey($name)) { throw 'Повреждён список removed' }
         $seen[$name] = $true
@@ -194,6 +199,9 @@ try {
     exit 0
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
+    if (!$lock) { exit 1 }
     try { Recover } catch { [Console]::Error.WriteLine('Не удалось откатить обновление сервера. Переустановите архив BrainOut-Server.zip.') }
     exit 1
+} finally {
+    if ($lock) { $lock.Dispose() }
 }

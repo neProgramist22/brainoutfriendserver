@@ -2,6 +2,11 @@
 setlocal
 cd /d "%~dp0" || exit /b 1
 call "Backup-Accounts.cmd"
+if errorlevel 1 (
+    echo Account backup failed. Server startup cancelled.
+    pause
+    exit /b 1
+)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Update-Server.ps1"
 if errorlevel 2 goto offline
 if errorlevel 1 goto failed
