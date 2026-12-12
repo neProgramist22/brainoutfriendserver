@@ -39,7 +39,7 @@ def build(game, prune=True):
     jar = game / "client/brainout-desktop.jar"
     packages = sorted((game / "client/packages").glob("*.zip"))
 
-    if not jar.is_file() or not {"base.zip", "mainmenu.zip", "freeplay.zip"} <= {p.name for p in packages}:
+    if not jar.is_file() or not {"base.zip", "mainmenu.zip", "freeplay.zip", "sounds.zip", "halloween.zip"} <= {p.name for p in packages}:
         raise ValueError("Expected the tested client folder with its packages")
 
     manifest = ROOT / "manifest.json"
