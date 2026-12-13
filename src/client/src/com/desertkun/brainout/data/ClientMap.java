@@ -547,6 +547,12 @@ public class ClientMap extends Map
         Gdx.app.postRunnable(runnable);
     }
 
+    public String lightDiagnostic()
+    {
+        return "camera=" + worldCamera().position + " zoom=" + worldCamera().zoom +
+            " ambient=" + ambientLight + " lights=" + (lights != null);
+    }
+
     public RayHandler getLights()
     {
         return lights;

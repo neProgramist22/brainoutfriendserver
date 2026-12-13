@@ -227,7 +227,7 @@ public abstract class Content implements Disposable, Json.Serializable
             if (getDescription().isVanilla() && !getDescription().isValid())
             {
                 System.err.println("Error: No localization for content " +
-                        getID() + " description: " + getTitle().getID());
+                        getID() + " description: " + getDescription().getID());
             }
         }
     }

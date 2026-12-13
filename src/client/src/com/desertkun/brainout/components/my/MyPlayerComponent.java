@@ -46,6 +46,7 @@ import java.util.Comparator;
 
 public class MyPlayerComponent extends PlayerControllerComponentData
 {
+    private final EquipmentWatch equipmentWatch = new EquipmentWatch();
     private Vector2 screenCenter, prevWatchPos;
 
     private float hitTimer, watchUpdateTimer, updateDirectionTimer;
@@ -999,6 +1000,7 @@ public class MyPlayerComponent extends PlayerControllerComponentData
     @Override
     public void update(float dt)
     {
+        equipmentWatch.update(this, getPlayerData(), dt);
         if (!isEnabled())
             return;
 

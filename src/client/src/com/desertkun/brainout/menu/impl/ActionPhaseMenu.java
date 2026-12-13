@@ -201,6 +201,12 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         ((ClientRealization) game.getMode().getRealization()).init(this);
     }
 
+    public String diagnosticState(PlayerData player)
+    {
+        return "bound=" + (myPlayerData == player) + ",hidden=" + isRenderBlocked +
+            ",visible=" + (playerInfo != null && playerInfo.isVisible());
+    }
+
     public void updatePlayerInfo()
     {
         try
