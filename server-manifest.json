@@ -33,8 +33,8 @@
     },
     {
       "path": "server/brainout-server.jar",
-      "sha256": "b81f7bf7a95191d7f669319d605b3770bf799d1fdb57dc05a9a104464568ad89",
-      "size": 19669823
+      "sha256": "e5325e5b2bb745318301c597fdcb1f018f2c9b580b5fe1c75a9ba1c041b208e5",
+      "size": 19551831
     },
     {
       "path": "server/CreateAccount.class",
@@ -238,8 +238,8 @@
     },
     {
       "path": "server/packages/freeplay.zip",
-      "sha256": "fd2df0ec38f451111d119b7133673caef2f423e3f8f3597ddd1d214b8ed0d209",
-      "size": 325868
+      "sha256": "dd4f6c3756c5128bd6a7ce42f4973c84879953d13c3fa6ab36253cdd5acd471d",
+      "size": 326349
     },
     {
       "path": "server/packages/halloween.zip",
@@ -278,5 +278,5 @@
     }
   ],
   "removed": [],
-  "version": "a0be97cc71cd79e8"
+  "version": "71062e47e037e934"
 }
