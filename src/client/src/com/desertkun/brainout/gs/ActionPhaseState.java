@@ -90,51 +90,46 @@ public class ActionPhaseState extends GameState implements EventReceiver
         this.actionPhaseMenu = null;
     }
 
+    private void renderPass(boolean post)
+    {
+        batch.begin();
+        try
+        {
+            batch.enableBlending();
+            batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+            renderContext.post = post;
+            BrainOutClient.ClientController.render(batch, renderContext);
+        }
+        finally
+        {
+            if (batch.isDrawing()) batch.end();
+        }
+    }
+
     @Override
     public void render()
     {
         BrainOutClient.ClientController.preRender();
 
-        postEffects.begin();
+        // A previously interrupted pass must not poison every subsequent frame.
+        if (batch.isDrawing())
+        {
+            batch.end();
+            com.badlogic.gdx.Gdx.app.log("Render", "Closed unfinished world batch");
+        }
 
+        boolean effects = postEffects.begin();
         try
         {
-            batch.begin();
+            renderPass(false);
         }
-        catch (IllegalStateException ignored)
+        finally
         {
-            return;
+            if (effects) postEffects.end();
         }
-
-        batch.enableBlending();
-        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-
-        renderContext.post = false;
-        BrainOutClient.ClientController.render(batch, renderContext);
-
-        batch.end();
-
-        postEffects.end();
 
         BrainOutClient.ClientController.postRender();
-
-        try
-        {
-            batch.begin();
-        }
-        catch (IllegalStateException ignored)
-        {
-            return;
-        }
-
-        batch.enableBlending();
-        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-
-        renderContext.post = true;
-        BrainOutClient.ClientController.render(batch, renderContext);
-
-        batch.end();
-
+        renderPass(true);
         super.render();
     }
 

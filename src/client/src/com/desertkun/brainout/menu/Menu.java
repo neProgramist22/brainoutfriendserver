@@ -282,9 +282,15 @@ public abstract class Menu extends Stage
     {
         if (postEffects != null)
         {
-            postEffects.begin();
-            super.draw();
-            postEffects.end();
+            boolean active = postEffects.begin();
+            try
+            {
+                super.draw();
+            }
+            finally
+            {
+                if (active) postEffects.end();
+            }
         }
         else
         {

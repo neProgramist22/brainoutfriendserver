@@ -827,7 +827,12 @@ public class MyPlayerComponent extends PlayerControllerComponentData
         BrainOut.EventMgr.subscribe(Event.ID.hitConfirmed, this);
         BrainOut.EventMgr.subscribe(Event.ID.ammoLoaded, this);
 
-        switchInstrument();
+        PlayerOwnerComponent initialOwner = getPlayerData().getComponent(PlayerOwnerComponent.class);
+        if (!BrainOut.OnlineEnabled() && initialOwner != null && initialOwner.getCurrentInstrument() != null &&
+            BrainOutClient.ClientController.getGameMode() instanceof com.desertkun.brainout.mode.GameModeFree)
+            initialOwner.updateInstrument();
+        else
+            switchInstrument();
 
         ClientPlayerComponent cpc = getPlayerData().getComponent(ClientPlayerComponent.class);
 
@@ -965,6 +970,13 @@ public class MyPlayerComponent extends PlayerControllerComponentData
         playerData.setCurrentInstrument(poc.getCurrentInstrument());
         BrainOutClient.ClientController.sendTCP(new SelectInstrumentMsg(switchTo));
         updateInstrument(poc.getCurrentInstrument(), mode);
+    }
+
+    void acceptServerSelection(PlayerOwnerComponent owner, ConsumableRecord record)
+    {
+        owner.setCurrentInstrument(record);
+        updateInstrument(owner.getCurrentInstrument(), null);
+        updatePlayerData();
     }
 
     private void updateInstrument(InstrumentData instrument, String mode)

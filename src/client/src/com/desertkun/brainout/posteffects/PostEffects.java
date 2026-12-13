@@ -52,7 +52,9 @@ public class PostEffects implements Disposable
         if (inited) return;
         if (postEffect == null) return;
 
+        PostEffect requested = postEffect;
         Gdx.app.postRunnable(() -> {
+            if (inited || requested != postEffect) return;
             try
             {
                 this.w = BrainOutClient.getWidth() / postEffect.getDownscale();
@@ -100,34 +102,44 @@ public class PostEffects implements Disposable
 
     public void end()
     {
-        if (inited && enabled && !disabled)
+        // Pair with a successful begin even when the effect was reset mid-frame.
+        fbo.end();
+        if (!enabled || disabled || postEffect == null) return;
+
+        targetFbo.begin();
+        try
         {
-            fbo.end();
-
-            targetFbo.begin();
-
             Gdx.gl.glClearColor(0, 0, 0, 0);
             Gdx.gl.glClear(GL30.GL_COLOR_BUFFER_BIT);
-
             batch.setProjectionMatrix(camera.combined);
             batch.begin();
             postEffect.begin(batch);
-
             camera.update();
-
             batch.draw(fboRegion, 0, 0, BrainOutClient.getWidth(), BrainOutClient.getHeight());
-            batch.end();
-            targetFbo.end();
+        }
+        finally
+        {
+            try
+            {
+                if (batch.isDrawing()) batch.end();
+            }
+            finally
+            {
+                targetFbo.end();
+                postEffect.end(batch);
+            }
+        }
 
-            postEffect.end(batch);
-
-            batch.setProjectionMatrix(camera.combined);
-            batch.begin();
-
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        try
+        {
             batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-
             batch.draw(targetFboRegion, 0, 0, BrainOutClient.getWidth(), BrainOutClient.getHeight());
-            batch.end();
+        }
+        finally
+        {
+            if (batch.isDrawing()) batch.end();
         }
     }
 

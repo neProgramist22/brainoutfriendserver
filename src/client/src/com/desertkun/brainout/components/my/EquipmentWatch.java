@@ -22,6 +22,8 @@ final class EquipmentWatch
     private float nextCheck, heartbeat, missing, cooldown;
     private ConsumableRecord last;
     private boolean started;
+    private float syncDelay = 0.75f;
+    private int sequence;
 
     private static boolean selectable(ConsumableRecord record)
     {
@@ -33,6 +35,7 @@ final class EquipmentWatch
 
     void update(MyPlayerComponent controls, PlayerData player, float dt)
     {
+        syncDelay -= dt;
         nextCheck -= dt;
         heartbeat -= dt;
         cooldown -= dt;
@@ -56,12 +59,13 @@ final class EquipmentWatch
             return;
         }
         ConsumableRecord current = owner.getCurrentInstrumentRecord();
-        if (current != null && owner.getConsumableContainer().get(current.getId()) == current &&
-            owner.getCurrentInstrument() != null && owner.getCurrentInstrument() == player.getCurrentInstrument())
+        boolean valid = current != null && owner.getConsumableContainer().get(current.getId()) == current &&
+            owner.getCurrentInstrument() != null && owner.getCurrentInstrument() == player.getCurrentInstrument();
+        if (valid)
         {
             if (selectable(current)) last = current;
             missing = 0;
-            return;
+            if (syncDelay > 0) return;
         }
         PlayerComponentData pc = player.getComponent(PlayerComponentData.class);
         if (BrainOutClient.Env.getGameController().getControllerMode() !=
@@ -73,6 +77,40 @@ final class EquipmentWatch
             missing = 0;
             return;
         }
+        if (!com.desertkun.brainout.BrainOut.OnlineEnabled() && (syncDelay <= 0 || (!valid && missing == 0)))
+        {
+            syncDelay = 15;
+            final int attempt = ++sequence;
+            final String dimension = player.getDimension();
+            org.json.JSONObject args = new org.json.JSONObject().put("body", player.getId())
+                .put("map", dimension).put("record", valid ? current.getId() : -1);
+            BrainOutClient.SocialController.sendRequest("friends_equipment", args,
+                new com.desertkun.brainout.client.SocialController.RequestCallback()
+                {
+                    public void success(org.json.JSONObject reply)
+                    {
+                        if (sequence != attempt || BrainOutClient.ClientController.getState(CSGame.class) != game ||
+                            game.getPlayerData() != player || !dimension.equals(player.getDimension()) ||
+                            !player.isAlive() || player.isWounded() || !owner.isEnabled() ||
+                            owner.getCurrentInstrumentRecord() != current || state.topMenu() != state.getActionPhaseMenu() ||
+                            (pc != null && pc.isPlayingCustomAnimation())) return;
+                        int id = reply.optInt("record", -1);
+                        if (id < 0)
+                        {
+                            if (valid && selectable(current)) controls.selectRecord(current, null);
+                            return;
+                        }
+                        ConsumableRecord authoritative = owner.getConsumableContainer().get(id);
+                        if (!selectable(authoritative) || !reply.optString("content").equals(
+                            authoritative.getItem().getContent().getID())) return;
+                        if (authoritative == current && valid) return;
+                        controls.acceptServerSelection(owner, authoritative);
+                        log("server-restored", player, owner, state);
+                    }
+                    public void error(String reason) { /* Older servers use local recovery. */ }
+                });
+        }
+        if (valid) return;
         missing += 0.25f;
         if (missing < 1 || cooldown > 0) return;
         cooldown = 5;

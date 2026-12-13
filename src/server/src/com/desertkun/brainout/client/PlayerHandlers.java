@@ -185,6 +185,22 @@ public class PlayerHandlers implements Disposable
         handleRequest("put_market_item", this::putMarketItem);
         if (!BrainOut.OnlineEnabled())
         {
+            handleRequest("friends_equipment", (args, id, request) -> BrainOutServer.PostRunnable(() -> {
+                PlayerData body = playerClient.getPlayerData();
+                PlayerOwnerComponent owner = body == null ? null : body.getComponent(PlayerOwnerComponent.class);
+                if (owner == null || !body.isAlive() || body.isWounded() || !owner.isEnabled() ||
+                    body.getId() != args.optInt("body", -1) || !body.getDimension().equals(args.optString("map")))
+                {
+                    request.error(id, "inactive");
+                    return;
+                }
+                ConsumableRecord held = owner.getCurrentInstrumentRecord();
+                if (held != null && owner.getConsumableContainer().get(held.getId()) != held) held = null;
+                int record = held == null ? -1 : held.getId();
+                if (record >= 0 && record != args.optInt("record", -1)) playerClient.sendConsumable();
+                request.success(id, new org.json.JSONObject().put("record", record)
+                    .put("content", held == null ? "" : held.getItem().getContent().getID()));
+            }));
             RaidTerminal terminal = new RaidTerminal(playerClient);
             handleRequest("raid_terminal", (args, id, request) -> BrainOutServer.PostRunnable(() -> terminal.handle(args, id, request)));
             handleRequest("friends_equip_skin", (args,id,request) -> BrainOutServer.PostRunnable(() -> {
