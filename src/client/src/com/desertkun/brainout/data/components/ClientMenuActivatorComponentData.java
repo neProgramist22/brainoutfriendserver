@@ -44,10 +44,20 @@ public class ClientMenuActivatorComponentData extends ClientActiveActivatorCompo
         return false;
     }
 
+    public static boolean nearCasino(PlayerData player)
+    {
+        if (BrainOut.OnlineEnabled() || player == null || player.isWounded() || player.getMap() == null)
+            return false;
+        return player.getMap().getClosestActive(16, player.getX(), player.getY(), ActiveData.class, active -> {
+            ClientMenuActivatorComponentData menu = active.getComponentWithSubclass(ClientMenuActivatorComponentData.class);
+            return menu != null && "friends-casino".equals(menu.getContentComponent().getMenu()) && menu.test(player);
+        }) != null;
+    }
+
     @Override
     public boolean activate(PlayerData playerData)
     {
-        if (!test(playerData))
+        if ("friends-casino".equals(getContentComponent().getMenu()) || !test(playerData))
             return false;
 
         Menu menu = openMenu(getContentComponent().getMenu());

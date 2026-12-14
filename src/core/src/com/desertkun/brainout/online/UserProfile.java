@@ -552,6 +552,10 @@ public class UserProfile
 
     public boolean hasItem(OwnableContent item, boolean lockCheck)
     {
+        // Legacy melee cosmetics are marked free in the original catalog.
+        if (com.desertkun.brainout.content.instrument.InstrumentSkin.localMelee(item))
+            return itemsHave(item) > 0;
+
         if (item == null)
         {
             return false;

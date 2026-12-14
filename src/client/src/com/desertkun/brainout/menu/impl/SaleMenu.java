@@ -305,16 +305,18 @@ public class SaleMenu extends Menu
 
         com.desertkun.brainout.content.Content content = item.getContent();
 
-        Label name = new Label(content != null ? content.getTitle().get() : String.valueOf(record.getId()),
+        String title = content != null ? content.getTitle().get() : String.valueOf(record.getId());
+        if (title.codePointCount(0, title.length()) > 15)
+            title = title.substring(0, title.offsetByCodePoints(0, 12)) + "...";
+        Label name = new Label(title,
             BrainOutClient.Skin, "title-small");
         name.setEllipsis(true);
-        row.add(name).expandX().left();
+        row.add(name).minWidth(0).expandX().fillX().left();
 
         BigDecimal price = RaidPrices.price(record, record.getAmount());
         Label priceLabel = new Label(RaidPrices.display(price) + " руб.", BrainOutClient.Skin, "title-small");
-        priceLabel.setEllipsis(true);
         priceLabel.setAlignment(Align.right);
-        row.add(priceLabel).width(82).right().padLeft(4).padRight(2);
+        row.add(priceLabel).minWidth(priceLabel.getPrefWidth()).right().padLeft(4).padRight(2);
 
         if (isMelee(record))
         {

@@ -3010,6 +3010,21 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             PlayerData spawned = player.getPlayerData();
             ClientProfile wardrobe = asPlayerClient.getProfile();
             if (!BrainOut.OnlineEnabled() && wardrobe != null) {
+                String meleeId = wardrobe.getSelection("friends-melee");
+                if (meleeId != null) {
+                    com.desertkun.brainout.content.instrument.InstrumentSkin melee =
+                        BrainOutServer.ContentMgr.get(meleeId, com.desertkun.brainout.content.instrument.InstrumentSkin.class);
+                    PlayerOwnerComponent owner = spawned.getComponent(PlayerOwnerComponent.class);
+                    if (owner != null && com.desertkun.brainout.content.instrument.InstrumentSkin.localMelee(melee)
+                        && wardrobe.hasItem(melee)) {
+                        for (ObjectMap.Entry<Integer, ConsumableRecord> entry : owner.getConsumableContainer().getData()) {
+                            if (!(entry.value.getItem() instanceof InstrumentConsumableItem)) continue;
+                            InstrumentData data = ((InstrumentConsumableItem)entry.value.getItem()).getInstrumentData();
+                            if (data != null && data.getInstrument() == melee.getSlotItem().getInstrument())
+                                data.setSkin(melee);
+                        }
+                    }
+                }
                 String suitId = wardrobe.getSelection("friends-suit");
                 PlayerSkinSlotItem suit = suitId == null ? null : BrainOutServer.ContentMgr.get(suitId, PlayerSkinSlotItem.class);
                 if (suit != null && wardrobe.hasItem(suit)) {

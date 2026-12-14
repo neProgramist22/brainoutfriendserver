@@ -225,9 +225,10 @@ public class ContainersMenu extends Menu
             }
         }
 
-        this.title.setText(item.getTitle() != null && item.getTitle().isValid() ? item.getTitle().get() : item.getID());
+        this.title.setText(item instanceof Case ? ((Case)item).displayName() : item.getTitle() != null && item.getTitle().isValid() ? item.getTitle().get() : item.getID());
         this.description.setText(item instanceof Case && ((Case)item).localResources()
             ? "1 000 руб., 5 жетонов и 5 ед. хлама. Освободите 0,5 кг на складе."
+            : item instanceof Case && !BrainOutClient.OnlineEnabled() ? "Один случайный скин. За повтор 1 или 2 жетона."
             : item.getDescription() != null && item.getDescription().isValid() ? item.getDescription().get() : "");
     }
 

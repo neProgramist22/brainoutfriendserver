@@ -62,6 +62,44 @@ public class ServerCaseComponentData extends Component<ServerCaseComponent>
     {
         Case gamecase = ((Case) caseData.getContent());
 
+        String[] pool = gamecase.localSkins();
+        if (pool != null)
+        {
+            if (pool.length == 0) return;
+            String id = pool[MathUtils.random(pool.length - 1)];
+            com.desertkun.brainout.content.OwnableContent skin =
+                BrainOut.ContentMgr.get(id, com.desertkun.brainout.content.OwnableContent.class);
+            if (skin == null) return;
+            boolean duplicate = profile.hasItem(skin);
+            // The template supplies card artwork only. The pool determines the actual reward.
+            Card template = BrainOut.ContentMgr.get(duplicate ? "gen-gears-2" : "gen-skin-ak12-salad", Card.class);
+            if (template == null) return;
+            ServerCardComponent component = template.getComponentFrom(ServerCardComponent.class);
+            if (component == null) return;
+            CardData result = template.getCard(caseData, "default");
+            if (duplicate)
+            {
+                component.generate(result);
+                ((StatCardData)result).setAmount(MathUtils.random(1, 2));
+            }
+            else
+            {
+                com.desertkun.brainout.data.gamecase.gen.ContentCardData prize =
+                    (com.desertkun.brainout.data.gamecase.gen.ContentCardData)result;
+                prize.setCardContent(skin);
+                prize.setAmount(1);
+            }
+            if (com.desertkun.brainout.content.instrument.InstrumentSkin.localMelee(skin))
+            {
+                com.desertkun.brainout.content.shop.InstrumentSlotItem weapon =
+                    ((com.desertkun.brainout.content.instrument.InstrumentSkin)skin).getSlotItem();
+                if (profile.itemsHave(weapon) == 0) profile.addItem(weapon, 1);
+            }
+            component.apply(playerClient, profile, result);
+            caseData.getCards().add(new CaseData.CardResult(result, caseData));
+            return;
+        }
+
         for (Case.Card card : gamecase.getCards())
         {
             Array<Card> generators = new Array<>();

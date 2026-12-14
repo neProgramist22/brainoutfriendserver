@@ -717,7 +717,7 @@ public class MarketMenu extends Menu
             {
                 ClientFreeRealization free = ((ClientFreeRealization) gameMode.getRealization());
                 useless = free.isItemUseless(record.getItem());
-                questRelated = free.isItemQuestRelated(record.getItem());
+                questRelated = com.desertkun.brainout.BrainOut.OnlineEnabled() && free.isItemQuestRelated(record.getItem());
             }
 
             {

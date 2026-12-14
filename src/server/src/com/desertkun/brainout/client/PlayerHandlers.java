@@ -223,22 +223,29 @@ public class PlayerHandlers implements Disposable
                     com.desertkun.brainout.content.shop.InstrumentSlotItem slotItem =
                         ((com.desertkun.brainout.content.instrument.InstrumentSkin)skin).getSlotItem();
                     if (slotItem == null) { request.error(id,"Скин не привязан к оружию."); return; }
-                    playerClient.getProfile().setSelection(slotItem.getID()+"-skin", skin.getID());
-                    playerClient.store();
+                    boolean melee = com.desertkun.brainout.content.instrument.InstrumentSkin.localMelee(skin);
                     PlayerOwnerComponent owner=body.getComponent(PlayerOwnerComponent.class);
                     InstrumentData held=owner.getCurrentInstrument();
                     boolean changed=false;
                     for(ObjectMap.Entry<Integer,ConsumableRecord> entry:owner.getConsumableContainer().getData()){
                         if(!(entry.value.getItem() instanceof InstrumentConsumableItem))continue;
                         InstrumentData instrumentData=((InstrumentConsumableItem)entry.value.getItem()).getInstrumentData();
-                        if(instrumentData==null || instrumentData.getInstrument().getSlotItem()!=slotItem)continue;
+                        if (instrumentData == null) continue;
+                        if (melee ? instrumentData.getInstrument() != slotItem.getInstrument()
+                                  : instrumentData.getInstrument().getSlotItem() != slotItem) continue;
                         Skin current=instrumentData.getInfo().skin;
                         boolean isDefault=current==null || (slotItem.getDefaultSkin()!=null &&
                             current.getID().equals(slotItem.getDefaultSkin().getID()));
-                        if(instrumentData!=held && !isDefault)continue;
+                        if(!melee && instrumentData!=held && !isDefault)continue;
                         instrumentData.setSkin((Skin)skin);
                         changed=true;
                     }
+                    if (melee && !changed) {
+                        request.error(id,"Нужен нож в инвентаре.");
+                        return;
+                    }
+                    playerClient.getProfile().setSelection(melee ? "friends-melee" : slotItem.getID()+"-skin", skin.getID());
+                    playerClient.store();
                     if(changed){
                         owner.updated(body);
                         playerClient.sendConsumable();

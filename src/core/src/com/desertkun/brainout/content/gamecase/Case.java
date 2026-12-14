@@ -112,9 +112,42 @@ public class Case extends InventoryContent
         return BrainOut.OnlineEnabled() || !card.getID().startsWith("gen-gears-");
     }
 
+    private static class LocalPools
+    {
+        static final com.badlogic.gdx.utils.JsonValue data = load();
+
+        static com.badlogic.gdx.utils.JsonValue load()
+        {
+            try (java.io.InputStream stream = Case.class.getResourceAsStream("/raid-cases.json"))
+            {
+                return new com.badlogic.gdx.utils.JsonReader().parse(stream);
+            }
+            catch (java.io.IOException e) { throw new IllegalStateException(e); }
+        }
+    }
+
+    public String displayName()
+    {
+        if (!BrainOut.OnlineEnabled())
+        {
+            if ("case-exclusive-karambit".equals(getID())) return "Ближний бой I";
+            if ("case-fighter".equals(getID())) return "Ближний бой II";
+        }
+        return getTitle() != null && getTitle().isValid() ? getTitle().get() : getID();
+    }
+
+    public String[] localSkins()
+    {
+        if (BrainOut.OnlineEnabled() || localResources()) return null;
+        // Retired containers can still be opened from an old profile.
+        String key = "case-5year".equals(getID()) ? "case-1year" :
+            "case-secret".equals(getID()) ? "case-standard" : getID();
+        return LocalPools.data.require(key).asStringArray();
+    }
+
     public boolean applicable(UserProfile profile)
     {
-        if (localResources()) return true;
+        if (!BrainOut.OnlineEnabled()) return localResources() || localSkins().length > 0;
         boolean haveAtLeaseOne = false;
 
         for (Case.Card card : getCards())

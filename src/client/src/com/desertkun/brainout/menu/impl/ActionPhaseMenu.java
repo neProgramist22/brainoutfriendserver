@@ -1,5 +1,6 @@
 package com.desertkun.brainout.menu.impl;
 
+import com.desertkun.brainout.components.my.EquipmentWatch;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
@@ -78,6 +79,7 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     private float activatorCheck;
     private float updatePlayerInfoCounter;
     private boolean isRenderBlocked;
+    private long nextHudErrorLog;
 
     /*
     private Box2DDebugRenderer debugRenderer;
@@ -204,7 +206,9 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     public String diagnosticState(PlayerData player)
     {
         return "bound=" + (myPlayerData == player) + ",hidden=" + isRenderBlocked +
-            ",visible=" + (playerInfo != null && playerInfo.isVisible());
+            ",visible=" + (playerInfo != null && playerInfo.isVisible()) +
+            ",viewport=" + getWidth() + "x" + getHeight() +
+            ",children=" + (playerInfo == null ? -1 : playerInfo.getChildren().size);
     }
 
     public void updatePlayerInfo()
@@ -616,7 +620,13 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         }
         catch (GdxRuntimeException e)
         {
-            // i don't have time for this
+            long now = System.currentTimeMillis();
+            if (now >= nextHudErrorLog)
+            {
+                nextHudErrorLog = now + 15000;
+                EquipmentWatch.renderEvent("HUD build failed " + e +
+                    (e.getStackTrace().length == 0 ? "" : " at " + e.getStackTrace()[0]));
+            }
         }
     }
 
@@ -1540,6 +1550,11 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
 
             ClientActiveActivatorComponentData activator = getClosestActivator();
             String hint = warehouseHint(activator);
+            if (com.desertkun.brainout.data.components.ClientMenuActivatorComponentData.nearCasino(myPlayerData))
+            {
+                int key = BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.playerList, Input.Keys.TAB);
+                hint = "[" + Input.Keys.toString(key) + "] чтобы открыть казино";
+            }
             if (hint != null) {
                 if (!hint.equals(warehouseHint)) {
                     activation.clearActions();
@@ -1622,8 +1637,26 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     @Override
     public void render()
     {
-        if (!isRenderBlocked)
-            super.render();
+        if (isRenderBlocked) return;
+        int w = Gdx.graphics.getWidth(), h = Gdx.graphics.getHeight();
+        if (w <= 1 || h <= 1) return;
+        // A stage created at login can retain the dimensions of a minimized
+        // window across respawns. Keep the existing actors and subscriptions.
+        if (getWidth() != w || getHeight() != h ||
+            getViewport().getScreenWidth() != w || getViewport().getScreenHeight() != h)
+        {
+            String old = getWidth() + "x" + getHeight();
+            getViewport().setWorldSize(w, h);
+            getViewport().update(w, h, true);
+            playerInfo.setX(w - ClientConstants.Menu.PlayerInfo.X - playerInfo.getWidth());
+            activation.setX((w - activation.getWidth()) / 2f);
+            killPane.setPosition(w - ClientConstants.Menu.KillList.X - killPane.getWidth(),
+                h - ClientConstants.Menu.KillList.Y - killPane.getHeight());
+            if (minimap != null) minimap.setY(h - 144);
+            updatePlayerInfo();
+            EquipmentWatch.renderEvent("HUD " + old + " -> " + w + "x" + h);
+        }
+        super.render();
 
         /*
         if (debugRenderer != null && myPlayerData != null)
@@ -1643,6 +1676,7 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         super.reset();
 
         initWidgets();
+        updatePlayerInfo();
         initPlayStateWidgets();
     }
 }

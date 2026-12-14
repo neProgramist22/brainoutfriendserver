@@ -1,6 +1,7 @@
 package com.desertkun.brainout.data;
 
 import box2dLight.RayHandler;
+import com.desertkun.brainout.components.my.EquipmentWatch;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
@@ -359,6 +360,18 @@ public class ClientMap extends Map
     {
         if (lights != null && lightsEnabled)
         {
+            // Maps can load while the fullscreen window is minimized. Box2DLight
+            // clamps a zero-size light map to one texel and never resizes it itself.
+            int div = BrainOutClient.ClientSett.getLightDiv();
+            int w = Gdx.graphics.getWidth() / div, h = Gdx.graphics.getHeight() / div;
+            if (w <= 1 || h <= 1) return;
+            com.badlogic.gdx.graphics.glutils.FrameBuffer buffer = lights.getLightMapBuffer();
+            if (buffer.getWidth() != w || buffer.getHeight() != h)
+            {
+                String old = buffer.getWidth() + "x" + buffer.getHeight();
+                lights.resizeFBO(w, h);
+                EquipmentWatch.renderEvent("light-map " + old + " -> " + w + "x" + h);
+            }
             lights.setCombinedMatrix(root.getCamera());
             lights.render();
         }
@@ -550,7 +563,10 @@ public class ClientMap extends Map
     public String lightDiagnostic()
     {
         return "camera=" + worldCamera().position + " zoom=" + worldCamera().zoom +
-            " ambient=" + ambientLight + " lights=" + (lights != null);
+            " ambient=" + ambientLight + " lights=" + (lights != null) +
+            " screen=" + Gdx.graphics.getWidth() + "x" + Gdx.graphics.getHeight() +
+            (lights == null ? "" : " light-map=" + lights.getLightMapBuffer().getWidth() +
+                "x" + lights.getLightMapBuffer().getHeight());
     }
 
     public RayHandler getLights()

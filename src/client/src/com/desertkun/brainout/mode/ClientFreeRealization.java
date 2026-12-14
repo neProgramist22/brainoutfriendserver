@@ -1094,6 +1094,13 @@ public class ClientFreeRealization extends ClientGameRealization<GameModeFree>
                 mpc.setMoveDirection(0, 0);
             }
 
+            if (ClientMenuActivatorComponentData.nearCasino(myPlayerData))
+            {
+                if (!com.desertkun.brainout.menu.impl.RaidTerminalMenu.casinoOpen())
+                    BrainOutClient.getInstance().topState().pushMenu(new com.desertkun.brainout.menu.impl.RaidTerminalMenu());
+                return;
+            }
+
             ActiveData marketContainer = MarketExchangeInventoryMenu.GetMarketContainer(myPlayerData);
             if (marketContainer != null)
             {

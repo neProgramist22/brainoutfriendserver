@@ -17,7 +17,7 @@ import java.time.Instant;
 import java.util.Comparator;
 
 /** Per local spawn. Never grant items or activate consumables during recovery. */
-final class EquipmentWatch
+public final class EquipmentWatch
 {
     private float nextCheck, heartbeat, missing, cooldown;
     private ConsumableRecord last;
@@ -161,6 +161,20 @@ final class EquipmentWatch
                 " post=" + (state.getPostEffects().getPostEffect() == null ? "none" :
                     state.getPostEffects().getPostEffect().getClass().getSimpleName()) +
                 " " + (map == null ? "no-map" : map.lightDiagnostic()) + System.lineSeparator();
+            append(line);
+        }
+        catch (Exception ignored) { /* Diagnostics must not interrupt gameplay. */ }
+    }
+
+    public static void renderEvent(String message)
+    {
+        append(Instant.now() + " render " + message + System.lineSeparator());
+    }
+
+    private static void append(String line)
+    {
+        try
+        {
             Path file = Paths.get("equipment-diagnostics.log");
             if (Files.exists(file) && Files.size(file) >= 1048576)
                 Files.move(file, file.resolveSibling("equipment-diagnostics.previous.log"), StandardCopyOption.REPLACE_EXISTING);

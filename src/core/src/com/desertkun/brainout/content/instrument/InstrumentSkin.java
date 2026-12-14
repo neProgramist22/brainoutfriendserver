@@ -27,6 +27,14 @@ public class InstrumentSkin extends Skin
         }
     }
 
+    public static boolean localMelee(com.desertkun.brainout.content.OwnableContent content)
+    {
+        if (BrainOut.OnlineEnabled() || !(content instanceof InstrumentSkin)) return false;
+        InstrumentSlotItem item = ((InstrumentSkin)content).getSlotItem();
+        return item != null && item.getSlot() != null && "slot-melee".equals(item.getSlot().getID())
+            && item.getInstrument().getDefaultSkin() != content;
+    }
+
     public boolean isPreferIcon()
     {
         return preferIcon;

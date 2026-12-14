@@ -174,7 +174,9 @@ public class OpenCaseMenu extends Menu implements EventReceiver
             Table cardContent = new Table();
             cardContent.setFillParent(true);
 
-            String heading = ccc != null ? ccc.getDescription(cardData) : "";
+            boolean localSkin = !BrainOutClient.OnlineEnabled() &&
+                cardData instanceof com.desertkun.brainout.data.gamecase.gen.ContentCardData;
+            String heading = localSkin ? "Новый скин" : ccc != null ? ccc.getDescription(cardData) : "";
             String stat = cardData instanceof com.desertkun.brainout.data.gamecase.gen.StatCardData
                 ? ((com.desertkun.brainout.data.gamecase.gen.StatCardData)cardData).getStat() : "";
             if (!BrainOutClient.OnlineEnabled())
@@ -194,6 +196,9 @@ public class OpenCaseMenu extends Menu implements EventReceiver
                     ? BrainOutClient.ContentMgr.get("consumable-item-junk").getComponent(IconComponent.class) : null;
                 if (junkIcon != null && junkIcon.getIcon() != null)
                     cardContent.add(new Image(junkIcon.getIcon())).size(64, 64).row();
+                else if (localSkin)
+                    cardContent.add(RaidTerminalMenu.preview(
+                        ((com.desertkun.brainout.data.gamecase.gen.ContentCardData)cardData).getCardContent())).size(120, 70).row();
                 else ccc.drawIcon(cardContent, cardData);
             }
 
@@ -203,7 +208,7 @@ public class OpenCaseMenu extends Menu implements EventReceiver
             description.setAlignment(Align.center);
             cardContent.add(description).width(192).pad(4).row();
 
-            Label category = new Label(ccc.getGroupTitle(cardData), BrainOutClient.Skin, ccg.getTitleStyle());
+            Label category = new Label(localSkin ? "В коллекции" : ccc.getGroupTitle(cardData), BrainOutClient.Skin, ccg.getTitleStyle());
             category.setAlignment(Align.center);
             cardContent.add(category).expandX().fillX().bottom().pad(8).row();
 

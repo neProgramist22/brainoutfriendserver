@@ -55,7 +55,7 @@ public class CaseShopMenu extends Menu
 
         cases = BrainOutClient.ContentMgr.queryContent(Case.class,
             c -> preview != null ? c == preview : !"case-secret".equals(c.getID()) && !"case-5year".equals(c.getID()));
-        cases.sort((a, b) -> a.getTitle().get().compareToIgnoreCase(b.getTitle().get()));
+        cases.sort((a, b) -> caseTitle(a).compareToIgnoreCase(caseTitle(b)));
 
         cardsByGroup = new ObjectMap<>();
         contentByTitle = new ObjectMap<>();
@@ -181,7 +181,7 @@ public class CaseShopMenu extends Menu
 
     private String caseTitle(Case content)
     {
-        String title = content.getTitle().get();
+        String title = content.displayName();
 
         if (title == null || title.isEmpty() ||
             title.equals(content.getID()) || title.startsWith("CASE_"))
@@ -295,6 +295,29 @@ public class CaseShopMenu extends Menu
                 BrainOutClient.Skin, "title-small")).left().padTop(10).row();
             details.add(new Label("На складе потребуется 0,5 кг свободного места.",
                 BrainOutClient.Skin, "title-small")).left().row();
+            return;
+        }
+
+        String[] pool = selected.localSkins();
+        if (pool != null)
+        {
+            String odds = String.format(java.util.Locale.forLanguageTag("ru"), "%.2f%%", 100.0 / pool.length);
+            details.add(new Label("Один скин из " + pool.length + "  /  по " + odds + "  /  дубль: 1 или 2 жетона",
+                BrainOutClient.Skin, "title-yellow")).left().padBottom(8).row();
+            for (String id : pool)
+            {
+                com.desertkun.brainout.content.OwnableContent item =
+                    BrainOutClient.ContentMgr.get(id, com.desertkun.brainout.content.OwnableContent.class);
+                if (item == null) continue;
+                Table row = new Table();
+                row.add(RaidTerminalMenu.preview(item)).size(110, 64);
+                Label label = new Label(item.getTitle().get(), BrainOutClient.Skin, "title-small");
+                label.setWrap(true);
+                row.add(label).width(300).left();
+                if (BrainOutClient.ClientController.getUserProfile().hasItem(item))
+                    row.add(new Label("В коллекции", BrainOutClient.Skin, "title-small")).left();
+                details.add(row).left().row();
+            }
             return;
         }
 

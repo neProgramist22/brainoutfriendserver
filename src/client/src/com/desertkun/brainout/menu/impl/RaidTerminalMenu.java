@@ -289,7 +289,7 @@ public class RaidTerminalMenu extends Menu {
                     ("sl-spc-guitar".equals(((InstrumentSkin) c).getSlotItem().getID()) ||
                         "sl-spc-electro-guitar".equals(((InstrumentSkin) c).getSlotItem().getID()));
 
-                // ножи и гитары доступны всем, поэтому не отсеиваем их как "стартовые"
+                // Include locked melee variants and guitars in the gallery.
                 if (melee || guitar)
                 {
                     return !hasDefaultSkin;
@@ -852,7 +852,7 @@ public class RaidTerminalMenu extends Menu {
         b.addListener(new ChangeListener(){public void changed(ChangeEvent e,Actor a){run.run();}});
         t.add(b).pad(3);
     }
-    private String title(String id){Content c=BrainOutClient.ContentMgr.get(id);return c==null?id:c.getTitle().get();}
+    private String title(String id){Content c=BrainOutClient.ContentMgr.get(id);return c instanceof Case ? ((Case)c).displayName() : c==null?id:c.getTitle().get();}
     private void send(String op){
         if(busy)return;
         if(prizesBusy() && (op.equals("spin")||op.equals("spin10")||op.equals("case")||op.equals("case10"))) return;

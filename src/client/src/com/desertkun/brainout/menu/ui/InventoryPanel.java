@@ -634,7 +634,7 @@ public abstract class InventoryPanel extends Table
                 ClientFreeRealization free = ((ClientFreeRealization) gameMode.getRealization());
 
                 useless = free.isItemUseless(item);
-                questRelated = com.desertkun.brainout.BrainOut.OnlineEnabled() ? free.isItemQuestRelated(item) : com.desertkun.brainout.utils.RaidPrices.premium(record.getRecord());
+                questRelated = com.desertkun.brainout.BrainOut.OnlineEnabled() ? free.isItemQuestRelated(item) : false;
             }
 
             if (item instanceof InstrumentConsumableItem)
