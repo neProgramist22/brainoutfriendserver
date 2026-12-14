@@ -14,11 +14,11 @@ OBJECTS = ROOT / "objects"
 BOOTSTRAP_COPIES = ("Launcher.class", "Play.cmd", "Update-Client.ps1", "updates.url")
 
 MANIFEST_MODULUS = (
-    "kwpQkB2D7m2bMUYJK1n5RVjdniMlcRAcRsy7nZcaGjb7sxSNOgCcuEGpadX8+IUz6I1CQt+"
-    "BeSkNZSc1gnVMD/T60Nl0s2Yc7UiKJTqLTFYfMVLiJY7RdYFh9NnUIqp4rtsfbEEYyO/cjfIgf"
-    "MzOAqx8TN6ZTR1wiHMehQZHgA7+gZXr/adGLbWt18ndFgeFCDvt8gJw7HRbFgMypw7nv9NMhdXe/"
-    "ioPzN56XPNW/hVuu+xvP4qGkaYMsRYeBWpzdLNJcCb9hQRHEHZeDDvYjKP1AhqQ2AxVcTecryp+G"
-    "KhkOK7Qoif7ywe9T7/4ngYH55crtPd/cPXC43WJfMw2zw=="
+    "tWTVpIg16x8nv/DQG3F0GIAU4HDBqK933qCg7+VirXCgbt0AiqQp5riHLknWAoYDteidkCBcFcWO"
+    "9NP3D0nwDMawWUjrjlmdnSLxREuyTJ0ut9XwqYtHt3MDhyxYxFRMEiOrb9kuoDLl2LyeP6UHWFMQ"
+    "mQsLIzMY/m8HlHiho6af8F1Ws6lNutcPKZBayFs4trzJ0Ah8BbKcWO2SKbo0hZLumph3PmYC6bgx"
+    "R1QnB5XiImuos4UZngTkpuEuIb1dPHQ/zk5OgymwDJ402LaLY1amknSQVxO4i++FUDFqu0pOhn5d"
+    "o/khjTYr9xRBQwXf/EWbdM6aljLXplSedMgA/Q=="
 )
 MANIFEST_EXPONENT = "AQAB"
 
