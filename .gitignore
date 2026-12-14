@@ -15,6 +15,8 @@
 !/bootstrap/Launcher.java
 !/bootstrap/Launcher.class
 !/tools/
+!/tools/price-editor.html
+!/tools/price-pools.json
 !/tools/*.py
 !/tools/*.ps1
 !/tools/ManifestSigner.java

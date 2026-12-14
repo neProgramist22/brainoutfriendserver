@@ -15,6 +15,7 @@ import com.desertkun.brainout.Constants;
 import com.desertkun.brainout.L;
 import com.desertkun.brainout.common.msg.client.ContentActionMsg;
 import com.desertkun.brainout.content.InventoryContent;
+import com.desertkun.brainout.content.gamecase.Case;
 import com.desertkun.brainout.content.components.IconComponent;
 import com.desertkun.brainout.gs.GameState;
 import com.desertkun.brainout.menu.Menu;
@@ -64,10 +65,7 @@ public class ContainersMenu extends Menu
                 }
             }
         }
-        else
-        {
-            showTutorial();
-        }
+
     }
 
     private void showTutorial()
@@ -93,7 +91,11 @@ public class ContainersMenu extends Menu
 
     private void updateProfile()
     {
-        this.items = profile.getItemsOf(InventoryContent.class);
+        this.items = new OrderedMap<>();
+        for (ObjectMap.Entry<InventoryContent, Integer> entry : profile.getItemsOf(InventoryContent.class))
+        {
+            if (entry.value > 0 && entry.key instanceof Case) items.put(entry.key, entry.value);
+        }
         this.selectedItem = null;
     }
 
@@ -117,6 +119,11 @@ public class ContainersMenu extends Menu
             }
         }
 
+        else
+        {
+            title.setText("Нет контейнеров");
+            description.setText("Здесь появятся кейсы из казино. Контейнер из вылазки можно открыть в рюкзаке на спавне.");
+        }
         return data;
     }
 
@@ -218,8 +225,10 @@ public class ContainersMenu extends Menu
             }
         }
 
-        this.title.setText(item.getTitle().get());
-        this.description.setText(item.getDescription().get());
+        this.title.setText(item.getTitle() != null && item.getTitle().isValid() ? item.getTitle().get() : item.getID());
+        this.description.setText(item instanceof Case && ((Case)item).localResources()
+            ? "1 000 руб., 5 жетонов и 5 ед. хлама. Освободите 0,5 кг на складе."
+            : item.getDescription() != null && item.getDescription().isValid() ? item.getDescription().get() : "");
     }
 
     public void open(InventoryContent content)
@@ -275,7 +284,17 @@ public class ContainersMenu extends Menu
 
         if (totalAmount > 0)
         {
-            TextButton open = new TextButton(L.get("MENU_OPEN_CASE"),
+            if (!BrainOut.OnlineEnabled())
+            {
+                TextButton preview = new TextButton("Содержимое", BrainOutClient.Skin, "button-default");
+                preview.addListener(new ClickOverListener() {
+                    public void clicked(InputEvent event, float x, float y) {
+                        if (selectedItem instanceof Case) pushMenu(new CaseShopMenu(null, (Case)selectedItem));
+                    }
+                });
+                buttons.add(preview).size(192, 64).padRight(8);
+            }
+            TextButton open = new TextButton(BrainOut.OnlineEnabled() ? L.get("MENU_OPEN_CASE") : "Открыть",
                     BrainOutClient.Skin, "button-important");
 
             open.addListener(new ClickOverListener()
@@ -291,7 +310,7 @@ public class ContainersMenu extends Menu
             buttons.add(open).size(160, 64);
         }
 
-        if (BrainOutClient.Env.storeEnabled())
+        if (BrainOut.OnlineEnabled() && BrainOutClient.Env.storeEnabled())
         {
             TextButton store = new TextButton(L.get("MENU_STORE"),
                     BrainOutClient.Skin, "button-green");

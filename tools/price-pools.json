@@ -1,0 +1,346 @@
+{
+  "bulletPool": [
+    "arrow-bullet",
+    "bullet-12-76",
+    "bullet-12-slug",
+    "bullet-12.7x55",
+    "bullet-338-Lapua",
+    "bullet-357-magnum",
+    "bullet-45acp",
+    "bullet-5.45x39",
+    "bullet-5.56x45",
+    "bullet-5.7x28",
+    "bullet-7.62x39",
+    "bullet-7.62x51",
+    "bullet-9.3x74R",
+    "bullet-9mm-39",
+    "bullet-9mmx18",
+    "bullet-9mmx19",
+    "grenade-bullet",
+    "rpg7-bullet"
+  ],
+  "consumables": [
+    "consumable-item-bandages",
+    "consumable-item-cake",
+    "consumable-item-canned-goods",
+    "consumable-item-caviar",
+    "consumable-item-energy-drink",
+    "consumable-item-paste",
+    "consumable-item-pythonmeister",
+    "consumable-item-radx",
+    "consumable-item-splint",
+    "consumable-item-vodka",
+    "consumable-redbill"
+  ],
+  "containersPool": [
+    "consumable-case-standard"
+  ],
+  "primaryWeaponsPool": [
+    "weapon-1887",
+    "weapon-9a91",
+    "weapon-aa12",
+    "weapon-aac",
+    "weapon-acr",
+    "weapon-aek",
+    "weapon-agram",
+    "weapon-ak105",
+    "weapon-ak105bullpup",
+    "weapon-ak108",
+    "weapon-ak12",
+    "weapon-ak15",
+    "weapon-ak74",
+    "weapon-ak9",
+    "weapon-akm",
+    "weapon-akm74-2",
+    "weapon-aksu",
+    "weapon-an94",
+    "weapon-ar15",
+    "weapon-ar18",
+    "weapon-ar57",
+    "weapon-ares-shrike",
+    "weapon-aswal",
+    "weapon-aug",
+    "weapon-auga3",
+    "weapon-augpara",
+    "weapon-bar",
+    "weapon-bizon",
+    "weapon-car15",
+    "weapon-crossbow",
+    "weapon-dtsrs",
+    "weapon-famas",
+    "weapon-fg42",
+    "weapon-fn2000",
+    "weapon-fnfal",
+    "weapon-fnminimi",
+    "weapon-ft200m",
+    "weapon-g3",
+    "weapon-g36c",
+    "weapon-galil",
+    "weapon-garand",
+    "weapon-gewehr43",
+    "weapon-gilboa-snake",
+    "weapon-gm94",
+    "weapon-groza",
+    "weapon-hecate",
+    "weapon-hk21",
+    "weapon-hk416",
+    "weapon-hk417",
+    "weapon-hksl8",
+    "weapon-hunter-bow",
+    "weapon-imbel",
+    "weapon-ithaca",
+    "weapon-kac",
+    "weapon-keltec",
+    "weapon-kiparis",
+    "weapon-l86",
+    "weapon-lr300",
+    "weapon-ls5",
+    "weapon-m1",
+    "weapon-m1014",
+    "weapon-m14",
+    "weapon-m16",
+    "weapon-m16a3",
+    "weapon-m1897",
+    "weapon-m21",
+    "weapon-m3gg",
+    "weapon-m4a1",
+    "weapon-m4a1-desert",
+    "weapon-m4a1-zoom",
+    "weapon-m60",
+    "weapon-m79",
+    "weapon-m82",
+    "weapon-m95",
+    "weapon-m98k",
+    "weapon-mac10",
+    "weapon-mdrc",
+    "weapon-mg34",
+    "weapon-mg36",
+    "weapon-mg42",
+    "weapon-mosin",
+    "weapon-mosinobrez",
+    "weapon-mossberg590",
+    "weapon-mp28",
+    "weapon-mp40",
+    "weapon-mp5",
+    "weapon-mp5sd6",
+    "weapon-mp7",
+    "weapon-mp7a2",
+    "weapon-mp9",
+    "weapon-mp94",
+    "weapon-mpx",
+    "weapon-mts255",
+    "weapon-nova",
+    "weapon-p90",
+    "weapon-p91",
+    "weapon-pdrc",
+    "weapon-pecheneg",
+    "weapon-pkm",
+    "weapon-pp2000",
+    "weapon-ppsh",
+    "weapon-protecta",
+    "weapon-qbu88",
+    "weapon-rem7600",
+    "weapon-rg6",
+    "weapon-rpd",
+    "weapon-rpg7",
+    "weapon-rpk16",
+    "weapon-rpk74",
+    "weapon-rsaas",
+    "weapon-saiga",
+    "weapon-sauer",
+    "weapon-scar",
+    "weapon-scarl",
+    "weapon-scorpion-evo",
+    "weapon-scout",
+    "weapon-sgi5k",
+    "weapon-sig552",
+    "weapon-six12",
+    "weapon-sks",
+    "weapon-spas12",
+    "weapon-spr220",
+    "weapon-sr3",
+    "weapon-sr47",
+    "weapon-stg",
+    "weapon-stoeger",
+    "weapon-svd",
+    "weapon-svds",
+    "weapon-svt40",
+    "weapon-svu",
+    "weapon-tar21",
+    "weapon-thompson",
+    "weapon-toz34",
+    "weapon-tul1",
+    "weapon-ump",
+    "weapon-veresk",
+    "weapon-vhs2",
+    "weapon-vityaz",
+    "weapon-vsk94",
+    "weapon-vss",
+    "weapon-vssm",
+    "weapon-zastava"
+  ],
+  "secondaryWeaponsPool": [
+    "weapon-aps",
+    "weapon-baltiets",
+    "weapon-beretta",
+    "weapon-browning",
+    "weapon-colt",
+    "weapon-coltds",
+    "weapon-cz75",
+    "weapon-desert",
+    "weapon-fiveseven",
+    "weapon-fnx45",
+    "weapon-fort12",
+    "weapon-jericho",
+    "weapon-judge",
+    "weapon-k23p",
+    "weapon-luger",
+    "weapon-m93r",
+    "weapon-m98kobrez",
+    "weapon-magnum",
+    "weapon-makarov",
+    "weapon-mat49",
+    "weapon-mauser",
+    "weapon-mp443",
+    "weapon-mp5k",
+    "weapon-mr412",
+    "weapon-msp",
+    "weapon-nagant",
+    "weapon-ots33",
+    "weapon-p50",
+    "weapon-p99",
+    "weapon-peacemaker",
+    "weapon-pistol",
+    "weapon-pistol-s",
+    "weapon-rhino",
+    "weapon-rsh12",
+    "weapon-scorpion",
+    "weapon-sigsauer",
+    "weapon-supershorty",
+    "weapon-taurus",
+    "weapon-tec9",
+    "weapon-tt",
+    "weapon-usp",
+    "weapon-usp-match",
+    "weapon-vp70"
+  ],
+  "specialItemsPool": [
+    "instrument-glowstick-red",
+    "instrument-grenade-flash",
+    "instrument-grenade-he",
+    "instrument-grenade-he-small",
+    "instrument-grenade-molotov",
+    "instrument-grenade-smoke",
+    "instrument-grenade-t13"
+  ],
+  "tag": [
+    "",
+    " fridge",
+    "apartment",
+    "apartment-bonus",
+    "bank",
+    "bunker",
+    "bunker-bonus",
+    "bunker-safe",
+    "elevator-holder",
+    "fridge",
+    "garage",
+    "garage-bonus",
+    "petrol",
+    "pharm",
+    "tower"
+  ],
+  "meleeCases": {
+    "sl-ml-knife-puma": [
+      "case-master"
+    ],
+    "sl-ml-knife-premium": [
+      "case-1year"
+    ],
+    "sl-ml-knife-ax": [
+      "case-sniper"
+    ],
+    "sl-ml-axe": [
+      "case-insurgent"
+    ],
+    "sl-ml-knife-cherry": [
+      "case-zveroboy"
+    ],
+    "sl-ml-crowbar": [
+      "case-special-supply"
+    ],
+    "sl-ml-knife-falchion": [
+      "case-krieg"
+    ],
+    "sl-ml-knife-hook": [
+      "case-fighter"
+    ],
+    "sl-ml-knife-acb90": [
+      "case-5year"
+    ],
+    "sl-ml-knife-antiterror": [
+      "case-contraband",
+      "case-daily",
+      "case-gold",
+      "case-standard"
+    ],
+    "sl-ml-knife-bayonet": [
+      "case-defender"
+    ],
+    "sl-ml-knife-feldmesser81": [
+      "case-confiscate"
+    ],
+    "sl-ml-knife-guerrilla": [
+      "case-vietnam1"
+    ],
+    "sl-ml-knife-harvest": [
+      "case-confiscate"
+    ],
+    "sl-ml-knife-k1": [
+      "case-confiscate"
+    ],
+    "sl-ml-knife-karambit": [
+      "case-exclusive-karambit"
+    ],
+    "sl-ml-knife-smerch": [
+      "case-red-wow"
+    ],
+    "sl-ml-knife-sword": [
+      "case-2019"
+    ],
+    "sl-ml-knife-tod": [
+      "case-confiscate"
+    ],
+    "sl-ml-knife-trench": [
+      "case-4year"
+    ],
+    "sl-ml-knife-type65": [
+      "case-confiscate"
+    ],
+    "sl-ml-knife-kukri": [
+      "case-x4"
+    ],
+    "sl-ml-lolipop": [
+      "case-2019"
+    ],
+    "sl-ml-piolet": [
+      "case-north"
+    ],
+    "sl-ml-knife-sawback-bowie": [
+      "case-special-recon"
+    ],
+    "sl-ml-shovel": [
+      "case-special-usec"
+    ],
+    "sl-ml-knife-toyhammer": [
+      "case-april"
+    ]
+  },
+  "hashes": {
+    "server/server/brainout-server.jar": "e5325e5b2bb745318301c597fdcb1f018f2c9b580b5fe1c75a9ba1c041b208e5",
+    "server/server/packages/base.zip": "4a0c71c58a5ad134d4b0f375c6c02932b1992afb5e35e9d70a2e723b8557587c",
+    "server/server/packages/freeplay.zip": "dd4f6c3756c5128bd6a7ce42f4973c84879953d13c3fa6ab36253cdd5acd471d",
+    "server/server/packages/halloween.zip": "cf1a179a5b2df0233c280dafc371649928b4b0c42d389bb2ff522554bd67ce28",
+    "server/server/freeplay-maps.shuffle": "4e904d4a6ec3e704cb5771170a419e16ff36d894c53cdabba1235ab4b9efe938"
+  }
+}

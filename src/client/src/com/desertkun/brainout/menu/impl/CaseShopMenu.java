@@ -41,15 +41,20 @@ public class CaseShopMenu extends Menu
     @Override
     public void pop()
     {
-        if (!terminal.isBusy()) super.pop();
+        if (terminal == null || !terminal.isBusy()) super.pop();
     }
 
     public CaseShopMenu(RaidTerminalMenu terminal)
     {
+        this(terminal, null);
+    }
+
+    CaseShopMenu(RaidTerminalMenu terminal, Case preview)
+    {
         this.terminal = terminal;
 
         cases = BrainOutClient.ContentMgr.queryContent(Case.class,
-            c -> !"case-secret".equals(c.getID()));
+            c -> preview != null ? c == preview : !"case-secret".equals(c.getID()) && !"case-5year".equals(c.getID()));
         cases.sort((a, b) -> a.getTitle().get().compareToIgnoreCase(b.getTitle().get()));
 
         cardsByGroup = new ObjectMap<>();
@@ -107,7 +112,7 @@ public class CaseShopMenu extends Menu
         Table window = new Table(BrainOutClient.Skin);
         window.pad(16);
 
-        window.add(new Label("Выбор контейнера", BrainOutClient.Skin, "title-medium"))
+        window.add(new Label(terminal == null ? "Возможные награды" : "Выбор контейнера", BrainOutClient.Skin, "title-medium"))
             .colspan(2).pad(8).row();
 
         listRows = new Table(BrainOutClient.Skin);
@@ -145,7 +150,7 @@ public class CaseShopMenu extends Menu
             @Override
             public void changed(ChangeEvent event, Actor actor)
             {
-                if (selected != null)
+                if (terminal != null && selected != null)
                 {
                     terminal.buyCase(selected.getID(), CaseShopMenu.this);
                 }
@@ -163,7 +168,7 @@ public class CaseShopMenu extends Menu
         });
 
         bottom.add(status).expandX().left().padRight(8);
-        bottom.add(buy).height(40).width(260);
+        if (terminal != null) bottom.add(buy).height(40).width(260);
         bottom.add(back).height(40).width(120).padLeft(8);
 
         window.add(bottom).colspan(2).fillX().padTop(10).row();
@@ -284,6 +289,15 @@ public class CaseShopMenu extends Menu
         Label title = new Label(caseTitle(selected), BrainOutClient.Skin, "title-medium");
         details.add(title).left().row();
 
+        if (selected.localResources())
+        {
+            details.add(new Label("1 000 руб.    •    5 жетонов    •    5 ед. хлама на склад",
+                BrainOutClient.Skin, "title-small")).left().padTop(10).row();
+            details.add(new Label("На складе потребуется 0,5 кг свободного места.",
+                BrainOutClient.Skin, "title-small")).left().row();
+            return;
+        }
+
         if (selected.getDescription() != null && selected.getDescription().isValid())
         {
             Label description = new Label(selected.getDescription().get(), BrainOutClient.Skin, "title-small");
@@ -309,7 +323,7 @@ public class CaseShopMenu extends Menu
 
                 for (Card card : groupCards)
                 {
-                    if (!cards.contains(card))
+                    if (Case.normalReward(card) && !cards.contains(card))
                     {
                         cards.add(card);
                         total += Math.max(0, card.getWeight());
@@ -323,11 +337,13 @@ public class CaseShopMenu extends Menu
             slotTable.add(new Label("Слот " + (index + 1), BrainOutClient.Skin, "title-small"))
                 .left().expandX().row();
 
+            if (cards.isEmpty())
+                slotTable.add(new Label("Компенсация 1–2 жетона", BrainOutClient.Skin, "title-small")).left().row();
             int shown = 0;
 
             for (Card card : cards)
             {
-                if (shown >= 6)
+                if (terminal != null && shown >= 6)
                     break;
 
                 float chance = total > 0 ? Math.max(0, card.getWeight()) * 100f / total : 0;
@@ -336,7 +352,7 @@ public class CaseShopMenu extends Menu
                 Label name = new Label(rewardTitle(card), BrainOutClient.Skin, "title-small");
                 name.setEllipsis(true);
                 line.add(name).left().expandX();
-                line.add(new Label(String.format("%.2f%%", chance), BrainOutClient.Skin, "title-small"))
+                if (terminal != null) line.add(new Label(String.format("%.2f%%", chance), BrainOutClient.Skin, "title-small"))
                     .right().padLeft(8);
                 slotTable.add(line).fillX().padLeft(8).row();
 

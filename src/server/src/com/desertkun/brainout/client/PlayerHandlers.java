@@ -2369,6 +2369,38 @@ public class PlayerHandlers implements Disposable
                 a -> "personal-container".equals(a.getCreator().getID())) != null;
     }
 
+    boolean claimResourceCase()
+    {
+        PersonalContainer chest = BrainOutServer.ContentMgr.get("personal-container", PersonalContainer.class);
+        ConsumableContent junk = BrainOutServer.ContentMgr.get("consumable-item-junk", ConsumableContent.class);
+        if (chest == null || junk == null) return false;
+        ConsumableRecord record = new ConsumableRecord(junk.acquireConsumableItem(), 5, 0);
+        MarketService.MarketItemEntry item = MarketUtils.ConsumableRecordToMarketEntry(record);
+        if (item == null || stashRejection(item, record, 5, chest) != null) return false;
+
+        JSONObject wallet = playerClient.getProfile().economy;
+        try
+        {
+            String previous = wallet.optString("rub", String.valueOf(playerClient.getProfile().getInt("ru", 0)));
+            String rub = new java.math.BigDecimal(previous).add(java.math.BigDecimal.valueOf(1000)).toPlainString();
+            String tokens = new java.math.BigInteger(wallet.optString("tokens", "0"))
+                .add(java.math.BigInteger.valueOf(5)).toString();
+            JSONObject entry = stashEntry(item.name, item.payload);
+            if (entry == null)
+            {
+                entry = new JSONObject().put("name", item.name).put("payload", item.payload);
+                playerClient.getProfile().getFriendsStash().put(entry);
+            }
+            entry.put("amount", entry.optInt("amount") + 5);
+            wallet.put("rub", rub).put("tokens", tokens);
+            return true;
+        }
+        catch (NumberFormatException invalidBalance)
+        {
+            return false;
+        }
+    }
+
     private JSONObject stashEntry(String name, JSONObject payload)
     {
         JSONArray entries = playerClient.getProfile().getFriendsStash();

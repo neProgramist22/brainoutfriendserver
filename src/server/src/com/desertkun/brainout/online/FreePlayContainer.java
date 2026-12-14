@@ -393,6 +393,10 @@ public class FreePlayContainer
         {
             JSONObject entry = new JSONObject();
             item.write(entry);
+            if (item.quality >= 0)
+            {
+                entry.put("q", item.quality);
+            }
             o.put(entry);
         }
     }

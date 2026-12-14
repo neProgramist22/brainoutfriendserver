@@ -102,8 +102,19 @@ public class Case extends InventoryContent
         return new CaseData(this);
     }
 
+    public boolean localResources()
+    {
+        return !BrainOut.OnlineEnabled() && "case-resourses".equals(getID());
+    }
+
+    public static boolean normalReward(com.desertkun.brainout.content.gamecase.gen.Card card)
+    {
+        return BrainOut.OnlineEnabled() || !card.getID().startsWith("gen-gears-");
+    }
+
     public boolean applicable(UserProfile profile)
     {
+        if (localResources()) return true;
         boolean haveAtLeaseOne = false;
 
         for (Case.Card card : getCards())
@@ -118,7 +129,7 @@ public class Case extends InventoryContent
                     com.desertkun.brainout.content.gamecase.gen.Card.class,
                     content ->
                 {
-                    if (!content.getGroup().equals(group))
+                    if (!content.getGroup().equals(group) || !normalReward(content))
                     {
                         return false;
                     }
@@ -135,6 +146,14 @@ public class Case extends InventoryContent
                 }
             }
 
+            // Slots originally reserved exclusively for gears now pay compensation.
+            if (!BrainOut.OnlineEnabled() && !haveOne && card.getGroups().size > 0)
+            {
+                boolean gearsOnly = true;
+                for (CardGroup group : card.getGroups())
+                    if (!group.getID().startsWith("cardgroup-gears")) gearsOnly = false;
+                if (gearsOnly) continue;
+            }
             if (demand && !haveOne)
             {
                 return false;

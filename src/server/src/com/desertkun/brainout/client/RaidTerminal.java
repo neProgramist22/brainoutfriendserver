@@ -13,20 +13,22 @@ import com.desertkun.brainout.mode.ServerFreeRealization;
 import com.desertkun.brainout.online.ClientProfile;
 import com.desertkun.brainout.utils.RaidPrices;
 import java.math.BigInteger;
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.util.UUID;
 import org.json.*;
 
 final class RaidTerminal {
     private static final SecureRandom rng = new SecureRandom();
-    private static final BigInteger fee = BigInteger.valueOf(100);
+    private static final BigInteger fee = BigInteger.valueOf(500);
+    private static final BigInteger randomCaseFee = BigInteger.valueOf(20);
     private final PlayerClient client;
     private String ticket = "";
     RaidTerminal(PlayerClient client) {this.client=client;}
 
     private Array<Case> applicableCases(ClientProfile profile) {
         Array<Case> all = BrainOutServer.ContentMgr.queryContent(Case.class,
-            c -> !"case-secret".equals(c.getID()));
+            c -> !"case-secret".equals(c.getID()) && !"case-5year".equals(c.getID()));
         Array<Case> pool = new Array<>();
         for (Case candidate : all) {
             if (candidate.applicable(profile)) pool.add(candidate);
@@ -47,10 +49,10 @@ final class RaidTerminal {
         if(owner==null || profile==null){request.error(id,"Нет инвентаря.");return;}
         ConsumableContainer inv=owner.getConsumableContainer();
         JSONObject wallet=client.getProfile().economy;
-        BigInteger rub;
+        BigDecimal rub;
         BigInteger tokens;
         try {
-            rub=new BigInteger(wallet.optString("rub",String.valueOf(client.getProfile().getInt("ru",0))));
+            rub=new BigDecimal(wallet.optString("rub",String.valueOf(client.getProfile().getInt("ru",0))));
             tokens=new BigInteger(wallet.optString("tokens","0"));
         } catch (NumberFormatException e) {
             request.error(id,"Баланс повреждён, обратитесь к хосту.");return;
@@ -85,7 +87,7 @@ final class RaidTerminal {
                         request.error(id, "Количество изменилось."); return;
                     }
                     sale.put(record, count);
-                    rub = rub.add(BigInteger.valueOf((long) RaidPrices.price(record) * count));
+                    rub = rub.add(RaidPrices.price(record, count));
                 }
                 ticket = "";
                 for (java.util.Map.Entry<ConsumableRecord, Integer> line : sale.entrySet()) {
@@ -97,7 +99,7 @@ final class RaidTerminal {
                 client.sendConsumable();
             } else if (casino && (op.equals("spin") || op.equals("spin10"))) {
                 int spins = op.equals("spin10") ? 10 : 1;
-                BigInteger cost = fee.multiply(BigInteger.valueOf(spins));
+                BigDecimal cost = new BigDecimal(fee.multiply(BigInteger.valueOf(spins)));
                 if (rub.compareTo(cost)<0) {
                     request.error(id,"Недостаточно средств."); return;
                 }
@@ -126,7 +128,7 @@ final class RaidTerminal {
                 if (spins == 1) result = outcomes.getJSONObject(0);
                 else result.put("outcomes",outcomes).put("earned",earned);
             } else if (casino && op.equals("case")) {
-                BigInteger cost = BigInteger.TEN;
+                BigInteger cost = randomCaseFee;
                 if (tokens.compareTo(cost)<0) {
                     request.error(id,"Недостаточно жетонов."); return;
                 }
@@ -140,7 +142,7 @@ final class RaidTerminal {
                 profile.addItem(prize.getID(), 1);
                 result.put("prize",prize.getID());
             } else if (casino && op.equals("case10")) {
-                BigInteger cost = BigInteger.valueOf(100);
+                BigInteger cost = randomCaseFee.multiply(BigInteger.TEN);
                 if (tokens.compareTo(cost)<0) {
                     request.error(id,"Недостаточно жетонов."); return;
                 }
@@ -160,7 +162,7 @@ final class RaidTerminal {
             } else if (casino && op.equals("choose_case")) {
                 String caseId = args.optString("case","");
                 Case prize = BrainOutServer.ContentMgr.get(caseId, Case.class);
-                if (prize == null || "case-secret".equals(caseId) || !prize.applicable(profile)) {
+                if (prize == null || "case-secret".equals(caseId) || "case-5year".equals(caseId) || !prize.applicable(profile)) {
                     request.error(id,"Недоступный контейнер."); return;
                 }
                 BigInteger cost = BigInteger.valueOf(100);
@@ -172,16 +174,16 @@ final class RaidTerminal {
                 profile.addItem(prize.getID(), 1);
                 result.put("prize",prize.getID());
             } else {request.error(id,"Недоступное действие.");return;}
-            wallet.put("rub",rub.toString()).put("tokens",tokens.toString());
+            wallet.put("rub",RaidPrices.display(rub)).put("tokens",tokens.toString());
             client.store(); client.sendUserProfile();
         }
         JSONArray rows=new JSONArray();
         if(!casino) for(ConsumableRecord r:inv.getData().values()) {
             rows.put(new JSONObject().put("id",r.getId()).put("content",r.getItem().getContent().getID())
-                .put("amount",r.getAmount()).put("price",RaidPrices.price(r)).put("premium",RaidPrices.premium(r))
+                .put("amount",r.getAmount()).put("price",RaidPrices.price(r, 1)).put("premium",RaidPrices.premium(r))
                 .put("held",owner.getCurrentInstrumentRecord()==r));
         }
         ticket=UUID.randomUUID().toString();
-        request.success(id,result.put("ticket",ticket).put("rub",rub.toString()).put("tokens",tokens.toString()).put("rows",rows));
+        request.success(id,result.put("ticket",ticket).put("rub",RaidPrices.display(rub)).put("tokens",tokens.toString()).put("rows",rows));
     }
 }

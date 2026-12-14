@@ -28,6 +28,7 @@ import com.desertkun.brainout.menu.ui.ConsumableInventoryPanel;
 import com.desertkun.brainout.menu.ui.InventoryPanel;
 import com.desertkun.brainout.utils.ContentImage;
 import com.desertkun.brainout.utils.RaidPrices;
+import java.math.BigDecimal;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -205,13 +206,13 @@ public class SaleMenu extends Menu
         weightLabel.setText((int) weight + " / " + (int) max + " кг");
     }
 
-    private long cartTotal()
+    private BigDecimal cartTotal()
     {
-        long total = 0;
+        BigDecimal total = BigDecimal.ZERO;
 
         for (ConsumableRecord record : cart.getData().values())
         {
-            total += (long) RaidPrices.price(record) * record.getAmount();
+            total = total.add(RaidPrices.price(record, record.getAmount()));
         }
 
         return total;
@@ -219,9 +220,9 @@ public class SaleMenu extends Menu
 
     private void updateTotal()
     {
-        long total = cartTotal();
+        BigDecimal total = cartTotal();
         sellButton.setDisabled(cart.getData().size == 0);
-        sellButton.setText(total > 0 ? "Продать за " + total + " руб." : "Подтвердить продажу");
+        sellButton.setText(total.signum() > 0 ? "Продать за " + RaidPrices.display(total) + " руб." : "Подтвердить продажу");
     }
 
     private void refreshEquipped()
@@ -309,8 +310,8 @@ public class SaleMenu extends Menu
         name.setEllipsis(true);
         row.add(name).expandX().left();
 
-        long price = RaidPrices.price(record);
-        Label priceLabel = new Label(price + " руб.", BrainOutClient.Skin, "title-small");
+        BigDecimal price = RaidPrices.price(record, record.getAmount());
+        Label priceLabel = new Label(RaidPrices.display(price) + " руб.", BrainOutClient.Skin, "title-small");
         priceLabel.setEllipsis(true);
         priceLabel.setAlignment(Align.right);
         row.add(priceLabel).width(82).right().padLeft(4).padRight(2);
@@ -558,13 +559,13 @@ public class SaleMenu extends Menu
         {
             InventoryItem item = super.newInventoryItem(record, inventory);
 
-            long price = RaidPrices.price(record.getRecord());
+            BigDecimal price = RaidPrices.price(record.getRecord(), record.getRecord().getAmount());
 
-            if (price > 0)
+            if (price.signum() > 0)
             {
                 com.badlogic.gdx.scenes.scene2d.ui.Container<Label> label =
                     new com.badlogic.gdx.scenes.scene2d.ui.Container<>(
-                        new Label(price + " руб.", BrainOutClient.Skin, "title-small"));
+                        new Label(RaidPrices.display(price) + " руб.", BrainOutClient.Skin, "title-small"));
                 label.setFillParent(true);
                 label.top().right().pad(2);
                 label.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);

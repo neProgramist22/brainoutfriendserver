@@ -1,5 +1,10 @@
 package com.desertkun.brainout.content.components;
 
+import com.desertkun.brainout.BrainOut;
+import com.desertkun.brainout.Constants;
+import com.desertkun.brainout.online.ClientProfile;
+import org.json.JSONObject;
+import java.math.BigInteger;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.JsonValue;
@@ -40,7 +45,21 @@ public class ServerStatCardComponent extends ServerCardComponent
 
         if (profile != null)
         {
-            profile.addStat(statCardData.getStat(), statCardData.getAmount(), true);
+            String currency = statCardData.getStat();
+            // Keep the original gear card visuals, but pay into the local casino wallet.
+            if (!BrainOut.OnlineEnabled() &&
+                Constants.User.GEARS.equals(currency) &&
+                profile instanceof ClientProfile)
+            {
+                JSONObject wallet = ((ClientProfile) profile).economy;
+                currency = "tokens";
+                BigInteger balance = new BigInteger(wallet.optString(currency, "0"));
+                wallet.put(currency, balance.add(BigInteger.valueOf(statCardData.getAmount())).toString());
+            }
+            else
+            {
+                profile.addStat(currency, statCardData.getAmount(), true);
+            }
 
             client.resourceEvent(1,
                 "card",
@@ -48,7 +67,7 @@ public class ServerStatCardComponent extends ServerCardComponent
                 ((StatCardData) cardData).getCard().getID());
 
             client.resourceEvent(statCardData.getAmount(),
-                statCardData.getStat(),
+                currency,
                 "case-card",
                 statCardData.getStat());
         }

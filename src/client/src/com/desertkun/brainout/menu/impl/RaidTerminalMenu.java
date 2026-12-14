@@ -578,7 +578,7 @@ public class RaidTerminalMenu extends Menu {
         final String prize = data.getString("prize");
         com.badlogic.gdx.utils.Array<com.desertkun.brainout.content.gamecase.Case> pool =
             BrainOutClient.ContentMgr.queryContent(com.desertkun.brainout.content.gamecase.Case.class,
-                c -> !prize.equals(c.getID()) && !"case-secret".equals(c.getID()));
+                c -> !prize.equals(c.getID()) && !"case-secret".equals(c.getID()) && !"case-5year".equals(c.getID()));
         pool.shuffle();
         if (pool.size > 19) pool.truncate(19);
         com.desertkun.brainout.content.gamecase.Case targetCase =
@@ -751,7 +751,7 @@ public class RaidTerminalMenu extends Menu {
         final Label result = new Label("Крутим 10 кейсов...", BrainOutClient.Skin, "title-small");
 
         Array<Case> candidates = BrainOutClient.ContentMgr.queryContent(Case.class,
-            item -> !"case-secret".equals(item.getID()));
+            item -> !"case-secret".equals(item.getID()) && !"case-5year".equals(item.getID()));
         for (int rowIndex = 0; rowIndex < total; rowIndex++) {
             final String prize = outcomes.getJSONObject(rowIndex).optString("prize", "");
             Array<Case> pool = new Array<>(candidates.size);
@@ -939,11 +939,11 @@ public class RaidTerminalMenu extends Menu {
             .pad(8).right().row();
         right.add(balance).width(360).row();
 
-        styledButton(right, "Крутка - 100 рублей", "button-checkable-green", () -> send("spin"));
-        styledButton(right, "Крутка х10 - 1000 рублей", "button-default", () -> send("spin10"));
-        styledButton(right, "Открыть случайный кейс - 10 жетонов", "button-default", () -> send("case"));
-        styledButton(right, "Открыть 10 случайных кейсов - 100 жетонов", "button-default", () -> send("case10"));
-        styledButton(right, "Открыть кейс на выбор - 100 жетонов", "button-default",
+        styledButton(right, "Крутка - 500 рублей", "button-checkable-green", () -> send("spin"));
+        styledButton(right, "Крутка х10 - 5000 рублей", "button-default", () -> send("spin10"));
+        styledButton(right, "Получить случайный кейс - 20 жетонов", "button-default", () -> send("case"));
+        styledButton(right, "Получить 10 случайных кейсов - 200 жетонов", "button-default", () -> send("case10"));
+        styledButton(right, "Выбрать кейс - 100 жетонов", "button-default",
             () -> pushMenu(new CaseShopMenu(this)));
 
         layout.add(right).center().pad(8).row();

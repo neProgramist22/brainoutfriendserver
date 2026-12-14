@@ -174,14 +174,27 @@ public class OpenCaseMenu extends Menu implements EventReceiver
             Table cardContent = new Table();
             cardContent.setFillParent(true);
 
-            Label title = new Label(ccc != null ? ccc.getDescription(cardData) : "", BrainOutClient.Skin, "title-yellow");
+            String heading = ccc != null ? ccc.getDescription(cardData) : "";
+            String stat = cardData instanceof com.desertkun.brainout.data.gamecase.gen.StatCardData
+                ? ((com.desertkun.brainout.data.gamecase.gen.StatCardData)cardData).getStat() : "";
+            if (!BrainOutClient.OnlineEnabled())
+            {
+                if ("tokens".equals(stat) || "gears".equals(stat)) heading = "Жетоны";
+                if ("junk".equals(stat)) heading = "Хлам";
+                if ("rub".equals(stat)) heading = "Рубли";
+            }
+            Label title = new Label(heading, BrainOutClient.Skin, "title-yellow");
             title.setAlignment(Align.center);
             title.setWrap(true);
             cardContent.add(title).pad(14).expandX().fillX().row();
 
             if (ccc != null)
             {
-                ccc.drawIcon(cardContent, cardData);
+                IconComponent junkIcon = "junk".equals(stat)
+                    ? BrainOutClient.ContentMgr.get("consumable-item-junk").getComponent(IconComponent.class) : null;
+                if (junkIcon != null && junkIcon.getIcon() != null)
+                    cardContent.add(new Image(junkIcon.getIcon())).size(64, 64).row();
+                else ccc.drawIcon(cardContent, cardData);
             }
 
             Label description = new Label(ccc != null ? ccc.getTitle(cardData) : "",
@@ -319,7 +332,6 @@ public class OpenCaseMenu extends Menu implements EventReceiver
             }
             default:
             {
-                pop();
                 failed(result);
 
                 break;
@@ -333,7 +345,7 @@ public class OpenCaseMenu extends Menu implements EventReceiver
         {
             case notApplicable:
             {
-                pushMenu(new AlertPopup(L.get("MENU_CASE_IS_NOT_APPLICABLE")));
+                popMeAndPushMenu(new AlertPopup("Контейнер недоступен. Для ресурсного кейса нужно 0,5 кг свободного места на складе."));
 
                 break;
             }
@@ -357,7 +369,7 @@ public class OpenCaseMenu extends Menu implements EventReceiver
             ccc.getOpenEffect().play();
         }
 
-        gameCase.getCards().shuffle();
+
 
         for (CaseData.CardResult result : caseData.getCards())
         {
@@ -367,6 +379,11 @@ public class OpenCaseMenu extends Menu implements EventReceiver
             cards.add(new CardActor(cardData));
         }
 
+        if (cards.size == 0)
+        {
+            failed(CaseOpenResultMsg.Result.notApplicable);
+            return;
+        }
         cards.shuffle();
 
         int cnt = 0;
@@ -401,7 +418,7 @@ public class OpenCaseMenu extends Menu implements EventReceiver
             {
                 buttons.clear();
 
-                TextButton openAll = new TextButton(L.get("MENU_OPEN_ALL"),
+                TextButton openAll = new TextButton("Раскрыть карты",
                     BrainOutClient.Skin, "button-default");
 
                 openAll.addListener(new ClickOverListener()
@@ -427,7 +444,7 @@ public class OpenCaseMenu extends Menu implements EventReceiver
     {
         buttons.clear();
 
-        TextButton collect = new TextButton(L.get("MENU_COLLECT"),
+        TextButton collect = new TextButton("Забрать",
                 BrainOutClient.Skin, "button-default");
 
         collect.addListener(new ClickOverListener()

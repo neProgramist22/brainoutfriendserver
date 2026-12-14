@@ -422,7 +422,26 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
                     fill, weighInfo, overWeight);
             }
 
-            a.add(ba).left().row();
+            final TextButton openBox = new TextButton("Открыть контейнер", BrainOutClient.Skin, "button-default");
+            final com.desertkun.brainout.content.consumable.ConsumableContent box =
+                BrainOutClient.ContentMgr.get("consumable-case-standard", com.desertkun.brainout.content.consumable.ConsumableContent.class);
+            if (!com.desertkun.brainout.BrainOut.OnlineEnabled() && box != null && playerData.getMap().isSafeMap())
+            {
+                Table header = new Table();
+                header.add(ba).left();
+                header.add(openBox).expandX().right().width(222).height(32);
+                a.add(header).fillX().row();
+                openBox.setVisible(inventory.getAmount(box) > 0);
+                openBox.addListener(new ClickOverListener() {
+                    public void clicked(InputEvent event, float x, float y) {
+                        if (inventory.getAmount(box) == 0 || !playerData.getMap().isSafeMap()) return;
+                        ExchangeInventoryMenu.this.pushMenu(new OpenCaseMenu());
+                        BrainOutClient.ClientController.sendTCP(new com.desertkun.brainout.common.msg.client.ContentActionMsg(
+                            box, com.desertkun.brainout.common.msg.client.ContentActionMsg.Action.open));
+                    }
+                });
+            }
+            else a.add(ba).left().row();
 
             sourcePanel = new ConsumableInventoryPanel(dragAndDrop, this.inventory,
                 (record -> !itemShouldBeOnThirdPanel(record)))
@@ -553,6 +572,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
                 @Override
                 protected void updated()
                 {
+                    if (box != null) openBox.setVisible(inventory.getAmount(box) > 0);
                     updateWeight(inventory.getWeight(), playerData.getMaxOverweight(), playerData.getMaxWeight(),
                             fill, weighInfo, overWeight);
                 }

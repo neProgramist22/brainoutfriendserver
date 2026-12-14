@@ -2545,48 +2545,96 @@ public class PlayerClient extends Client
         sendTCP(new UpdateGlobalContentIndex(BrainOutServer.Controller.getContentIndex()));
     }
 
+    private void rejectCase()
+    {
+        sendTCP(new CaseOpenResultMsg(CaseOpenResultMsg.Result.notApplicable, null));
+    }
+
     private void openContent(Content content)
     {
-        if (content instanceof Case)
+        PlayerOwnerComponent owner = null;
+        ConsumableRecord physical = null;
+        if (!BrainOut.OnlineEnabled() && "consumable-case-standard".equals(content.getID()))
         {
-            Case gameCase = ((Case) content);
-
-            int amount = profile.getItems().get(gameCase.getID(), 0);
-
-            if (amount > 0)
+            PlayerData body = getPlayerData();
+            if (body != null && body.isAlive() && body.getMap() != null && body.getMap().isSafeMap()
+                && BrainOutServer.Controller.getGameMode().getRealization() instanceof com.desertkun.brainout.mode.ServerFreeRealization)
             {
-                amount--;
-
-                if (!gameCase.applicable(profile))
+                owner = body.getComponent(PlayerOwnerComponent.class);
+                if (owner != null)
                 {
-                    sendTCP(new CaseOpenResultMsg(CaseOpenResultMsg.Result.notApplicable, null));
-                    return;
+                    for (ConsumableRecord record : owner.getConsumableContainer().getData().values())
+                    {
+                        if (record.getItem().getContent() == content && record.getAmount() > 0)
+                        {
+                            physical = record;
+                            break;
+                        }
+                    }
                 }
-
-                resourceEvent(-1, "case", "case-open", gameCase.getID());
-                addStat("cases-opened", 1);
-                addStat(gameCase.getID() + "-opened", 1);
-
-                CaseData caseData = gameCase.getData();
-                caseData.init();
-
-                ServerCaseComponentData sccd = caseData.getComponent(ServerCaseComponentData.class);
-
-                if (sccd != null)
-                {
-                    sccd.generate(this, profile);
-                }
-
-                profile.getItems().put(gameCase.getID(), amount);
-
-                profile.setDirty();
-                profile.flush();
-
-                sendUserProfile();
-
-                sendTCP(new CaseOpenResultMsg(CaseOpenResultMsg.Result.success, caseData));
+            }
+            if (physical == null)
+            {
+                rejectCase();
+                return;
+            }
+            content = BrainOut.ContentMgr.get("case-standard", Case.class);
+        }
+        if (!(content instanceof Case))
+        {
+            rejectCase();
+            return;
+        }
+        Case gameCase = (Case)content;
+        int amount = profile.getItems().get(gameCase.getID(), 0);
+        if ((physical == null && amount <= 0) || gameCase.getCards().size == 0 ||
+            (BrainOut.OnlineEnabled() && !gameCase.applicable(profile)))
+        {
+            rejectCase();
+            return;
+        }
+        CaseData caseData = gameCase.getData();
+        caseData.init();
+        ServerCaseComponentData generator = caseData.getComponent(ServerCaseComponentData.class);
+        if (generator == null)
+        {
+            rejectCase();
+            return;
+        }
+        if (gameCase.localResources())
+        {
+            if (!generator.resourceCards() || !playerHandlers.claimResourceCase())
+            {
+                rejectCase();
+                return;
             }
         }
+        else generator.generate(this, profile);
+        if (caseData.getCards().size == 0)
+        {
+            rejectCase();
+            return;
+        }
+        if (physical == null)
+        {
+            profile.getItems().put(gameCase.getID(), amount - 1);
+        }
+        else
+        {
+            ConsumableContainer inventory = owner.getConsumableContainer();
+            if (physical.getAmount() == 1) owner.removeConsumable(physical);
+            else inventory.decConsumable(physical, 1);
+            ((com.desertkun.brainout.mode.ServerFreeRealization)BrainOutServer.Controller
+                .getGameMode().getRealization()).snapshotFriendsInventory(this, inventory);
+            sendConsumable();
+        }
+        resourceEvent(-1, "case", "case-open", gameCase.getID());
+        addStat("cases-opened", 1);
+        addStat(gameCase.getID() + "-opened", 1);
+        profile.setDirty();
+        profile.flush();
+        sendUserProfile();
+        sendTCP(new CaseOpenResultMsg(CaseOpenResultMsg.Result.success, caseData));
     }
 
     private void repairContent(Content content)

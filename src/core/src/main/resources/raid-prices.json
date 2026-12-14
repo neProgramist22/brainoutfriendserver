@@ -1,0 +1,2067 @@
+{
+  "arrow-bullet": {
+    "basePrice": 50,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-12-76": {
+    "basePrice": 15,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-12-slug": {
+    "basePrice": 15,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-12.7x55": {
+    "basePrice": 20,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-338-Lapua": {
+    "basePrice": 25,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-357-magnum": {
+    "basePrice": 20,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-45acp": {
+    "basePrice": 10,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-5.45x39": {
+    "basePrice": 5,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-5.56x45": {
+    "basePrice": 5,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-5.7x28": {
+    "basePrice": 10,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-7.62x39": {
+    "basePrice": 10,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-7.62x51": {
+    "basePrice": 10,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-9.3x74R": {
+    "basePrice": 15,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-9mm-39": {
+    "basePrice": 10,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-9mmx18": {
+    "basePrice": 10,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "bullet-9mmx19": {
+    "basePrice": 10,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-audio-player": {
+    "basePrice": 400,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-bandages": {
+    "basePrice": 350,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-beans": {
+    "basePrice": 300,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": true,
+    "sellable": true
+  },
+  "consumable-item-beeper": {
+    "basePrice": 400,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-brandy": {
+    "basePrice": 700,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": true,
+    "sellable": true
+  },
+  "consumable-item-brickgame": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-canned-goods": {
+    "basePrice": 300,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-casette-1": {
+    "basePrice": 200,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-casette-2": {
+    "basePrice": 200,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-caviar": {
+    "basePrice": 300,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-corn": {
+    "basePrice": 200,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": true,
+    "sellable": true
+  },
+  "consumable-item-diskette": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-energy-drink": {
+    "basePrice": 300,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-gamegirl": {
+    "basePrice": 600,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-geiger": {
+    "basePrice": 200,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-icecream": {
+    "basePrice": 700,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk-1": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk-10": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk-2": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk-3": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk-4": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk-5": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk-6": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk-7": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk-8": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-junk-9": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-medikit": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": true,
+    "sellable": true
+  },
+  "consumable-item-milk": {
+    "basePrice": 600,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": true,
+    "sellable": true
+  },
+  "consumable-item-mre": {
+    "basePrice": 800,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": true,
+    "sellable": true
+  },
+  "consumable-item-paint": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-paste": {
+    "basePrice": 300,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-phone": {
+    "basePrice": 900,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-pickles": {
+    "basePrice": 500,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": true,
+    "sellable": true
+  },
+  "consumable-item-pythonmeister": {
+    "basePrice": 900,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-radx": {
+    "basePrice": 300,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-splint": {
+    "basePrice": 200,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-toilet-paper": {
+    "basePrice": 100,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-vhs-1": {
+    "basePrice": 200,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-vhs-2": {
+    "basePrice": 200,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-vhs-player": {
+    "basePrice": 800,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-vodka": {
+    "basePrice": 400,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-walkietalkie": {
+    "basePrice": 200,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-watches": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-item-water": {
+    "basePrice": 200,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": true,
+    "sellable": true
+  },
+  "consumable-redbill": {
+    "basePrice": 300,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "flare-bullet-green": {
+    "basePrice": 250,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "freeplay-cards-en": {
+    "basePrice": 300,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "freeplay-cards-ru": {
+    "basePrice": 300,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "freeplay-keys-apartment": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "freeplay-keys-bank": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "freeplay-keys-garage": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "freeplay-keys-pharm": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "freeplay-pda": {
+    "basePrice": 300,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "freeplay-quest-broken-fuse": {
+    "basePrice": 10,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "freeplay-quest-fuse": {
+    "basePrice": 300,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "freeplay-ru": {
+    "basePrice": 1,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "grenade-bullet": {
+    "basePrice": 50,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-binoculars": {
+    "basePrice": 300,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-claymore": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-ext-st": {
+    "basePrice": 5000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-flashlight": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-glowstick-blue": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-glowstick-green": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-glowstick-magenta": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-glowstick-orange": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-glowstick-red": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-grenade-flash": {
+    "basePrice": 300,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-grenade-he": {
+    "basePrice": 300,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-grenade-he-small": {
+    "basePrice": 200,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-grenade-molotov": {
+    "basePrice": 300,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-grenade-smoke": {
+    "basePrice": 300,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-grenade-t13": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "instrument-guitar": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "item-armor-vest-fp": {
+    "basePrice": 2500,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "item-backpack-alice": {
+    "basePrice": 1000,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "item-backpack-sports-blue": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "item-backpack-sports-green": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "item-backpack-sports-red": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "item-helmet-pasgt-fp": {
+    "basePrice": 1500,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "item-plate-carrier": {
+    "basePrice": 2000,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "item-tactical-vest": {
+    "basePrice": 1000,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "radio-receiver": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "rpg7-bullet": {
+    "basePrice": 2000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-1887": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-9a91": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-aa12": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-aac": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-acr": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-aek": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-agram": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ak105": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ak105bullpup": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ak108": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ak12": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ak15": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ak74": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ak9": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-akm": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-akm74-2": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-aksu": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-an94": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-aps": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ar15": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ar18": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ar57": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ares-shrike": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-aswal": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-aug": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-auga3": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-augpara": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-baltiets": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-bar": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-beretta": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-bizon": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-browning": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-car15": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-colt": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-coltds": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-crossbow": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-cz75": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-desert": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-dtsrs": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-dvl10": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-famas": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-fg42": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-fiveseven": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-flare": {
+    "basePrice": 50,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-fn2000": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-fnfal": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-fnminimi": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-fnx45": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-fort12": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ft200m": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-g3": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-g36c": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-galil": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-garand": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-gewehr43": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-gilboa-snake": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-gm94": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-groza": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-hecate": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-hk21": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-hk416": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-hk417": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-hksl8": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-hunter-bow": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-imbel": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ithaca": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-jericho": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-judge": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-k23p": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-kac": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-keltec": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-kiparis": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-l86": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-lr300": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ls5": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-luger": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m1": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m1014": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m110": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m14": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m16": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m16a3": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m1897": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m21": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m3gg": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m4a1": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m4a1-desert": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m4a1-zoom": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m60": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m79": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m82": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m93r": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m95": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m98b": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m98k": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-m98kobrez": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mac10": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-magnum": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-makarov": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mat49": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mauser": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mdrc": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mg34": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mg36": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mg42": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mosin": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mosinobrez": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mossberg590": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mp28": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mp40": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mp443": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mp5": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mp5k": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mp5sd6": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mp7": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mp7a2": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mp9": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mp94": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mpx": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mr412": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-msp": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-mts255": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-nagant": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-nova": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ots33": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-p50": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-p90": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-p91": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-p99": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-pdrc": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-peacemaker": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-pecheneg": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-pistol": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-pistol-s": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-pkm": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-pp2000": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ppsh": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-protecta": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-qbu88": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-rem7600": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-rg6": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-rhino": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-rpd": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-rpg7": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-rpk16": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-rpk74": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-rsaas": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-rsh12": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-saiga": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-sauer": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-scar": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-scarl": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-scorpion": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-scorpion-evo": {
+    "basePrice": 3000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-scout": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-sgi5k": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-sig552": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-sigsauer": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-six12": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-sks": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-spas12": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-spr220": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-sr3": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-sr47": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-stg": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-stoeger": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-supershorty": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-svd": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-svds": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-svt40": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-svu": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-tar21": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-taurus": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-tec9": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-thompson": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-toz34": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-tt": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-tul1": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-ump": {
+    "basePrice": 100,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-usp": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-usp-match": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-veresk": {
+    "basePrice": 1000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-vhs2": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-vityaz": {
+    "basePrice": 2500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-vp70": {
+    "basePrice": 500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-vsk94": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-vss": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-vssk": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-vssm": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "weapon-zastava": {
+    "basePrice": 1500,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "consumable-case-standard": {
+    "basePrice": 2000,
+    "qualityMode": "fixed",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "friends-winter-jacket": {
+    "basePrice": 1500,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "friends-light-vest": {
+    "basePrice": 2000,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "friends-heavy-helmet": {
+    "basePrice": 2000,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  },
+  "friends-hazmat-suit": {
+    "basePrice": 2000,
+    "qualityMode": "linear",
+    "minPrice": 0,
+    "useRemaining": false,
+    "sellable": true
+  }
+}

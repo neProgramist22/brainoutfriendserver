@@ -1,16 +1,61 @@
 package com.desertkun.brainout.utils;
 
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
+import com.desertkun.brainout.content.consumable.impl.DecayConsumableItem;
 import com.desertkun.brainout.content.consumable.impl.InstrumentConsumableItem;
+import java.io.InputStream;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import com.desertkun.brainout.data.consumable.ConsumableRecord;
 import com.desertkun.brainout.data.instrument.InstrumentData;
 
 public final class RaidPrices {
-    public static int price(ConsumableRecord record) { String id = record.getItem().getContent().getID();
-        if ("instrument-ext-st".equals(id)) return 5000;
-        return "freeplay-ru".equals(id) ? 1 : 100; }
+    private static final java.util.Map<String, JsonValue> rules = load();
+
+    private static java.util.Map<String, JsonValue> load() {
+        java.util.Map<String, JsonValue> result = new java.util.HashMap<>();
+        try (InputStream stream = RaidPrices.class.getResourceAsStream("/raid-prices.json")) {
+            if (stream == null) throw new IllegalStateException("Missing raid-prices.json");
+            for (JsonValue rule : new JsonReader().parse(stream)) result.put(rule.name, rule);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        return result;
+    }
+
+    // Round once per sale line, including partially sold stacks.
+    public static BigDecimal price(ConsumableRecord record, int count) {
+        JsonValue rule = rules.get(record.getItem().getContent().getID());
+        if (rule == null) return BigDecimal.valueOf(100L * count);
+        if (!rule.getBoolean("sellable")) return BigDecimal.ZERO;
+        BigDecimal value = new BigDecimal(rule.getString("basePrice"));
+        String mode = rule.getString("qualityMode");
+        if (!mode.equals("fixed") && record.hasQuality()) {
+            int quality = Math.min(100, record.getQuality());
+            if (quality == 0) return BigDecimal.ZERO;
+            BigDecimal floor = new BigDecimal(rule.getString("minPrice"));
+            BigDecimal ratio = BigDecimal.valueOf(quality, 2);
+            if (mode.equals("square")) ratio = ratio.multiply(ratio);
+            value = floor.add(value.subtract(floor).multiply(ratio));
+        }
+        int uses = 1, max = 1;
+        if (rule.getBoolean("useRemaining") && record.getItem() instanceof DecayConsumableItem) {
+            DecayConsumableItem item = (DecayConsumableItem) record.getItem();
+            max = Math.max(1, item.getMax());
+            uses = Math.max(0, Math.min(max, item.getUses()));
+        }
+        return value.multiply(BigDecimal.valueOf((long) count * uses))
+            .divide(BigDecimal.valueOf(max), 2, RoundingMode.HALF_UP);
+    }
+
+    public static String display(BigDecimal value) {
+        return value.stripTrailingZeros().toPlainString();
+    }
 
     public static boolean premium(ConsumableRecord record) {
-        if (price(record) > 100) return true;
+        if (price(record, 1).compareTo(BigDecimal.valueOf(100)) > 0) return true;
         if (!(record.getItem() instanceof InstrumentConsumableItem)) return false;
         InstrumentData weapon = ((InstrumentConsumableItem)record.getItem()).getInstrumentData();
         return weapon != null && weapon.getInfo().skin != null &&

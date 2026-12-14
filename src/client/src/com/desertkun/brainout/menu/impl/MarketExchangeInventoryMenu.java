@@ -98,7 +98,15 @@ public class MarketExchangeInventoryMenu extends ExchangeInventoryMenu
                     protected boolean hasComplaintsButton(){return false;}
                 });}
             });
-            links.add(skins);links.add(achievements);b.add(links).row();
+            TextButton containers = new TextButton("Контейнеры", BrainOutClient.Skin, "button-default");
+            containers.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ChangeListener() {
+                public void changed(ChangeEvent event, com.badlogic.gdx.scenes.scene2d.Actor actor) {
+                    pushMenu(new ContainersMenu(BrainOutClient.ClientController.getUserProfile()));
+                }
+            });
+            links.add(skins);links.add(achievements).row();
+            links.add(containers).colspan(2).fillX().padTop(3).row();
+            b.add(links).row();
         }
         b.add(targetPanel).size(228, 392).row();
 
