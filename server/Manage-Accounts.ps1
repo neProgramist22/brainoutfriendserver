@@ -86,7 +86,7 @@ while ($true) {
     try {
         switch ($choice) {
             '1' { Show-Accounts }
-            '2' { & (Join-Path $root 'Create-Account.cmd') }
+            '2' { Push-Location $root; try { & '.\runtime\bin\java.exe' -cp 'server\brainout-server.jar;server' CreateAccount } finally { Pop-Location } }
             '3' { Reissue-Account }
             '4' { Remove-Account }
             '0' { exit 0 }

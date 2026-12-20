@@ -49,6 +49,16 @@ public class TaskFlyTo extends Task
                 }
             }
             if (prey != null) {
+                if (!prey.isAlive() || prey.getMap()!=getMap() ||
+                    !prey.getDimension().equals(getPlayerData().getDimension()) ||
+                    getMap().getActiveData(prey.getId()) != prey) {
+                    prey=null;
+                    warningTime=0;
+                    scan=4;
+                    getController().stopFollowing();
+                    pop();
+                    return;
+                }
                 if (warningTime > 0) {
                     warningTime -= dt;
                     if (warningTime > 0) return;

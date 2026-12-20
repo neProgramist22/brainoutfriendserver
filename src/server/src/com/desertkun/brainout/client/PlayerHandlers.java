@@ -207,7 +207,7 @@ public class PlayerHandlers implements Disposable
                 if (!nearFriendsStash()) { request.error(id,"Подойдите к складу."); return; }
                 PlayerData body=playerClient.getPlayerData();
                 OwnableContent skin=BrainOutServer.ContentMgr.get(args.optString("skin"),OwnableContent.class);
-                if (body==null || !body.isAlive() || skin==null || !playerClient.getProfile().hasItem(skin)) {
+                if (body==null || !body.isAlive() || skin==null || skin.getID().matches("sl-skin-(jacket|protect[23]?)") || !playerClient.getProfile().hasItem(skin)) {
                     request.error(id,"Этот скин ещё не получен."); return;
                 }
                 if(skin instanceof com.desertkun.brainout.content.shop.PlayerSkinSlotItem){
@@ -247,6 +247,7 @@ public class PlayerHandlers implements Disposable
                     playerClient.getProfile().setSelection(melee ? "friends-melee" : slotItem.getID()+"-skin", skin.getID());
                     playerClient.store();
                     if(changed){
+                        owner.setCurrentInstrument(owner.getCurrentInstrumentRecord());
                         owner.updated(body);
                         playerClient.sendConsumable();
                         playerClient.sendTCP(new com.desertkun.brainout.common.msg.server.ServerSelectInstrumentMsg(owner.getCurrentInstrumentRecord()));
@@ -2539,7 +2540,7 @@ public class PlayerHandlers implements Disposable
 
                     UniqueComponent uc = c.getComponent(UniqueComponent.class);
 
-                    if (uc != null && uc.getCategory().equals(u.getCategory()))
+                    if (uc != null && !"walkietalkie".equals(u.getCategory()) && uc.getCategory().equals(u.getCategory()))
                     {
                         request.error(id, "Only one such item can be taken");
                         return;

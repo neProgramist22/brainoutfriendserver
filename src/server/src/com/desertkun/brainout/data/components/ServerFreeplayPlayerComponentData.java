@@ -66,6 +66,28 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
         this.tries = contentComponent.getTries();
     }
 
+    private void collectCash(PlayerClient client)
+    {
+        PlayerOwnerComponent owner=playerData.getComponent(PlayerOwnerComponent.class);
+        if (owner==null || client.getProfile()==null) return;
+        com.desertkun.brainout.data.consumable.ConsumableContainer inv=owner.getConsumableContainer();
+        com.desertkun.brainout.data.consumable.ConsumableRecord cash=inv.queryConsumable(
+            BrainOutServer.ContentMgr.get("freeplay-ru",com.desertkun.brainout.content.consumable.ConsumableContent.class));
+        if(cash==null || cash.getAmount()<=0)return;
+        int amount=cash.getAmount();
+        org.json.JSONObject wallet=client.getProfile().economy;
+        java.math.BigDecimal balance=new java.math.BigDecimal(wallet.optString("rub",String.valueOf(client.getProfile().getInt("ru",0))));
+        owner.removeConsumable(cash);
+        wallet.put("rub",balance.add(java.math.BigDecimal.valueOf(amount)).toPlainString());
+        client.getProfile().addStat("friends-cash-collected",amount,false);
+        client.sendTCP(new com.desertkun.brainout.common.msg.server.StatUpdatedMsg("friends-cash-collected",client.getProfile().getInt("friends-cash-collected",0)));
+        if(playerData.getMap()!=null && playerData.getMap().isSafeMap())
+            ((com.desertkun.brainout.mode.ServerFreeRealization)BrainOutServer.Controller.getGameMode().getRealization()).snapshotFriendsInventory(client,inv);
+        client.getProfile().setDirty();
+        client.getProfile().flush();
+        client.sendConsumable();
+    }
+
     private boolean checkWounded()
     {
         if (!playerData.isAlive())
@@ -205,6 +227,11 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
     public void update(float dt)
     {
         super.update(dt);
+        if (!BrainOut.OnlineEnabled() && playerData.isAlive()) {
+            Client client=BrainOutServer.Controller.getClients().get(playerData.getOwnerId());
+            if (client instanceof PlayerClient && client.getPlayerData()==playerData)
+                collectCash((PlayerClient)client);
+        }
 
         Map map = playerData.getMap();
 

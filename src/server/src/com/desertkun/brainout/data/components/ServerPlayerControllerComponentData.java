@@ -833,7 +833,8 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
         if (slotItem == null)
             return;
 
-        String selected = slotItem.getSkinSelection(profile);
+        String selected = "weapon-knife".equals(instrumentData.getInstrument().getID()) ?
+            profile.getSelection("friends-melee") : slotItem.getSkinSelection(profile);
 
         if (selected == null)
             return;
@@ -1537,7 +1538,8 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
 
         if (u != null)
         {
-            changeTo = getUniqueItem(u.getCategory(), poc.getConsumableContainer());
+            if (!"consumable-item-walkietalkie".equals(content.getID()))
+                changeTo = getUniqueItem(u.getCategory(), poc.getConsumableContainer());
         }
         else if (BrainOutServer.Controller.isFreePlay() && (content instanceof Weapon))
         {

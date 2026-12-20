@@ -1484,6 +1484,8 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                     map.getBlockAt(x, y + 3, layer) != null) continue;
                 ThrowableActiveData mine = (ThrowableActiveData)claymore.getData(map.getDimension());
                 mine.setOwnerId(-1);
+                mine.setLayer(Constants.Layers.ACTIVE_LAYER_2);
+                mine.setzIndex(-1);
                 InstrumentInfo info = new InstrumentInfo();
                 info.instrument = instrument;
                 info.skin = instrument.getDefaultSkin();
@@ -1759,7 +1761,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             Map map = Map.Get(dim);
 
             int have = map.countActivesForID("player-crow");
-            int need = 16;
+            int need = 11;
 
             for (int i = have; i < need; i++)
             {
@@ -1866,23 +1868,48 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
     private void checkRaidEvents()
     {
+        // Also cover forced moves that bypass ServerPortalComponentData.
+        for (int i = bunkerGuards.size - 1; i >= 0; i--)
+        {
+            PlayerData guard = bunkerGuards.get(i);
+            if (!guard.isAlive() || guard.getMap() == null)
+                bunkerGuards.removeIndex(i);
+            else if (!guard.getDimension().startsWith("fr-part-bunker-"))
+            {
+                bunkerGuards.removeIndex(i);
+                guard.getMap().removeActive(guard, true, true, false);
+            }
+        }
         long seconds=System.currentTimeMillis()/1000L+(long)timeOfDayOffset;
         long day=Math.floorDiv(seconds,Constants.Core.SECONDS_IN_A_DAY);
         float time=(float)Math.floorMod(seconds,Constants.Core.SECONDS_IN_A_DAY)/Constants.Core.SECONDS_IN_A_DAY;
         if (day!=nightDay || time<0.8f) {
             for (PlayerData zombie:nightZombies)
-                if (zombie.isAlive() && zombie.getMap()!=null) zombie.getMap().removeActive(zombie,true,true,false);
+                if (zombie.isAlive() && zombie.getMap()!=null) BrainOut.EventMgr.sendDelayedEvent(zombie, com.desertkun.brainout.events.DestroyEvent.obtain(true));
             nightZombies.clear();
             nightPhase=0;
             nightDay=day;
         }
         int phase=time>=0.8f+0.4f/3 ? 2 : time>=0.8f+0.2f/3 ? 1 : 0;
         if (phase<=nightPhase) return;
-        nightPhase=phase;
         ServerMap map=Map.Get("default",ServerMap.class);
+        if (map == null) return;
         IntArray sectors=new IntArray();
         for(int i=0;i<15;i++) sectors.add(i);
         sectors.shuffle();
+        // Keep four sectors random. Prefer two distinct occupied sectors,
+        // checking actual visibility for every spawn below.
+        IntArray occupied = new IntArray();
+        for (Client client : BrainOutServer.Controller.getClients().values()) {
+            if (!(client instanceof PlayerClient)) continue;
+            PlayerData target = client.getPlayerData();
+            if (target == null || !target.isAlive() || target.getMap() != map) continue;
+            int index = MathUtils.clamp((int)(target.getX() - 128) / 192, 0, 14);
+            if (!occupied.contains(index)) occupied.add(index);
+        }
+        occupied.shuffle();
+        for (int i = 0; i < Math.min(2, occupied.size); i++)
+            sectors.swap(i, sectors.indexOf(occupied.get(i)));
         int populated=0;
         for(int sector:sectors.toArray()) {
             IntArray xs=new IntArray();
@@ -1904,6 +1931,9 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             }
             if(placed>0 && ++populated==6)break;
         }
+        if (populated > 0) nightPhase=phase;
+        if (Log.INFO) Log.info("Night wave " + phase + ", sectors " + populated +
+                ", tracked zombies " + nightZombies.size);
     }
 
     private int groundLevel(Map map,int x) {
@@ -3027,7 +3057,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                 }
                 String suitId = wardrobe.getSelection("friends-suit");
                 PlayerSkinSlotItem suit = suitId == null ? null : BrainOutServer.ContentMgr.get(suitId, PlayerSkinSlotItem.class);
-                if (suit != null && wardrobe.hasItem(suit)) {
+                if (suit != null && !suitId.matches("sl-skin-(jacket|protect[23]?)") && wardrobe.hasItem(suit)) {
                     PlayerAnimationComponentData anim = spawned.getComponent(PlayerAnimationComponentData.class);
                     anim.setSkin(suit.getSkin());
                     anim.updated(spawned);
@@ -3416,7 +3446,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
             FreePlayAddStatExitComponent addStat = item.getContent().getComponent(FreePlayAddStatExitComponent.class);
 
-            if (addStat != null)
+            if (addStat != null && (BrainOut.OnlineEnabled() || !"instrument-ext-st".equals(item.getContent().getID())))
             {
                 playerClient.getProfile().addStat(addStat.getStat(), addStat.getAmount(), true);
                 toRemoveFP.add(record);

@@ -30,15 +30,15 @@
     "last-daily-claim": 1542730022,
     "stats": {
         "shots-from-weapon-knife": 1,
-        "nuclear-material": 999,
+        "nuclear-material": 0,
         "level": 1,
         "ch": 30,
         "shots-from-weapon-mp5": 5,
         "durability-of-weapon-mp5": 4.997399,
         "shots-from-weapon-makarov": 8,
         "shots": 17,
-        "skillpts": 999,
-        "gears": 9978,
+        "skillpts": 0,
+        "gears": 0,
         "time-spent": 61
     },
     "clan-avatar": "",

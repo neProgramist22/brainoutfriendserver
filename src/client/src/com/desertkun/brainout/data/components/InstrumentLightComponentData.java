@@ -116,45 +116,16 @@ public class InstrumentLightComponentData extends Component<InstrumentLightCompo
     {
         super.update(dt);
 
-        if (!canRenderLights())
-        {
+        ActiveData owner=instrumentData.getOwner();
+        if (!canRenderLights() || !active || owner==null || !owner.isVisible() ||
+            laserPoint==null || Map.GetWatcher()==null || owner.getMap()==null ||
+            !owner.getDimension().equals(Map.GetWatcher().getDimension())) {
+            free();
             return;
         }
-
-        if (Map.GetWatcher() == null)
-        {
-            return;
-        }
-
-        if (laserPoint == null)
-            return;
-
-        boolean generated = light != null;
-
-        if (generated)
-        {
-            if (!generatedDimension.equals(Map.GetWatcher().getDimension()))
-            {
-                free();
-                generate();
-            }
-            updateTransform();
-        }
-
-        boolean isVisible = instrumentData.getOwner() != null && instrumentData.getOwner().isVisible();
-        boolean should = active && isVisible;
-
-        if (should != generated)
-        {
-            if (should)
-            {
-                generate();
-            }
-            else
-            {
-                free();
-            }
-        }
+        if (light!=null && !generatedDimension.equals(owner.getDimension())) free();
+        if (light==null) generate();
+        updateTransform();
     }
 
     private boolean canRenderLights()
@@ -183,7 +154,7 @@ public class InstrumentLightComponentData extends Component<InstrumentLightCompo
 
         ActiveData playerData = instrumentData.getOwner();
 
-        ClientMap clientMap = ((ClientMap) getMap());
+        ClientMap clientMap = playerData.getMap(ClientMap.class);
 
         if (clientMap == null)
         {
@@ -209,7 +180,7 @@ public class InstrumentLightComponentData extends Component<InstrumentLightCompo
 
         if (Map.GetWatcher() != null)
         {
-            generatedDimension = Map.GetWatcher().getDimension();
+            generatedDimension = playerData.getDimension();
         }
     }
 

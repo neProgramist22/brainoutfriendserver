@@ -117,6 +117,8 @@ public class ClientMenuActivatorComponentData extends ClientActiveActivatorCompo
         {
             case "friends-sale":
             {
+                if (BrainOutClient.getInstance().topState().topMenu() instanceof SaleMenu)
+                    return null;
                 final CSGame gameController = BrainOutClient.ClientController.getState(CSGame.class);
 
                 if (gameController == null || gameController.getPlayerData() == null)

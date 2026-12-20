@@ -242,16 +242,8 @@ public class SaleMenu extends Menu
 
         if (inventory != null)
         {
-            com.badlogic.gdx.utils.ObjectMap<Integer, ConsumableRecord> armor =
-                inventory.getCategory("armor");
-
-            if (armor != null)
-            {
-                for (ConsumableRecord record : armor.values())
-                {
-                    addEquipped(record, seen);
-                }
-            }
+            for (ConsumableRecord record : inventory.getData().values())
+                if (isEquipped(record)) addEquipped(record, seen);
         }
 
         if (equippedRows.getChildren().size == 0)
@@ -301,6 +293,13 @@ public class SaleMenu extends Menu
             ContentImage.RenderImage(item.getContent(), art, 1);
         }
 
+        IconComponent thumbnail=item.getContent().getComponent(IconComponent.class);
+        if (thumbnail!=null && thumbnail.getIcon()!=null) {
+            art.clearChildren();
+            com.badlogic.gdx.scenes.scene2d.ui.Image image=new com.badlogic.gdx.scenes.scene2d.ui.Image(thumbnail.getIcon());
+            image.setScaling(com.badlogic.gdx.utils.Scaling.fit);
+            art.add(image).size(60,30);
+        }
         row.add(art).size(64, 32).padRight(6);
 
         com.desertkun.brainout.content.Content content = item.getContent();
@@ -494,6 +493,15 @@ public class SaleMenu extends Menu
     }
 
     @Override
+    public boolean keyDown(int keyCode)
+    {
+        if (keyCode == BrainOutClient.ClientSett.getControls().getKeyCode(
+            com.desertkun.brainout.client.settings.KeyProperties.Keys.activate, com.badlogic.gdx.Input.Keys.E))
+            return true;
+        return super.keyDown(keyCode);
+    }
+
+    @Override
     public boolean escape()
     {
         pop();
@@ -524,11 +532,17 @@ public class SaleMenu extends Menu
 
         if (inventory != null)
         {
-            com.badlogic.gdx.utils.ObjectMap<Integer, ConsumableRecord> armor =
-                inventory.getCategory("armor");
-
-            if (armor != null && armor.get(record.getId()) != null)
-                return true;
+            com.desertkun.brainout.content.Content content = record.getItem().getContent();
+            if ("instrument-ext-st".equals(content.getID())) return true;
+            if (content instanceof com.desertkun.brainout.content.instrument.Instrument) {
+                com.desertkun.brainout.content.instrument.Instrument weapon=(com.desertkun.brainout.content.instrument.Instrument)content;
+                if (weapon.getSlot()!=null && ("slot-primary".equals(weapon.getSlot().getID()) ||
+                    "slot-secondary".equals(weapon.getSlot().getID()))) return true;
+            }
+            for (String category : new String[]{"armor","jacket"}) {
+                com.badlogic.gdx.utils.ObjectMap<Integer,ConsumableRecord> group=inventory.getCategory(category);
+                if (group!=null && group.containsKey(record.getId())) return true;
+            }
         }
 
         return false;

@@ -385,6 +385,12 @@ public class ClientController extends Controller
     @SuppressWarnings("unused")
     public boolean received(final StatUpdatedMsg msg)
     {
+        if ("friends-cash-collected".equals(msg.statId)) {
+            com.badlogic.gdx.Gdx.app.postRunnable(() -> {
+                if(getUserProfile()!=null)getUserProfile().setInt(msg.statId,(int)msg.value);
+            });
+            return true;
+        }
         BrainOutClient.EventMgr.sendDelayedEvent(StatUpdatedEvent.obtain(msg.statId, msg.value));
 
         return true;

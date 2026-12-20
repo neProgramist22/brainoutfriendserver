@@ -776,7 +776,8 @@ public class ClientPlayerComponent extends PlayerComponentData implements Watche
 
         ClientMap clientMap = getMap(ClientMap.class);
 
-        if (clientMap == null || clientMap.getLights() == null || Map.GetWatcher() == null)
+        if (clientMap == null || clientMap.getLights() == null || Map.GetWatcher() == null
+                || !clientMap.getDimension().equals(Map.GetWatcher().getDimension()))
         {
             freeFlashlight();
             return;
@@ -784,39 +785,24 @@ public class ClientPlayerComponent extends PlayerComponentData implements Watche
 
         InstrumentData instrument = playerData.getCurrentInstrument();
 
-        if (instrument == null)
-        {
-            freeFlashlight();
-            return;
-        }
-
-        InstrumentAnimationComponentData anim =
-                instrument.getComponentWithSubclass(InstrumentAnimationComponentData.class);
-
-        if (anim == null || anim.getSkeleton() == null)
-        {
-            freeFlashlight();
-            return;
-        }
-
-        if (flashlightInstrument != instrument)
+        if (flashlightInstrument != instrument ||
+                (flashlightLight != null && !flashlightDimension.equals(clientMap.getDimension())))
         {
             freeFlashlight();
             flashlightInstrument = instrument;
         }
 
-        Bone bone = anim.getSkeleton().findBone("laser-bone");
-
-        if (bone == null)
-        {
-            freeFlashlight();
-            return;
-        }
-
-        if (flashlightPoint == null)
-        {
+        InstrumentAnimationComponentData anim = instrument == null ? null :
+                instrument.getComponentWithSubclass(InstrumentAnimationComponentData.class);
+        Bone bone = anim == null || anim.getSkeleton() == null ? null :
+                anim.getSkeleton().findBone("laser-bone");
+        if (bone == null) flashlightPoint = null;
+        else if (flashlightPoint == null)
             flashlightPoint = new BonePointData(bone, anim.getInstrumentLaunch());
-        }
+
+        float lightX = flashlightPoint == null ? playerData.getX() : flashlightPoint.getX();
+        float lightY = flashlightPoint == null ? playerData.getY() + 0.6f : flashlightPoint.getY();
+        float angle = flashlightPoint == null ? playerData.getAngle() : flashlightPoint.getAngle();
 
         Instrument flashlight = BrainOutClient.ContentMgr.get(
                 "instrument-flashlight", Instrument.class);
@@ -836,27 +822,21 @@ public class ClientPlayerComponent extends PlayerComponentData implements Watche
             return;
         }
 
-        if (flashlightLight != null && !flashlightDimension.equals(Map.GetWatcher().getDimension()))
-        {
-            freeFlashlight();
-        }
-
         if (flashlightLight == null)
         {
             flashlightLight = new ConeLight(clientMap.getLights(), lightComponent.getRays(),
                     lightComponent.getColor(), lightComponent.getDistance(),
-                    flashlightPoint.getX(), flashlightPoint.getY(),
-                    flashlightPoint.getAngle(), lightComponent.getCone());
+                    lightX, lightY, angle, lightComponent.getCone());
 
             flashlightLight.setSoft(lightComponent.getSoft() > 0);
             flashlightLight.setSoftnessLength(lightComponent.getSoft());
             flashlightLight.setContactFilter(SHADOW_FILTER);
 
-            flashlightDimension = Map.GetWatcher().getDimension();
+            flashlightDimension = clientMap.getDimension();
         }
 
-        flashlightLight.setPosition(flashlightPoint.getX(), flashlightPoint.getY());
-        flashlightLight.setDirection(flashlightPoint.getAngle());
+        flashlightLight.setPosition(lightX, lightY);
+        flashlightLight.setDirection(angle);
     }
 
     private void freeFlashlight()

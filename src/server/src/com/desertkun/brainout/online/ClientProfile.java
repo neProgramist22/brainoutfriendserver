@@ -350,6 +350,10 @@ public class ClientProfile extends UserProfile
 
     public void itemUnlocked(OwnableContent content)
     {
+        // Local freeplay has no starter unlock from the original level tree.
+        if (!com.desertkun.brainout.BrainOut.OnlineEnabled() && "sl-pri-toz34".equals(content.getID())
+                && com.desertkun.brainout.BrainOutServer.Controller.getGameMode() instanceof com.desertkun.brainout.mode.GameModeFree)
+            return;
         if (Shop.getInstance().isFree(content))
         {
             content.addItem(this, 1);

@@ -65,7 +65,7 @@ public class ConsumableContent extends Content
 
         if (jsonData.has("category"))
         {
-            category = jsonData.getString("category");
+            category = !com.desertkun.brainout.BrainOut.OnlineEnabled() && "friends-winter-jacket".equals(getID()) ? "jacket" : jsonData.getString("category");
         }
     }
 

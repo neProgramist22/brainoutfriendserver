@@ -19,7 +19,6 @@ import com.desertkun.brainout.components.PlayerOwnerComponent;
 import com.desertkun.brainout.components.ServerBotWeaponComponent;
 import com.desertkun.brainout.components.ServerFreePartnerBotComponent;
 import com.desertkun.brainout.content.ContentLockTree;
-import com.desertkun.brainout.content.PlayerSkin;
 import com.desertkun.brainout.content.active.Item;
 import com.desertkun.brainout.content.block.contact.CSPlatform;
 import com.desertkun.brainout.content.bullet.Bullet;
@@ -28,7 +27,6 @@ import com.desertkun.brainout.content.components.ServerPlayerColliderComponent;
 import com.desertkun.brainout.content.consumable.ConsumableContent;
 import com.desertkun.brainout.content.consumable.ConsumableItem;
 import com.desertkun.brainout.content.consumable.impl.InstrumentConsumableItem;
-import com.desertkun.brainout.content.consumable.impl.PlayerSkinConsumableItem;
 import com.desertkun.brainout.content.instrument.Instrument;
 import com.desertkun.brainout.content.instrument.Weapon;
 import com.desertkun.brainout.data.Map;
@@ -669,18 +667,36 @@ public class ServerPlayerColliderComponentData
                             }
                         }
 
-                        PlayerAnimationComponentData pac = playerData.getComponent(PlayerAnimationComponentData.class);
-
-                        if (pac != null)
-                        {
-                            PlayerSkin playerSkin = pac.getSkin();
-                            records.add(new ConsumableRecord(new PlayerSkinConsumableItem(playerSkin), 1, -1));
-                        }
+                        // Equipped outfits belong to the profile, not to the loot container.
                     }
                 }
                 }
 
-                if (guard)
+                if (guard && "bunker-guards".equals(partner.getPartyId()))
+                {
+                    ConsumableContainer loot = new ConsumableContainer(null);
+                    com.desertkun.brainout.mode.freeplay.RandomAmmo.generate(
+                        (com.desertkun.brainout.mode.ServerFreeRealization)serverRealization,loot);
+                    for (ConsumableRecord ammo : loot.getData().values()) records.add(ammo);
+                    if (MathUtils.randomBoolean(.2f) && poc.getCurrentInstrument()!=null &&
+                        poc.getCurrentInstrument().getInstrument() instanceof Weapon)
+                    {
+                        Weapon weapon=(Weapon)poc.getCurrentInstrument().getInstrument();
+                        InstrumentData gun=weapon.getData(playerData.getDimension());
+                        gun.setSkin(weapon.getDefaultSkin());
+                        gun.init();
+                        records.add(new ConsumableRecord(new InstrumentConsumableItem(gun,playerData.getDimension()),1,0));
+                    }
+                    if (MathUtils.randomBoolean(.2f)) {
+                        Array<ConsumableRecord> armor=new Array<>();
+                        for (ConsumableRecord piece : poc.getConsumableContainer().getData().values()) {
+                            String name=piece.getItem().getContent().getID();
+                            if ("item-armor-vest-fp".equals(name) || "item-helmet-pasgt-fp".equals(name)) armor.add(piece);
+                        }
+                        if (armor.size>0) records.add(armor.random());
+                    }
+                }
+                else if (guard)
                 {
                     String[] ammoIds = {"bullet-9mmx19", "bullet-9mmx18", "bullet-5.45x39",
                             "bullet-5.56x45", "bullet-7.62x39"};

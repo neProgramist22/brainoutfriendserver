@@ -96,7 +96,18 @@ final class RaidTerminal {
                     else inv.decConsumable(record, line.getValue());
                 }
                 ((ServerFreeRealization)BrainOutServer.Controller.getGameMode().getRealization()).snapshotFriendsInventory(client,inv);
+                owner.setHookedInstrument(owner.getOptimalHookedInstrument());
+                com.desertkun.brainout.components.PlayerRemoteComponent remote =
+                    p.getComponent(com.desertkun.brainout.components.PlayerRemoteComponent.class);
+                if (remote != null) {
+                    remote.setCurrentInstrument(owner.getCurrentInstrument());
+                    remote.setHookedInstrument(owner.getHookedInstrument());
+                }
+                owner.updated(p);
                 client.sendConsumable();
+                if (owner.getCurrentInstrumentRecord() != null)
+                    client.sendTCP(new com.desertkun.brainout.common.msg.server.ServerSelectInstrumentMsg(owner.getCurrentInstrumentRecord()));
+                BrainOutServer.Controller.getClients().sendTCP(new com.desertkun.brainout.common.msg.server.RemoteUpdateInstrumentMsg(p,owner.getCurrentInstrument(),owner.getHookedInstrument()));
             } else if (casino && (op.equals("spin") || op.equals("spin10"))) {
                 int spins = op.equals("spin10") ? 10 : 1;
                 BigDecimal cost = new BigDecimal(fee.multiply(BigInteger.valueOf(spins)));

@@ -36,11 +36,11 @@ public class UniqueComponent extends ContentComponent
 
     public boolean isLock()
     {
-        return lock;
+        return lock && (com.desertkun.brainout.BrainOut.OnlineEnabled() || !"instrument-ext-st".equals(getContent().getID()));
     }
 
     public String getCategory()
     {
-        return category;
+        return !com.desertkun.brainout.BrainOut.OnlineEnabled() && "friends-winter-jacket".equals(getContent().getID()) ? "jacket" : category;
     }
 }

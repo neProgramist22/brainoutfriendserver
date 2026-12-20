@@ -173,7 +173,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
     private ConsumableRecord getUniqueItem(String category, ConsumableContainer inventory)
     {
         // best is because of worst weapons have bigger 'weight'
-        for (ObjectMap.Entry<Integer, ConsumableRecord> entry : inventory.getData())
+        for (ObjectMap.Entry<Integer, ConsumableRecord> entry : new ObjectMap.Entries<Integer, ConsumableRecord>(inventory.getData()))
         {
             Content c = entry.value.getItem().getContent();
 
@@ -1475,6 +1475,8 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
 
         if (!(c instanceof Instrument))
         {
+            if ("consumable-item-walkietalkie".equals(c.getID()))
+                return record==getUniqueItem("walkietalkie", inventory);
             return c.hasComponent(UniqueComponent.class);
         }
 

@@ -1016,6 +1016,29 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     @Override
     public boolean keyDown(int keyCode)
     {
+        if (keyCode == BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.watch, Input.Keys.H) && !BrainOut.OnlineEnabled() && myPlayerData != null) {
+            if (watch != null) { hideWatch(); return true; }
+            if (hasWatch()) {
+                watch = new com.badlogic.gdx.scenes.scene2d.Group();
+                watch.setSize(252,522);
+                watch.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+                Image image = new Image(BrainOutClient.getRegion("icon-item-watches"));
+                image.setBounds(0,0,252,522);
+                watch.addActor(image);
+                Table face=new Table(BrainOutClient.Skin);
+                face.setBackground("form-default");
+                face.setBounds(36,267,144,74);
+                digits=new Label("",BrainOutClient.Skin,"title-medium");
+                digits.setFontScale(2.4f);
+                face.add(digits);
+                watch.addActor(face);
+                Label hint=new Label("[" + Input.Keys.toString(keyCode) + "] Закрыть",BrainOutClient.Skin,"title-small");
+                hint.setPosition((252-hint.getPrefWidth())/2,-27);
+                watch.addActor(hint);
+                addActor(watch);
+                return true;
+            }
+        }
         switch (keyCode)
         {
             case Input.Keys.NUM_9:
@@ -1530,9 +1553,49 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         return gs != null && gs.hasTopMenu() && getGameState().topMenu() == this;
     }
 
+    private com.badlogic.gdx.scenes.scene2d.Group watch;
+    private Label digits;
+    private int watchMinute=-1;
+    private int cashTotal=-1;
+    private boolean hasWatch() {
+        if (myPlayerData == null || !myPlayerData.isAlive()) return false;
+        PlayerOwnerComponent owner=myPlayerData.getComponent(PlayerOwnerComponent.class);
+        return owner!=null && owner.getConsumableContainer().hasConsumable(
+            BrainOutClient.ContentMgr.get("consumable-item-watches",com.desertkun.brainout.content.consumable.ConsumableContent.class));
+    }
+    private void hideWatch() {
+        if (watch!=null) watch.remove();
+        watch=null;digits=null;watchMinute=-1;
+    }
+
     @Override
     public void act(float delta)
     {
+        if (watch!=null) {
+            GameMode mode=BrainOutClient.ClientController.getGameMode();
+            if (!hasWatch() || !(mode instanceof com.desertkun.brainout.mode.GameModeFree)) hideWatch();
+            else {
+                watch.setPosition((getWidth()-252)/2,(getHeight()-522)/2);
+                int minute=(int)(((com.desertkun.brainout.mode.GameModeFree)mode).getTimeOfDay()*1440)%1440;
+                if(minute!=watchMinute) {
+                    digits.setText(String.format(java.util.Locale.ROOT,"%02d:%02d",minute/60,minute%60));
+                    watchMinute=minute;
+                }
+            }
+        }
+        if(!BrainOut.OnlineEnabled() && BrainOutClient.ClientController.getUserProfile()!=null) {
+            int value=BrainOutClient.ClientController.getUserProfile().getInt("friends-cash-collected",0);
+            if(cashTotal>=0 && value>cashTotal) {
+                Table toast=new Table(BrainOutClient.Skin);
+                toast.setBackground("form-gray");
+                toast.add(new Image(BrainOutClient.getRegion("icon-ru-"+(value-cashTotal>=1000?1000:value-cashTotal>=100?100:10)))).pad(8);
+                toast.add(new Label("+ "+(value-cashTotal)+" руб.",BrainOutClient.Skin,"title-yellow")).pad(12);
+                toast.pack();toast.setPosition(getWidth()-toast.getWidth()-28,getHeight()-toast.getHeight()-48);
+                addActor(toast);
+                toast.addAction(Actions.sequence(Actions.delay(1.5f),Actions.fadeOut(.4f),Actions.removeActor()));
+            }
+            cashTotal=value;
+        }
         super.act(delta);
 
         updatePlayerInfoCounter -= delta;

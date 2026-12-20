@@ -49,6 +49,8 @@ public class RaidTerminalMenu extends Menu {
             summary.row();
             if (!reward.isEmpty()) pending.add(reward);
         }
+        button(summary,"Крутить ещё", () -> { if (!busy) { closeResults(); send("spin10"); } });
+        summary.row();
         button(summary,"Назад", this::closeResults);
         busy = false;
         showNextPrize();
@@ -120,13 +122,18 @@ public class RaidTerminalMenu extends Menu {
         }
 
         private enum Filter {
-            ALL("Все"), OWNED("В коллекции"), LOCKED("Закрыты");
+            ALL("Все"), OWNED("В наличии"), LOCKED("Закрыты");
             final String title;
             Filter(String title) { this.title=title; }
         }
-        private Filter filter = Filter.ALL;
+        private Filter filter = Filter.OWNED;
         private final java.util.EnumMap<Filter,TextButton> filters = new java.util.EnumMap<>(Filter.class);
 
+        private final Table previewHolder=new Table();
+        private void refreshPreview(){
+            previewHolder.clearChildren();
+            previewHolder.add(playerPreview());
+        }
         private Table playerPreview() {
             Table area = new Table();
             com.desertkun.brainout.client.states.CSGame game = BrainOutClient.ClientController
@@ -230,7 +237,7 @@ public class RaidTerminalMenu extends Menu {
 
                     if (icon != null && icon.getIcon() != null)
                     {
-                        row.add(new Image(icon.getIcon())).size(56, 20).padRight(6);
+                        row.add(new Image(new com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable(icon.getIcon()), com.badlogic.gdx.utils.Scaling.fit)).size(56, 24).padRight(6);
                     }
 
                     row.add(new Label(instrument.getTitle().get(), BrainOutClient.Skin, "title-small")).left();
@@ -290,6 +297,7 @@ public class RaidTerminalMenu extends Menu {
                         "sl-spc-electro-guitar".equals(((InstrumentSkin) c).getSlotItem().getID()));
 
                 // Include locked melee variants and guitars in the gallery.
+                if (c.getID().equals("sl-skin-jacket") || c.getID().matches("sl-skin-protect[23]?")) return false;
                 if (melee || guitar)
                 {
                     return !hasDefaultSkin;
@@ -335,7 +343,8 @@ public class RaidTerminalMenu extends Menu {
             window.add(filterBar).colspan(3).padBottom(4).row();
             window.add(sidebar).top().padRight(10);
             window.add(pane).width(Math.min(520, getWidth() * 0.42f)).expandY().fillY();
-            window.add(playerPreview()).padLeft(16).top().expandY().fillY().row();
+            refreshPreview();
+            window.add(previewHolder).padLeft(16).top().expandY().fillY().row();
             window.add(progress).pad(4);
             window.add(status).pad(4).row();
             TextButton close = new TextButton("Назад", BrainOutClient.Skin,"button-default");
@@ -416,6 +425,16 @@ public class RaidTerminalMenu extends Menu {
             return "ПРОЧЕЕ";
         }
 
+        private String chosen(OwnableContent item) {
+            if (item instanceof InstrumentSkin) {
+                InstrumentSkin skin=(InstrumentSkin)item;
+                return InstrumentSkin.localMelee(item) ? "friends-melee" : skin.getSlotItem().getID()+"-skin";
+            }
+            return item instanceof PlayerSkinSlotItem ? "friends-suit" : "friends-head";
+        }
+        private boolean wearing(OwnableContent item) {
+            return item.getID().equals(BrainOutClient.ClientController.getUserProfile().getSelection(chosen(item)));
+        }
         private void refresh() {
             rows.clearChildren();
             status.setText("");
@@ -478,11 +497,20 @@ public class RaidTerminalMenu extends Menu {
                     Label title = new Label(c.getTitle().get(), BrainOutClient.Skin, "title-small");
                     title.setWrap(true);
                     rows.add(title).width(Math.min(215, getWidth() * .19f)).left().pad(3);
-                    if(unlocked){
+                    if(unlocked && wearing(c)){
+                        Label worn=new Label("Надето",BrainOutClient.Skin,"title-small");
+                        worn.setColor(.45f,1f,.55f,1f);
+                        rows.add(worn).width(120).left().pad(3).row();
+                    }else if(unlocked){
                         TextButton equip=new TextButton("Надеть",BrainOutClient.Skin,"button-default");
                         equip.addListener(new ChangeListener(){ public void changed(ChangeEvent event,Actor actor){
                             BrainOutClient.SocialController.sendRequest("friends_equip_skin",new JSONObject().put("skin",c.getID()),new SocialController.RequestCallback(){
-                                public void success(JSONObject reply){Gdx.app.postRunnable(()->status.setText("Надето: "+c.getTitle().get()));}
+                                public void success(JSONObject reply){Gdx.app.postRunnable(()->{
+                                    BrainOutClient.ClientController.getUserProfile().setSelection(chosen(c),c.getID());
+                                    float scroll=pane.getScrollY();
+                                    refresh();refreshPreview();pane.setScrollY(scroll);pane.updateVisualScroll();
+                                    status.setText("Надето: "+c.getTitle().get());
+                                });}
                                 public void error(String reason){Gdx.app.postRunnable(()->status.setText(reason));}
                             });
                         }});
@@ -602,6 +630,14 @@ public class RaidTerminalMenu extends Menu {
         window.add(result).pad(6).row();
 
         TextButton back = overlayBack();
+        TextButton again = new TextButton("Крутить ещё",BrainOutClient.Skin,"button-default");
+        again.setVisible(false);
+        again.addListener(new ChangeListener() {
+            public void changed(ChangeEvent event,Actor actor){
+                if (!busy) { closeOverlay(); send(data.has("reels")?"spin":"case"); }
+            }
+        });
+        window.add(again).width(190).height(42).padTop(6).row();
         window.add(back).width(190).height(42).padTop(6).row();
 
         center.add(window).center();
@@ -653,6 +689,8 @@ public class RaidTerminalMenu extends Menu {
                 if (elapsed < cruise + brake + .7f) return false;
 
                 busy = false;
+                playSound(MenuSound.contentOwned);
+                again.setVisible(true);
                 result.setText("Выпал контейнер: " + title(prize));
                 back.setVisible(true);
                 return true;
@@ -710,6 +748,14 @@ public class RaidTerminalMenu extends Menu {
 
         Label result = new Label(text, BrainOutClient.Skin, "title-small");
         window.add(result).colspan(2).pad(6).row();
+        TextButton repeat=new TextButton("Крутить ещё",BrainOutClient.Skin,"button-default");
+        repeat.setVisible(false);
+        repeat.addListener(new ChangeListener(){
+            public void changed(ChangeEvent event,Actor actor){
+                if (!busy) { closeOverlay(); send("spin"); }
+            }
+        });
+        window.add(repeat).colspan(2).width(190).height(42).padTop(6).row();
 
         TextButton back = overlayBack();
         window.add(back).colspan(2).width(190).height(42).padTop(6).row();
@@ -723,6 +769,7 @@ public class RaidTerminalMenu extends Menu {
                 return;
             }
             busy = false;
+            repeat.setVisible(true);
             back.setVisible(true);
         })));
     }
@@ -810,6 +857,7 @@ public class RaidTerminalMenu extends Menu {
 
                     if (elapsed < cruise + brake + .5f) return false;
 
+                    playSound(MenuSound.contentOwned);
                     if (++done[0] >= total) {
                         busy = false;
                         back.setVisible(true);
@@ -855,7 +903,7 @@ public class RaidTerminalMenu extends Menu {
     private String title(String id){Content c=BrainOutClient.ContentMgr.get(id);return c instanceof Case ? ((Case)c).displayName() : c==null?id:c.getTitle().get();}
     private void send(String op){
         if(busy)return;
-        if(prizesBusy() && (op.equals("spin")||op.equals("spin10")||op.equals("case")||op.equals("case10"))) return;
+        if(prizesBusy() && (op.equals("spin")||op.equals("case")||op.equals("case10"))) return;
         busy=true;
         JSONObject a=new JSONObject().put("op",op).put("casino",true).put("ticket",ticket);
         BrainOutClient.SocialController.sendRequest("raid_terminal",a,new SocialController.RequestCallback(){
@@ -875,7 +923,7 @@ public class RaidTerminalMenu extends Menu {
                 label(panel,reason.equals("Недостаточно жетонов.") || reason.equals("Недостаточно средств.") ? "Недостаточно жетонов" : reason);
                 panel.row(); button(panel,"Назад",()->send("list")); return;
             }
-            label(panel,reason);panel.row();button(panel,"Обновить",()->send("list"));button(panel,"Закрыть",()->pop());});}
+            label(panel,reason);panel.row();button(panel,"Назад",()->send("list"));});}
         });
     }
     @Override public boolean lockInput() { return true; }
