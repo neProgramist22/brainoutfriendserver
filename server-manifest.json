@@ -12,11 +12,6 @@
       "size": 777
     },
     {
-      "path": "Create-Account.cmd",
-      "sha256": "94539545266a299875f4335c8193cdde71eef32fdd311631a9088aad4e7fa3e7",
-      "size": 195
-    },
-    {
       "path": "LICENSE",
       "sha256": "1c189d2525ff116e27a169bb2cab710d813553a38f5cc87cabb114945b2705fe",
       "size": 1061
@@ -28,13 +23,13 @@
     },
     {
       "path": "Manage-Accounts.ps1",
-      "sha256": "acd35d9ad455c2cb8a4abbb507ab3f588a3cea7754d064ec6717be83a14e429d",
-      "size": 3576
+      "sha256": "2a4b910aa85d913e8b4884fc92bc436e1b6fd2028e08c672c703977ed4b157f5",
+      "size": 3670
     },
     {
       "path": "server/brainout-server.jar",
-      "sha256": "ccbb07f80f56cca2b2603f02a80b221f782154263424bc6cb5e1a13e5a37b84a",
-      "size": 19677923
+      "sha256": "52d9aeafeab5bbf6d7caa044d07a41540c863f8b4d1a35fe22d39c4995f8ca24",
+      "size": 19680274
     },
     {
       "path": "server/CreateAccount.class",
@@ -228,8 +223,8 @@
     },
     {
       "path": "server/new-player.json",
-      "sha256": "99a2714945e7c4a1d3be8b893861a3528ff92f2a19c155c3d3cc363c37d98f51",
-      "size": 1665
+      "sha256": "402f716f98360f966d226d411e0e34404bcf0d300a9a821ff6896dcba2315962",
+      "size": 1658
     },
     {
       "path": "server/packages/base.zip",
@@ -277,6 +272,8 @@
       "size": 1614
     }
   ],
-  "removed": [],
-  "version": "19302839681adc5d"
+  "removed": [
+    "Create-Account.cmd"
+  ],
+  "version": "2262ae5112899722"
 }
