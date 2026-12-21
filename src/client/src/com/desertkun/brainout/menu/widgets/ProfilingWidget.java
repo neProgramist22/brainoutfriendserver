@@ -123,7 +123,7 @@ public class ProfilingWidget extends Widget implements Disposable
             }
         }
 
-        if (Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT) &&
+        if (com.desertkun.brainout.BrainOutClient.debugAccess() && Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT) &&
                 Gdx.input.isKeyJustPressed(Input.Keys.NUM_0))
         {
             setVisible(!isVisible());

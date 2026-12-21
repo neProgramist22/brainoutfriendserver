@@ -28,6 +28,17 @@ public class ConsumableRecord implements Json.Serializable
 
     }
 
+    public boolean canRevive()
+    {
+        if (getAmount() <= 0 || getItem() == null) return false;
+        if (getItem() instanceof com.desertkun.brainout.content.consumable.impl.DecayConsumableItem &&
+            ((com.desertkun.brainout.content.consumable.impl.DecayConsumableItem)getItem()).getUses() <= 0)
+            return false;
+        com.desertkun.brainout.content.components.BoosterActivatorComponent booster =
+            getItem().getContent().getComponent(com.desertkun.brainout.content.components.BoosterActivatorComponent.class);
+        return booster != null && booster.getHealth(hasQuality() ? getQuality() : 100) > 0;
+    }
+
     public boolean hasQuality()
     {
         return quality >= 0;

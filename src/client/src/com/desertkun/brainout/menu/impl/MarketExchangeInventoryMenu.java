@@ -91,12 +91,7 @@ public class MarketExchangeInventoryMenu extends ExchangeInventoryMenu
             });
             TextButton achievements=new TextButton("Достижения",BrainOutClient.Skin,"button-default");
             achievements.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ChangeListener(){
-                public void changed(ChangeEvent event,com.badlogic.gdx.scenes.scene2d.Actor actor){pushMenu(new PlayerProfileMenu(){
-                    protected void receive(ProfileCallback cb){com.badlogic.gdx.Gdx.app.postRunnable(()->cb.received(true,BrainOutClient.ClientController.getUserProfile()));}
-                    protected String getSteamID(){return null;}
-                    protected String getAccountID(){return BrainOutClient.ClientController.getMyAccount();}
-                    protected boolean hasComplaintsButton(){return false;}
-                });}
+                public void changed(ChangeEvent event,com.badlogic.gdx.scenes.scene2d.Actor actor){pushMenu(new SkillMenu(true));}
             });
             TextButton containers = new TextButton("Контейнеры", BrainOutClient.Skin, "button-default");
             containers.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ChangeListener() {

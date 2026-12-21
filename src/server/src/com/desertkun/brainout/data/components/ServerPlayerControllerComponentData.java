@@ -546,14 +546,14 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
                         }
                     }
 
-                    bulletsAmount = MathUtils.clamp(bulletsAmount, 1,
-                        weaponData.getWeapon().getPrimaryProperties().getBulletAtLaunch());
+
 
                     ServerWeaponComponentData.Slot wslot = sw.getSlot(slot.name());
 
                     if (wslot != null)
                     {
-                        if (bullet != wslot.getBullet())
+                        if (bullet != wslot.getBullet() || bulletsAmount < 1 ||
+                            bulletsAmount > wslot.getWeaponProperties().getBulletAtLaunch())
                         {
                             return false;
                         }
@@ -692,6 +692,13 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
             return;
         
         final PlayerOwnerComponent poc = playerData.getComponent(PlayerOwnerComponent.class);
+
+        if (playerData.isWounded() && !BrainOut.OnlineEnabled())
+        {
+            ServerFreeplayPlayerComponentData free = playerData.getComponent(ServerFreeplayPlayerComponentData.class);
+            if (free != null && client instanceof PlayerClient) free.beginSelfRevive((PlayerClient)client, record);
+            return;
+        }
 
         ConsumableItem item = record.getItem();
         ServerItemActivatorComponent activator =
@@ -1528,7 +1535,7 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
 
         PlayerOwnerComponent poc = playerData.getComponent(PlayerOwnerComponent.class);
         ConsumableRecord changeTo = null;
-        //float maxWeight = playerData.getPlayer().getMaxOverweight();
+        //float maxWeight = playerData.getMaxOverweight();
 
         poc.getConsumableContainer().updateWeight();
 
@@ -1883,7 +1890,7 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
         PlayerOwnerComponent poc = playerData.getComponent(PlayerOwnerComponent.class);
 
         // if it's enough weight
-        if (w + poc.getConsumableContainer().getWeight() <= playerData.getPlayer().getMaxOverweight())
+        if (w + poc.getConsumableContainer().getWeight() <= playerData.getMaxOverweight())
         {
             if (BrainOutServer.EventMgr.sendEvent(itemData, EarnEvent.obtain(playerData)))
             {

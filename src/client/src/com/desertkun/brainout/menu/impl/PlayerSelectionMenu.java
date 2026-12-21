@@ -1908,7 +1908,7 @@ public class PlayerSelectionMenu extends Menu implements EventReceiver
                         @Override
                         public void tap(InputEvent event, float x, float y, int count, int button)
                         {
-                            if (count == 2)
+                            if (count == 2 && com.desertkun.brainout.BrainOutClient.debugAccess())
                             {
                                 JSONObject args = new JSONObject();
                                 args.put("content", item.getID());
@@ -2612,6 +2612,7 @@ public class PlayerSelectionMenu extends Menu implements EventReceiver
                 {
                     case openConsole:
                     {
+                        if(!com.desertkun.brainout.BrainOutClient.debugAccess())return true;
                         pushMenu(new ConsoleMenu());
 
                         return true;
@@ -2773,6 +2774,7 @@ public class PlayerSelectionMenu extends Menu implements EventReceiver
                 }
                 case console:
                 {
+                    if(!com.desertkun.brainout.BrainOutClient.debugAccess())return true;
                     Gdx.app.postRunnable(() -> pushMenu(new ConsoleMenu()));
 
                     return true;

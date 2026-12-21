@@ -1,4 +1,5 @@
 package com.desertkun.brainout.data.active;
+import com.desertkun.brainout.utils.FriendSkills;
 
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Json;
@@ -475,7 +476,7 @@ public class PlayerData extends PointData
             }
         }
 
-        return maxWeight;
+        return maxWeight + FriendSkills.bonus(this,4,1,3,5);
     }
 
     public float getMaxOverweight()
@@ -530,6 +531,35 @@ public class PlayerData extends PointData
             }
         }
 
-        return maxWeight;
+        return maxWeight + FriendSkills.bonus(this,4,1,3,5);
     }
+    public ActiveData nearbyClaymore()
+    {
+        if (getMap() == null || !isAlive() || isWounded()) return null;
+        // getClosestActive compares squared distances.
+        return getMap().getClosestActive(26f, getX(), getY(), ActiveData.class, mine -> {
+            if(mine.getCreator()==null||!mine.isAlive())return false;
+            String id = mine.getCreator().getID();
+            if (!"freeplay-world-claymore".equals(id) && !"claymore-active".equals(id)) return false;
+            float dx = Math.abs(getX() - mine.getX());
+            float dy = getY() - mine.getY();
+            return dx >= 2.5f && dx <= 4.5f && dy >= -1f && dy <= 2f;
+        });
+    }
+
+
+    // Runtime reference only. Server and owning client attach their own profile.
+    private int previousHealthLevel=-1;
+    public transient com.desertkun.brainout.online.UserProfile friendProfile;
+    public void syncSkills(com.desertkun.brainout.online.UserProfile profile) {
+        int level=FriendSkills.level(profile,9);
+        if(friendProfile==profile&&level==previousHealthLevel)return;
+        friendProfile=profile;
+        previousHealthLevel=level;
+        com.desertkun.brainout.data.components.HealthComponentData hp=getComponentWithSubclass(
+            com.desertkun.brainout.data.components.HealthComponentData.class);
+        if(hp!=null) hp.skillMaximum(FriendSkills.bonus(this,9,15,25,50));
+    }
+
+    public transient boolean crowDiving;
 }

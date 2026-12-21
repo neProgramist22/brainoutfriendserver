@@ -29,7 +29,14 @@ public final class FriendsAccounts {
     }
 
     public static JSONObject load(String login) throws IOException {
-        return new JSONObject(new String(Files.readAllBytes(directory(login).resolve("profile.json")), StandardCharsets.UTF_8));
+        Path path=directory(login).resolve("profile.json");
+        JSONObject profile=new JSONObject(new String(Files.readAllBytes(path), StandardCharsets.UTF_8));
+        JSONObject stats=profile.optJSONObject("stats");
+        if(stats==null || stats.optInt("friends-progression-v1",0)==0){
+            Path backup=path.resolveSibling("profile.before-skills.json");
+            if(!Files.exists(backup))Files.copy(path,backup);
+        }
+        return profile;
     }
 
     public static void save(String login, JSONObject data) throws IOException {

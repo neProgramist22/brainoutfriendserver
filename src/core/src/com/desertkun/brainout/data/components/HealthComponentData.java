@@ -1,4 +1,5 @@
 package com.desertkun.brainout.data.components;
+import com.desertkun.brainout.utils.FriendSkills;
 
 import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.JsonValue;
@@ -52,7 +53,9 @@ public class HealthComponentData<T extends HealthComponent> extends Component<T>
         if (tcd != null)
             freezeHealth = tcd.getFreezing();
 
+        if (health > 0) health *= 1f + FriendSkills.bonus(getComponentObject(),2,.10f,.20f,.30f);
         float newValue = Math.min(health + getHealth(), getInitHealth() - freezeHealth);
+        if (health >= 0) newValue = Math.max(newValue, getHealth());
         float oldValue = this.health;
 
         this.health = newValue;
@@ -97,6 +100,7 @@ public class HealthComponentData<T extends HealthComponent> extends Component<T>
 
         if (health > 0)
         {
+            if (damage > 0) damageSerial++;
             health -= damage;
 
             Content content = null;
@@ -211,4 +215,16 @@ public class HealthComponentData<T extends HealthComponent> extends Component<T>
     {
         return WithTag.TAG(Constants.ActiveTags.WITH_HEALTH) | WithTag.TAG(Constants.ActiveTags.RESOURCE_RECEIVER);
     }
+
+    public int damageSerial;
+    public void skillMaximum(float extra) {
+        float next = getContentComponent().getHealth()+extra;
+        if(initHealth==next)return;
+        boolean full=health>=initHealth;
+        initHealth=next;
+        if(getComponentObject() instanceof com.desertkun.brainout.data.active.PlayerData &&
+           ((com.desertkun.brainout.data.active.PlayerData)getComponentObject()).isWounded()) return;
+        health=full?next:Math.min(health,next);
+    }
+
 }

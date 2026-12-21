@@ -96,6 +96,7 @@ public class ServerCaseComponentData extends Component<ServerCaseComponent>
                 if (profile.itemsHave(weapon) == 0) profile.addItem(weapon, 1);
             }
             component.apply(playerClient, profile, result);
+            if(!duplicate)playerClient.skills.skin(id);
             caseData.getCards().add(new CaseData.CardResult(result, caseData));
             return;
         }

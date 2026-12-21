@@ -113,7 +113,7 @@ public class ClientFreeplayPlayerComponentData extends ClientActiveActivatorComp
         if (otherClient == null)
             return false;
 
-        return otherClient.isFriend(me) || (myParty != null && myParty.equals(otherClient.getPartyId()));
+        return !com.desertkun.brainout.BrainOut.OnlineEnabled() || otherClient.isFriend(me) || (myParty != null && myParty.equals(otherClient.getPartyId()));
     }
 
 

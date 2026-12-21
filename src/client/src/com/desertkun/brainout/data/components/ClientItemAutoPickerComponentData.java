@@ -218,7 +218,7 @@ public class ClientItemAutoPickerComponentData extends Component<ClientItemAutoP
         }
 
         return poc != null &&
-            w + poc.getConsumableContainer().getWeight() <= playerData.getPlayer().getMaxOverweight();
+            w + poc.getConsumableContainer().getWeight() <= playerData.getMaxOverweight();
         */
 
         return true;

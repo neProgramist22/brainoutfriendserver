@@ -1,4 +1,5 @@
 package com.desertkun.brainout.components;
+import com.desertkun.brainout.utils.FriendSkills;
 
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
@@ -686,7 +687,7 @@ public abstract class WeaponSlotComponent extends Component
                         if (hasAmmo())
                         {
                             onLoadRound(loadMagazineId);
-                            timer = getAddMagazineRoundTime().asFloat();
+                            timer = roundInterval();
                         }
                         else
                         {
@@ -808,7 +809,7 @@ public abstract class WeaponSlotComponent extends Component
         loadMagazineId = magazineId;
         setState(State.loadMagazineRound);
         onLoadRound(magazineId);
-        timer = addMagazineRoundTime.asFloat();
+        timer = roundInterval();
     }
 
     public void doUnloadAllRounds(int magazineId)
@@ -835,7 +836,11 @@ public abstract class WeaponSlotComponent extends Component
 
     public float calculateRecoil()
     {
-        return Interpolation.exp5In.apply(
+        ActiveData owner=getData().getOwner();
+        float reduction=owner instanceof com.desertkun.brainout.data.active.PlayerData &&
+            ((com.desertkun.brainout.data.active.PlayerData)owner).getState()==com.desertkun.brainout.content.active.Player.State.run ?
+            FriendSkills.bonus(owner,10,.10f,.15f,.25f) : 0;
+        return (1f-reduction)*Interpolation.exp5In.apply(
             MathUtils.clamp(recoil.asFloat(), 0.0f, 100.0f) / 100.0f
         );
     }
@@ -1672,4 +1677,7 @@ public abstract class WeaponSlotComponent extends Component
     protected abstract void onLoadMagazine();
     protected abstract void onFetchRounds();
     protected abstract void onLoadRoundsBoth(WeaponSlotComponent otherSlot);
+    public float roundInterval(){
+        return addMagazineRoundTime.asFloat() * (1f-FriendSkills.bonus(getData().getOwner(),7,.20f,.35f,.50f));
+    }
 }

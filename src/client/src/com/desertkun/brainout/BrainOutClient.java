@@ -626,4 +626,12 @@ public class BrainOutClient extends BrainOut implements ApplicationListener
         BrainOutClient.super.crashed(e);
     }
 
+
+    public static boolean debugAccess(){
+        if(BrainOut.OnlineEnabled())return true;
+        if(ClientController==null||ClientController.getMyRemoteClient()==null)return false;
+        com.desertkun.brainout.online.PlayerRights rights=ClientController.getMyRemoteClient().getRights();
+        return rights==com.desertkun.brainout.online.PlayerRights.admin ||
+               rights==com.desertkun.brainout.online.PlayerRights.owner;
+    }
 }

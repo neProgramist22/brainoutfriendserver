@@ -1,4 +1,5 @@
 package com.desertkun.brainout.data.active;
+import com.desertkun.brainout.utils.FriendSkills;
 
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
@@ -107,7 +108,7 @@ public class FreePlayPlayerData extends PlayerData
                 float c = 1.0f - MathUtils.clamp((weight - maxWeight) / (maxOverweight - maxWeight), 0, 1.0f);
                 float a = Interpolation.pow5Out.apply(c) * 0.75f + 0.25f;
 
-                value *= a;
+                value *= a+(1-a)*FriendSkills.bonus(this,8,.10f,.20f,.35f);
             }
         }
 
@@ -117,7 +118,9 @@ public class FreePlayPlayerData extends PlayerData
     @Override
     public float getSpeedCoef()
     {
-        return super.getSpeedCoef() * speedCoef;
+        float sprint = getState()==com.desertkun.brainout.content.active.Player.State.run ?
+            FriendSkills.bonus(this,11,.02f,.06f,.10f) : 0;
+        return super.getSpeedCoef() * speedCoef * (1+sprint);
     }
 
     @Override

@@ -133,6 +133,7 @@ public class ServerBoosterActivatorComponent extends ServerItemActivatorComponen
 
         progress.startNonCancellable(getTime(), () ->
         {
+            if ("consumable-item-medikit".equals(getContent().getID())) playerClient.skills.add(1,1);
             playerClient.addStat(getContent() + "-used", 1);
 
             freePayload.questEvent(FreePlayItemUsedEvent.obtain(playerClient,

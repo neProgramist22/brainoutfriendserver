@@ -20,6 +20,7 @@ public class SkillPointsRewardComponent extends ServerOwnableComponent
     @Override
     public void owned(PlayerClient client, OwnableContent content)
     {
+        if(!com.desertkun.brainout.BrainOut.OnlineEnabled())return;
         client.getProfile().addStat(Constants.User.SKILLPOINTS, getAmount(), true);
         client.notify(NotifyAward.skillpoints, getAmount(), NotifyReason.skillPointsEarned,
                 NotifyMethod.message, null);

@@ -279,6 +279,8 @@ public abstract class ClientSettings extends CoreSettings
                 KeyProperties.Keys.slotBinoculars);
         new KeycodeProperty("slot-6", "ITEM_FLASHLIGHT", Input.Keys.L, controls,
                 KeyProperties.Keys.slotFlashlight);
+        new KeycodeProperty("disarm", "ITEM_SPECIAL_CLAYMORE", Input.Keys.J, controls,
+                KeyProperties.Keys.disarm);
         new KeycodeProperty("watch", "ITEM_WATCHES", Input.Keys.H, controls,
                 KeyProperties.Keys.watch);
         new KeycodeProperty("last-switch", "MENU_CONTROL_SLOT_LAST", Input.Keys.Q, controls,

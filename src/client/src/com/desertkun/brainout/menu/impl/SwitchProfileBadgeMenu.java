@@ -236,7 +236,7 @@ public class SwitchProfileBadgeMenu extends Menu
                         @Override
                         public void tap(InputEvent event, float x, float y, int count, int button)
                         {
-                            if (count == 2)
+                            if (count == 2 && com.desertkun.brainout.BrainOutClient.debugAccess())
                             {
                                 JSONObject args = new JSONObject();
                                 args.put("content", badge.getID());

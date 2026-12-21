@@ -189,7 +189,7 @@ public class EmptyStateMenu extends FormMenu implements EventReceiver
             {
                 playSound(MenuSound.select);
 
-                if (Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT))
+                if (com.desertkun.brainout.BrainOutClient.debugAccess() && Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT))
                 {
                     pushMenu(new NewMapMenu("Enter map name", "")
                     {

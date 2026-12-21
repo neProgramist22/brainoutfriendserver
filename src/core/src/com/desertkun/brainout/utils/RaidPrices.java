@@ -1,4 +1,5 @@
 package com.desertkun.brainout.utils;
+import com.desertkun.brainout.utils.FriendSkills;
 
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
@@ -61,4 +62,12 @@ public final class RaidPrices {
         return weapon != null && weapon.getInfo().skin != null &&
             "skin-weapon-desert-gold".equals(weapon.getInfo().skin.getID());
     }
+
+    public static BigDecimal sale(com.desertkun.brainout.data.active.PlayerData p, ConsumableRecord r, int n) {
+        BigDecimal base=price(r,n);
+        if("freeplay-ru".equals(r.getItem().getContent().getID()))return base;
+        int percent=100+(int)FriendSkills.bonus(p,6,5,10,15);
+        return base.multiply(BigDecimal.valueOf(percent,2)).setScale(2,RoundingMode.HALF_UP);
+    }
+
 }

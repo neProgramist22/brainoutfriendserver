@@ -29,6 +29,7 @@ public class TaskFlyTo extends Task
     protected void update(float dt)
     {
         if ("player-crow".equals(getPlayerData().getCreator().getID()) && !getMap().isSafeMap()) {
+            getPlayerData().crowDiving = prey!=null;
             scan -= dt;
             if (prey == null && scan <= 0) {
                 scan = 4;

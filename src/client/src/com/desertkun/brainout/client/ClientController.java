@@ -385,9 +385,17 @@ public class ClientController extends Controller
     @SuppressWarnings("unused")
     public boolean received(final StatUpdatedMsg msg)
     {
-        if ("friends-cash-collected".equals(msg.statId)) {
+        if ("friends-cash-collected".equals(msg.statId)||"skillpts".equals(msg.statId)||
+            (msg.statId!=null&&(msg.statId.startsWith("friends-skill-")||msg.statId.startsWith("friends-goal-")||
+            msg.statId.equals("friends-rescue-count")))) {
             com.badlogic.gdx.Gdx.app.postRunnable(() -> {
-                if(getUserProfile()!=null)getUserProfile().setInt(msg.statId,(int)msg.value);
+                if(getUserProfile()!=null){
+                    getUserProfile().setInt(msg.statId,(int)msg.value);
+                    if(msg.statId.startsWith("friends-skill-")){
+                        com.desertkun.brainout.client.states.CSGame game=getState(com.desertkun.brainout.client.states.CSGame.class);
+                        if(game!=null&&game.getPlayerData()!=null)game.getPlayerData().syncSkills(getUserProfile());
+                    }
+                }
             });
             return true;
         }

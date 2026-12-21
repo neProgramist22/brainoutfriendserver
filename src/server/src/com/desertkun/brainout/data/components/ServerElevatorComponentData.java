@@ -185,6 +185,7 @@ public class ServerElevatorComponentData extends Component<ServerElevatorCompone
 
         aboard.add(playerData);
 
+
         return true;
     }
 
@@ -249,6 +250,7 @@ public class ServerElevatorComponentData extends Component<ServerElevatorCompone
 
         PlayerClient playerClient = ((PlayerClient) client);
 
+        playerClient.skills.lift=true;
         playerClient.moveTo(portalData.getDimension(), portalData.getX(), portalData.getY());
 
         return true;

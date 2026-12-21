@@ -90,7 +90,9 @@ public class PlayerBoostersComponentData extends Component<PlayerBoostersCompone
 
     public void setBooster(String key, float value, float time)
     {
-        long time_ = (long)(time * 1000L);
+        if(("speed".equals(key)&&value>1f)||"radx".equals(key))
+            time*=1f+com.desertkun.brainout.utils.FriendSkills.bonus(getComponentObject(),3,.10f,.15f,.25f);
+        long time_ = Math.round(time * 1000f);
 
         Booster bst = new Booster();
 

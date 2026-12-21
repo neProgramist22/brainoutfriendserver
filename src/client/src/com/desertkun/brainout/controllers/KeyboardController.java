@@ -152,6 +152,7 @@ public class KeyboardController extends GameController
                 }
                 case console:
                 {
+                    if(!com.desertkun.brainout.BrainOutClient.debugAccess())return true;
                     sendDelayedEvent(GameControllerEvent.obtain(GameControllerEvent.Action.openConsole));
 
                     return true;

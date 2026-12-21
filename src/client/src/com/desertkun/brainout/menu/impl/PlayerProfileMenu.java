@@ -677,6 +677,19 @@ public abstract class       PlayerProfileMenu extends Menu
         achievementsTotal = 0;
         achievementsDone = 0;
         cntBig = 0; cntSmall = 0;
+        if(!com.desertkun.brainout.BrainOut.OnlineEnabled()){
+            for(int i=0;i<com.desertkun.brainout.utils.FriendSkills.GOALS.length;i++){
+                achievementsTotal++;
+                int progress=profile.getInt(com.desertkun.brainout.utils.FriendSkills.goal(i),0);
+                if(progress>=com.desertkun.brainout.utils.FriendSkills.TARGET[i]&&
+                    (i!=23||profile.getInt("friends-rescue-count",0)>=3)){
+                    achievementsDone++;
+                    achievementsSmall.add(new com.badlogic.gdx.scenes.scene2d.ui.Label(
+                        com.desertkun.brainout.utils.FriendSkills.GOALS[i],BrainOutClient.Skin,"title-small")).row();
+                }
+            }
+            return;
+        }
 
         TextureAtlas.AtlasRegion empty = BrainOutClient.getRegion("achievement-empty");
 
@@ -768,7 +781,7 @@ public abstract class       PlayerProfileMenu extends Menu
                     @Override
                     public void tap(InputEvent event, float x, float y, int count, int button)
                     {
-                        if (count == 2)
+                        if (count == 2 && com.desertkun.brainout.BrainOutClient.debugAccess())
                         {
                             JSONObject args = new JSONObject();
                             args.put("content", achievement.getID());

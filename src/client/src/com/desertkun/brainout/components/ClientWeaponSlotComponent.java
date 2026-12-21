@@ -375,7 +375,7 @@ public class ClientWeaponSlotComponent extends WeaponSlotComponent
 
         BrainOut.EventMgr.sendDelayedEvent(getData().getOwner(),
             InstrumentActionEvent.obtain(Instrument.Action.loadMagazineRound,
-            getAddMagazineRoundTime().asFloat(), 0));
+            roundInterval(), 0));
     }
 
     @Override

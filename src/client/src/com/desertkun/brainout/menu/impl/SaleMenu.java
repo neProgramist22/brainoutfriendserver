@@ -212,7 +212,7 @@ public class SaleMenu extends Menu
 
         for (ConsumableRecord record : cart.getData().values())
         {
-            total = total.add(RaidPrices.price(record, record.getAmount()));
+            total = total.add(RaidPrices.sale(playerData, record, record.getAmount()));
         }
 
         return total;
@@ -312,7 +312,7 @@ public class SaleMenu extends Menu
         name.setEllipsis(true);
         row.add(name).minWidth(0).expandX().fillX().left();
 
-        BigDecimal price = RaidPrices.price(record, record.getAmount());
+        BigDecimal price = RaidPrices.sale(playerData, record, record.getAmount());
         Label priceLabel = new Label(RaidPrices.display(price) + " руб.", BrainOutClient.Skin, "title-small");
         priceLabel.setAlignment(Align.right);
         row.add(priceLabel).minWidth(priceLabel.getPrefWidth()).right().padLeft(4).padRight(2);
@@ -575,7 +575,7 @@ public class SaleMenu extends Menu
         {
             InventoryItem item = super.newInventoryItem(record, inventory);
 
-            BigDecimal price = RaidPrices.price(record.getRecord(), record.getRecord().getAmount());
+            BigDecimal price = RaidPrices.sale(playerData, record.getRecord(), record.getRecord().getAmount());
 
             if (price.signum() > 0)
             {

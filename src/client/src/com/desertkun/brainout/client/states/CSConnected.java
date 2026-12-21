@@ -37,7 +37,8 @@ public class CSConnected extends ControllerState
     @SuppressWarnings("unused")
     public boolean received(VersionMismatchMsg mismatchMsg)
     {
-        switchTo(new CSError(L.get("MENU_VERSION_MISMATCH", mismatchMsg.serverVersion)));
+        switchTo(new CSError(BrainOut.OnlineEnabled() ? L.get("MENU_VERSION_MISMATCH", mismatchMsg.serverVersion)
+            : "Файлы игры отличаются от серверной версии. Запустите обновление через лаунчер."));
 
         return true;
     }
@@ -176,7 +177,13 @@ public class CSConnected extends ControllerState
         }
         else
         {
-            getController().sendTCP(new HelloMsg(Version.VERSION, System.getenv("BRAINOUT_LOGIN"), System.getenv("BRAINOUT_SECRET"), reconnect));
+            try {
+                String build = Version.VERSION + "/" + BuildFingerprint.read();
+                getController().sendTCP(new HelloMsg(build, System.getenv("BRAINOUT_LOGIN"),
+                    System.getenv("BRAINOUT_SECRET"), reconnect));
+            } catch (Exception e) {
+                switchTo(new CSError("Не удалось проверить файлы игры. Запустите обновление."));
+            }
         }
     }
 

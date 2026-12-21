@@ -87,11 +87,12 @@ final class RaidTerminal {
                         request.error(id, "Количество изменилось."); return;
                     }
                     sale.put(record, count);
-                    rub = rub.add(RaidPrices.price(record, count));
+                    rub = rub.add(RaidPrices.sale(client.getPlayerData(), record, count));
                 }
                 ticket = "";
                 for (java.util.Map.Entry<ConsumableRecord, Integer> line : sale.entrySet()) {
                     ConsumableRecord record = line.getKey();
+                    if("instrument-ext-st".equals(record.getItem().getContent().getID()))client.skills.add(24,line.getValue());
                     if (line.getValue() == record.getAmount()) owner.removeConsumable(record);
                     else inv.decConsumable(record, line.getValue());
                 }
@@ -128,12 +129,14 @@ final class RaidTerminal {
                             : BrainOutServer.ContentMgr.get("case-standard", Case.class);
                         if (prize != null) {
                             profile.addItem(prize.getID(), 1);
+                            client.skills.add(17,1);
                             outcome.put("prize",prize.getID());
                         }
                     } else if (matches == 1) earned += 2;
                     else if (matches == 2) earned += 4;
                     outcomes.put(outcome);
                 }
+                client.skills.add(16,spins);
                 rub=rub.subtract(cost);
                 tokens=tokens.add(BigInteger.valueOf(earned));
                 if (spins == 1) result = outcomes.getJSONObject(0);
@@ -191,7 +194,7 @@ final class RaidTerminal {
         JSONArray rows=new JSONArray();
         if(!casino) for(ConsumableRecord r:inv.getData().values()) {
             rows.put(new JSONObject().put("id",r.getId()).put("content",r.getItem().getContent().getID())
-                .put("amount",r.getAmount()).put("price",RaidPrices.price(r, 1)).put("premium",RaidPrices.premium(r))
+                .put("amount",r.getAmount()).put("price",RaidPrices.sale(client.getPlayerData(), r, 1)).put("premium",RaidPrices.premium(r))
                 .put("held",owner.getCurrentInstrumentRecord()==r));
         }
         ticket=UUID.randomUUID().toString();

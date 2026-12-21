@@ -1735,6 +1735,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                     ModePayload payload = playerClient.getModePayload();
                     if (payload instanceof FreePayload)
                     {
+                        if(playerClient.getPlayerData()!=null&&!Map.IsSafeMap(playerClient.getPlayerData().getDimension()))playerClient.skills.add(7,1);
                         playerClient.addStat("fp-minutes-spent", 1);
 
                         FreePayload freePayload = ((FreePayload) payload);
@@ -3392,6 +3393,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             y -= (3.0 - pcd.getSize().y) / 2.0f;
         }
 
+        if(!BrainOut.OnlineEnabled()&&!Map.IsSafeMap(playerData.getDimension()))playerClient.skills.exit(playerData);
         playerClient.moveTo(returnDoor.getDimension(), x, y);
         FreePayload payload = getPayload(playerClient);
 
@@ -4600,5 +4602,10 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     public boolean needRolesForBots()
     {
         return false;
+    }
+    public long skillNight(){
+        long seconds=System.currentTimeMillis()/1000L+(long)timeOfDayOffset;
+        int length=Constants.Core.SECONDS_IN_A_DAY;
+        return Math.floorMod(seconds,length)>=length*.8f?Math.floorDiv(seconds,length):-1;
     }
 }

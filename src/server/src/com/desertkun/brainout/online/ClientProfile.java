@@ -354,6 +354,7 @@ public class ClientProfile extends UserProfile
         if (!com.desertkun.brainout.BrainOut.OnlineEnabled() && "sl-pri-toz34".equals(content.getID())
                 && com.desertkun.brainout.BrainOutServer.Controller.getGameMode() instanceof com.desertkun.brainout.mode.GameModeFree)
             return;
+        if(!BrainOut.OnlineEnabled() && content instanceof com.desertkun.brainout.content.Achievement)return;
         if (Shop.getInstance().isFree(content))
         {
             content.addItem(this, 1);

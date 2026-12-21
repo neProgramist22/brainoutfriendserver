@@ -39,7 +39,7 @@ public class KeyProperties extends Properties
         activate,
         squat,
         freePlayFriends,
-        watch
+        watch, disarm
     }
 
     private ObjectMap<Integer, Keys> keys;

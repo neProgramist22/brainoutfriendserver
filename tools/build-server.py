@@ -35,7 +35,18 @@ def managed_files():
             yield path.relative_to(SERVER).as_posix(), path
 
 
+def fingerprint(files):
+    records = {f["path"]: f["sha256"] for f in files if f["path"] == "client/brainout-desktop.jar"
+               or (f["path"].startswith("client/packages/") and f["path"].endswith(".zip"))}
+    if "client/brainout-desktop.jar" not in records or len(records) < 6:
+        raise ValueError("Incomplete client manifest")
+    data = "".join(f"{path}={records[path]}\n" for path in sorted(records))
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
 def build(sign_key, signer_dir, java):
+    client = json.loads((ROOT / "manifest.json").read_text("utf-8"))
+    (SERVER / "server/client.sha256").write_text(fingerprint(client["files"]), "ascii")
     manifest_path = ROOT / "server-manifest.json"
     previous = json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {}
 

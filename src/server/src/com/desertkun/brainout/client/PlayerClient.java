@@ -410,6 +410,14 @@ public class PlayerClient extends Client
     @SuppressWarnings("unused")
     public boolean received(final DropConsumableMsg msg)
     {
+        if (!Float.isFinite(msg.angle)) {
+            guard.record(getAccount(), "drop-angle", "finite", "non-finite");
+            return true;
+        }
+        if (msg.amount <= 0) {
+            guard.record(getAccount(), "stack", "positive", Integer.toString(msg.amount));
+            return true;
+        }
         if (playerController == null) return false;
 
         if (getState() == State.spawned && getPlayerData() != null)
@@ -462,6 +470,20 @@ public class PlayerClient extends Client
         return true;
     }
 
+    // A delayed request can outlive a portal transition or the item itself.
+    // Ignore stale actions without treating latency as a security incident.
+    private boolean canReachItem(ItemData item, int id)
+    {
+        if (playerData == null || playerController == null || playerData.getMap() == null ||
+            item.getMap() != playerData.getMap() || playerData.getMap().getActiveData(id) != item ||
+            (item instanceof RoundLockSafeData && ((RoundLockSafeData)item).isLocked()))
+            return false;
+
+        // Client selection radius is 3. Allow interpolation and bounded latency.
+        float radius = 4f + Math.min(3f, Math.max(0L, getPing()) * .01f);
+        return Vector2.dst2(playerData.getX(), playerData.getY(), item.getX(), item.getY()) <= radius * radius;
+    }
+
     @SuppressWarnings("unused")
     public boolean received(PickUpItemMsg msg)
     {
@@ -480,7 +502,7 @@ public class PlayerClient extends Client
 
                 BrainOutServer.PostRunnable(() ->
                 {
-                    if (playerData == null || playerController == null) return;
+                    if (!canReachItem(itemData, msg.object)) return;
 
                     PlayerOwnerComponent poc = playerData.getComponent(PlayerOwnerComponent.class);
 
@@ -528,6 +550,10 @@ public class PlayerClient extends Client
     @SuppressWarnings("unused")
     public boolean received(TakeRecordFromItemMsg msg)
     {
+        if (msg.amount <= 0) {
+            guard.record(getAccount(), "stack", "positive", Integer.toString(msg.amount));
+            return true;
+        }
         if (getState() == State.spawned && getPlayerData() != null)
         {
             final Map map = playerData.getMap();
@@ -548,7 +574,7 @@ public class PlayerClient extends Client
 
                 BrainOutServer.PostRunnable(() ->
                 {
-                    if (playerData == null || playerController == null) return;
+                    if (!canReachItem(itemData, msg.object)) return;
 
                     PlayerOwnerComponent poc = playerData.getComponent(PlayerOwnerComponent.class);
 
@@ -556,7 +582,8 @@ public class PlayerClient extends Client
                     {
                         ConsumableRecord record = itemData.getRecords().getData().get(msg.record);
 
-                        if (record != null)
+                        // Re-read the stack at execution time. Late requests are harmless.
+                        if (record != null && msg.amount > 0 && msg.amount <= record.getAmount())
                         {
                             playerController.pickUpRecordItem(itemData, record, msg.amount);
                         }
@@ -575,6 +602,10 @@ public class PlayerClient extends Client
     @SuppressWarnings("unused")
     public boolean received(PutRecordIntoItemMsg msg)
     {
+        if (msg.amount <= 0) {
+            guard.record(getAccount(), "stack", "positive", Integer.toString(msg.amount));
+            return true;
+        }
         if (getState() == State.spawned && getPlayerData() != null)
         {
             final Map map = playerData.getMap();
@@ -590,7 +621,7 @@ public class PlayerClient extends Client
 
                 BrainOutServer.PostRunnable(() ->
                 {
-                    if (playerData == null || playerController == null) return;
+                    if (!canReachItem(itemData, msg.object)) return;
 
                     PlayerOwnerComponent poc = playerData.getComponent(PlayerOwnerComponent.class);
 
@@ -598,7 +629,8 @@ public class PlayerClient extends Client
                     {
                         ConsumableRecord record = poc.getConsumableContainer().getData().get(msg.record);
 
-                        if (record != null)
+                        // Re-read the stack at execution time. Late requests are harmless.
+                        if (record != null && msg.amount > 0 && msg.amount <= record.getAmount())
                         {
                             playerController.putRecordIntoItem(itemData, record, msg.amount);
                         }
@@ -630,6 +662,8 @@ public class PlayerClient extends Client
         return true;
     }
 
+    final SessionGuard guard = new SessionGuard();
+
     @SuppressWarnings("unused")
     public boolean received(HelloMsg msg)
     {
@@ -639,7 +673,7 @@ public class PlayerClient extends Client
             {
                 case none:
                 {
-                    if (Version.VERSION.equals(msg.version))
+                    if (BrainOut.OnlineEnabled() ? Version.VERSION.equals(msg.version) : guard.accepts(msg.key, msg.version))
                     {
                         if (BrainOut.OnlineEnabled())
                         {
@@ -708,7 +742,11 @@ public class PlayerClient extends Client
                                 return;
                             }
                             onlineInitialized(true);
-                            setRights(peer != null && peer.getAddress().isLoopbackAddress() ? PlayerRights.admin : PlayerRights.none);
+                            // Shared PCs can have multiple accounts. Local access alone does not grant admin.
+                            String admin=System.getenv("BRAINOUT_LOCAL_ADMIN");
+                            setRights(peer!=null && peer.getAddress().isLoopbackAddress() &&
+                                admin!=null && !admin.isEmpty() && admin.equals(accessTokenAccount) ?
+                                PlayerRights.admin : PlayerRights.none);
                             sendServerInfo();
                         }
                     }
@@ -1308,6 +1346,7 @@ public class PlayerClient extends Client
     {
         BrainOutServer.PostRunnable(() ->
         {
+            if(!BrainOut.OnlineEnabled() && getRights()!=PlayerRights.admin && getRights()!=PlayerRights.owner)return;
             String result = getServerController().getConsole().execute(PlayerClient.this, consoleCommand.text);
 
             if (result != null)
@@ -1374,6 +1413,12 @@ public class PlayerClient extends Client
     @SuppressWarnings("unused")
     public boolean received(final PlayerMoveMsg msg)
     {
+        if (!Float.isFinite(msg.x) || !Float.isFinite(msg.y) || !Float.isFinite(msg.aimX) ||
+            !Float.isFinite(msg.aimY) || !Float.isFinite(msg.moveX) || !Float.isFinite(msg.moveY))
+        {
+            guard.record(getAccount(), "movement", "finite coordinates", "non-finite");
+            return true;
+        }
         if (playerController != null)
         {
             if (!playerController.move(msg.x, msg.y, msg.aimX, msg.aimY, msg.moveX, msg.moveY))
@@ -1498,7 +1543,19 @@ public class PlayerClient extends Client
     {
         if (playerController == null) return true;
 
-        final Bullet bullet = (Bullet) BrainOut.ContentMgr.get(msg.bullet);
+        if (msg.bullet == null || msg.slot == null || msg.angles == null || msg.angles.length == 0 ||
+            msg.bullets < 1 || !Float.isFinite(msg.x) || !Float.isFinite(msg.y) ||
+            !Float.isFinite(msg.activeX) || !Float.isFinite(msg.activeY))
+        {
+            guard.record(getAccount(), "shot", "complete finite shot", "invalid fields");
+            return true;
+        }
+        for (float angle : msg.angles) if (!Float.isFinite(angle)) {
+            guard.record(getAccount(), "shot-angle", "finite", "non-finite");
+            return true;
+        }
+        final Bullet bullet = BrainOut.ContentMgr.get(msg.bullet, Bullet.class);
+        if (bullet == null) return true;
 
         BrainOutServer.PostRunnable(() ->
         {
@@ -1551,6 +1608,7 @@ public class PlayerClient extends Client
                             pd, bullet, msg.slot, msg.x, msg.y, msg.angles, msg.bullets, msg.random))
                         {
                             addStat(instrument.getShotsStat(), msg.bullets);
+                            skills.add(6, Math.min(100, Math.max(0,msg.bullets)));
                             addStat("shots", msg.bullets);
                         }
                     }
@@ -2629,6 +2687,7 @@ public class PlayerClient extends Client
             sendConsumable();
         }
         resourceEvent(-1, "case", "case-open", gameCase.getID());
+        if(!gameCase.localResources())skills.add(18,1);
         addStat("cases-opened", 1);
         addStat(gameCase.getID() + "-opened", 1);
         profile.setDirty();
@@ -3308,6 +3367,7 @@ public class PlayerClient extends Client
     public void setProfile(JSONObject profile)
     {
         this.profile = new ClientProfile(this, profile, this::gotOwnable);
+        skills.login();
         this.profile.init();
     }
 
@@ -3413,7 +3473,7 @@ public class PlayerClient extends Client
 
         if (subscription != null)
         {
-            BrainOutServer.ContentMgr.queryContentGen(Achievement.class, achievement ->
+            if(BrainOut.OnlineEnabled()) BrainOutServer.ContentMgr.queryContentGen(Achievement.class, achievement ->
             {
                 ContentLockTree.LockItem lockItem = achievement.getLockItem();
 
@@ -4259,7 +4319,7 @@ public class PlayerClient extends Client
                                 progressionEvent(1, "Complete", "level", kind, "level-" + next.number);
                             }
 
-                            if (level.skillpoints > 0)
+                            if (BrainOut.OnlineEnabled() && level.skillpoints > 0)
                             {
                                 resourceEvent(level.skillpoints, Constants.User.SKILLPOINTS,
                                     "new-level", kind);
@@ -4277,7 +4337,7 @@ public class PlayerClient extends Client
                             PlayerClient.this.notify(NotifyAward.level, next.number, NotifyReason.levelUp,
                                 NotifyMethod.message, new LevelND(kind), true);
 
-                            if (next.skillpoints > 0)
+                            if (BrainOut.OnlineEnabled() && next.skillpoints > 0)
                             {
                                 PlayerClient.this.notify(NotifyAward.skillpoints,
                                         next.skillpoints, NotifyReason.skillPointsEarned,
@@ -5471,4 +5531,5 @@ public class PlayerClient extends Client
     {
         return playerHandlers == null;
     }
+    public final SkillService skills=new SkillService(this);
 }

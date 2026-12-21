@@ -521,6 +521,12 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
                         return false;
                     }
 
+                    if (playerData.isWounded() && !com.desertkun.brainout.BrainOut.OnlineEnabled())
+                    {
+                        if (record.getRecord().canRevive()) activate(record);
+                        else Menu.playSound(MenuSound.denied);
+                        return true;
+                    }
                     if (primary)
                     {
                         if (split(record.getRecord()))
@@ -1523,6 +1529,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
         }
 
         ConsumableRecord consumableRecord = record.getRecord();
+        if (playerData.isWounded() && !consumableRecord.canRevive()) return;
         ConsumableItem item = consumableRecord.getItem();
 
         if (item instanceof PlayerSkinConsumableItem)
@@ -1730,6 +1737,31 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
         userPanel.setBounds(20, getHeight() - 120, getWidth() - 40, 100);
 
         addActor(userPanel);
+
+        if (!com.desertkun.brainout.BrainOut.OnlineEnabled())
+        {
+            TextButton giveUp = new TextButton("Сдаться", BrainOutClient.Skin, "button-default");
+            giveUp.setSize(170, 44);
+            giveUp.setColor(1f, 0.52f, 0.42f, 1f);
+            giveUp.addListener(new com.badlogic.gdx.scenes.scene2d.utils.ChangeListener() {
+                @Override public void changed(ChangeEvent event, Actor actor) {
+                    if (!playerData.isAlive() || !playerData.isWounded() || giveUp.isDisabled()) return;
+                    giveUp.setDisabled(true);
+                    BrainOutClient.SocialController.sendRequest("friends_surrender",
+                        new org.json.JSONObject().put("body", playerData.getId()).put("map", playerData.getDimension()),
+                        new com.desertkun.brainout.client.SocialController.RequestCallback() {
+                            public void success(org.json.JSONObject reply) { }
+                            public void error(String reason) { Gdx.app.postRunnable(() -> giveUp.setDisabled(false)); }
+                        });
+                }
+            });
+            addActor(giveUp);
+            giveUp.setVisible(playerData.isWounded());
+            giveUp.addAction(Actions.forever(Actions.run(() -> {
+                giveUp.setVisible(playerData.isAlive() && playerData.isWounded());
+                giveUp.setPosition((getWidth() - giveUp.getWidth()) / 2f, getHeight() - 64);
+            })));
+        }
 
         if (BrainOut.OnlineEnabled() && allowQuestsButton())
         {

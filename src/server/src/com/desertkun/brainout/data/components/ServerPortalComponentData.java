@@ -272,6 +272,7 @@ public class ServerPortalComponentData extends Component<ServerPortalComponent> 
         }
         progress.startCancellable(enterTime, () ->
         {
+            if(playerClient!=null&&"bank-locked-door".equals(portal.getCreator().getID())) playerClient.skills.bank=true;
             float x = otherPortal.getX(), y = otherPortal.getY();
 
             SimplePhysicsComponentData pcd = playerData.getComponentWithSubclass(SimplePhysicsComponentData.class);

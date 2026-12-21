@@ -377,7 +377,7 @@ public class UpgradeInstrumentMenu extends Menu implements EventReceiver
                         @Override
                         public void tap(InputEvent event, float x, float y, int count, int button)
                         {
-                            if (count == 2)
+                            if (count == 2 && com.desertkun.brainout.BrainOutClient.debugAccess())
                             {
                                 JSONObject args = new JSONObject();
                                 args.put("content", skin.getID());
@@ -682,7 +682,7 @@ public class UpgradeInstrumentMenu extends Menu implements EventReceiver
                     @Override
                     public void tap(InputEvent event, float x, float y, int count, int button)
                     {
-                        if (count == 2)
+                        if (count == 2 && com.desertkun.brainout.BrainOutClient.debugAccess())
                         {
                             JSONObject args = new JSONObject();
                             args.put("content", upgrade.getID());

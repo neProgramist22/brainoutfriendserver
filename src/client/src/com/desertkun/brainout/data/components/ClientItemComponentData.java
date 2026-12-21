@@ -488,7 +488,7 @@ public class ClientItemComponentData extends Component<ClientItemComponent> impl
         }
 
         return poc != null &&
-            w + poc.getConsumableContainer().getWeight() <= playerData.getPlayer().getMaxOverweight();
+            w + poc.getConsumableContainer().getWeight() <= playerData.getMaxOverweight();
 
         */
 

@@ -1,4 +1,5 @@
 package com.desertkun.brainout.data.components;
+import com.desertkun.brainout.utils.FriendSkills;
 
 import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.JsonValue;
@@ -138,7 +139,7 @@ public class FreeplayPlayerComponentData
 
     public void addRadio(float radio)
     {
-        this.radio = Math.min(this.radio + radio, getContentComponent().getRadioMax());
+        this.radio = Math.min(this.radio + radio * (1f-FriendSkills.bonus(getComponentObject(),1,.10f,.15f,.25f)), getContentComponent().getRadioMax());
     }
 
     public void removeRadio(float radio)

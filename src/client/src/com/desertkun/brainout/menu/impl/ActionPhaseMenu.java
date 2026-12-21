@@ -1016,6 +1016,20 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     @Override
     public boolean keyDown(int keyCode)
     {
+        if (keyCode == disarmKey())
+        {
+            com.desertkun.brainout.data.active.ActiveData mine = disarmTarget();
+            if (mine != null)
+            {
+                BrainOutClient.SocialController.sendRequest("friends_disarm", new org.json.JSONObject()
+                    .put("mine", mine.getId()).put("body", myPlayerData.getId()).put("map", myPlayerData.getDimension()),
+                    new com.desertkun.brainout.client.SocialController.RequestCallback() {
+                        public void success(org.json.JSONObject reply) {}
+                        public void error(String reason) {}
+                    });
+                return true;
+            }
+        }
         if (keyCode == BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.watch, Input.Keys.H) && !BrainOut.OnlineEnabled() && myPlayerData != null) {
             if (watch != null) { hideWatch(); return true; }
             if (hasWatch()) {
@@ -1043,7 +1057,7 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         {
             case Input.Keys.NUM_9:
             {
-                if (Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT))
+                if (com.desertkun.brainout.BrainOutClient.debugAccess() && Gdx.input.isKeyPressed(Input.Keys.ALT_LEFT))
                 {
                     for (ClientMap map : Map.All(ClientMap.class))
                     {
@@ -1125,6 +1139,7 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
 
                     case openConsole:
                     {
+                        if(!com.desertkun.brainout.BrainOutClient.debugAccess())return true;
                         pushMenu(new ConsoleMenu());
 
                         return true;
@@ -1568,9 +1583,13 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         watch=null;digits=null;watchMinute=-1;
     }
 
+    private final SkillInstructor instructor=new SkillInstructor();
     @Override
     public void act(float delta)
     {
+        if(!BrainOut.OnlineEnabled()&&myPlayerData!=null&&BrainOutClient.ClientController.getUserProfile()!=null)
+            myPlayerData.syncSkills(BrainOutClient.ClientController.getUserProfile());
+        instructor.update(this,myPlayerData);
         if (watch!=null) {
             GameMode mode=BrainOutClient.ClientController.getGameMode();
             if (!hasWatch() || !(mode instanceof com.desertkun.brainout.mode.GameModeFree)) hideWatch();
@@ -1613,6 +1632,23 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
 
             ClientActiveActivatorComponentData activator = getClosestActivator();
             String hint = warehouseHint(activator);
+            if (com.desertkun.brainout.utils.FriendSkills.near(myPlayerData)){
+                int code=BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.playerList,Input.Keys.TAB);
+                hint="["+Input.Keys.toString(code)+"] Инструктор · Навыки";
+            }
+            if (disarmTarget() != null)
+                hint = "[" + Input.Keys.toString(disarmKey()) + "] Обезвредить клеймору · 20 с";
+            if (!BrainOut.OnlineEnabled() && myPlayerData != null && myPlayerData.isWounded())
+            {
+                int key = BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.playerList, Input.Keys.TAB);
+                hint = "[" + Input.Keys.toString(key) + "] Используйте лечебный предмет в инвентаре, чтобы встать";
+                if (BrainOutClient.getInstance().topState().topMenu() instanceof ExchangeInventoryMenu)
+                {
+                    activation.setVisible(false);
+                    warehouseHint = null;
+                    return;
+                }
+            }
             if (com.desertkun.brainout.data.components.ClientMenuActivatorComponentData.nearCasino(myPlayerData))
             {
                 int key = BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.playerList, Input.Keys.TAB);
@@ -1742,4 +1778,18 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         updatePlayerInfo();
         initPlayStateWidgets();
     }
+    private int disarmKey()
+    {
+        return BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.disarm, Input.Keys.J);
+    }
+
+    private com.desertkun.brainout.data.active.ActiveData disarmTarget()
+    {
+        if (BrainOut.OnlineEnabled() || myPlayerData == null || BrainOutClient.ClientController.getUserProfile() == null ||
+            BrainOutClient.ClientController.getUserProfile().getInt("friends-skill-sapper", 0) <= 0) return null;
+        com.desertkun.brainout.data.components.ActiveProgressVisualComponentData progress =
+            myPlayerData.getComponent(com.desertkun.brainout.data.components.ActiveProgressVisualComponentData.class);
+        return progress != null && progress.isActive() ? null : myPlayerData.nearbyClaymore();
+    }
+
 }

@@ -1067,6 +1067,12 @@ public class ClientFreeRealization extends ClientGameRealization<GameModeFree>
     @Override
     public void openExchangeMenu(PlayerData myPlayerData)
     {
+        if (myPlayerData != null && myPlayerData.isWounded() && !com.desertkun.brainout.BrainOut.OnlineEnabled())
+        {
+            if (!(BrainOutClient.getInstance().topState().topMenu() instanceof ExchangeInventoryMenu))
+                BrainOutClient.getInstance().topState().pushMenu(new ExchangeInventoryMenu(myPlayerData));
+            return;
+        }
         if (myPlayerData != null && !myPlayerData.isWounded())
         {
             if (myPlayerData.getMap() instanceof FreePlayMap)
@@ -1094,6 +1100,10 @@ public class ClientFreeRealization extends ClientGameRealization<GameModeFree>
                 mpc.setMoveDirection(0, 0);
             }
 
+            if(com.desertkun.brainout.utils.FriendSkills.near(myPlayerData)){
+                BrainOutClient.getInstance().topState().pushMenu(new com.desertkun.brainout.menu.impl.SkillMenu(false));
+                return;
+            }
             if (ClientMenuActivatorComponentData.nearCasino(myPlayerData))
             {
                 if (!com.desertkun.brainout.menu.impl.RaidTerminalMenu.casinoOpen())

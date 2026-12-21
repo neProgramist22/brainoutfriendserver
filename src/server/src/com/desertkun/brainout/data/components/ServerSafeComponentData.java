@@ -174,6 +174,7 @@ public class ServerSafeComponentData extends Component<ServerSafeComponent> impl
 
         progress.startCancellable(enterTime, () ->
         {
+            playerClient.skills.add(8,1);
             playerClient.moveTo(otherPortal.getDimension(), otherPortal.getX(), otherPortal.getY());
             finally_.run();
         }, finally_);

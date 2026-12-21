@@ -108,6 +108,8 @@ public class ServerPlayerColliderComponentData
 
         ActiveData.LastHitInfo lastHit = activeData.getLastHitInfo();
         killer = BrainOutServer.Controller.getClients().get(lastHit.hitterId);
+        if(killer instanceof PlayerClient)((PlayerClient)killer).skills.kill(activeData,
+            BrainOutServer.Controller.getClients().get(activeData.getOwnerId()),lastHit.instrument);
 
         int ownerId = activeData.getOwnerId();
         if (ownerId >= 0)
@@ -482,6 +484,11 @@ public class ServerPlayerColliderComponentData
                     }
                 }
 
+                if(!BrainOut.OnlineEnabled() && client instanceof PlayerClient && playerData.getMap()!=null &&
+                    !playerData.getMap().isSafeMap()){
+                    ((PlayerClient)client).skills.add(2,1);
+                    ((PlayerClient)client).skills.clearRaid();
+                }
                 client.clearPlayerData();
 
                 Client finalKiller = killer;

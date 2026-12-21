@@ -185,6 +185,29 @@ public class PlayerHandlers implements Disposable
         handleRequest("put_market_item", this::putMarketItem);
         if (!BrainOut.OnlineEnabled())
         {
+            handleRequest("friends_skills", (args,id,request) -> BrainOutServer.PostRunnable(() ->
+                playerClient.skills.request(args,id,request)));
+            handleRequest("friends_disarm", (args, id, request) -> BrainOutServer.PostRunnable(() -> {
+                PlayerData body = playerClient.getPlayerData();
+                com.desertkun.brainout.data.components.ServerFreeplayPlayerComponentData fp =
+                    body == null ? null : body.getComponent(com.desertkun.brainout.data.components.ServerFreeplayPlayerComponentData.class);
+                if (fp == null || body.getId() != args.optInt("body", -1) ||
+                    !body.getDimension().equals(args.optString("map")) || !fp.disarm(playerClient, args.optInt("mine", -1)))
+                    request.error(id, "inactive");
+                else request.success(id, new org.json.JSONObject());
+            }));
+            handleRequest("friends_surrender", (args, id, request) -> BrainOutServer.PostRunnable(() -> {
+                PlayerData body = playerClient.getPlayerData();
+                if (body == null || !body.isAlive() || !body.isWounded() ||
+                    body.getId() != args.optInt("body", -1) || !body.getDimension().equals(args.optString("map")) ||
+                    body.getComponent(com.desertkun.brainout.data.components.ServerFreeplayPlayerComponentData.class) == null)
+                {
+                    request.error(id, "inactive");
+                    return;
+                }
+                request.success(id, new org.json.JSONObject());
+                BrainOut.EventMgr.sendEvent(body, com.desertkun.brainout.events.DestroyEvent.obtain(true));
+            }));
             handleRequest("friends_equipment", (args, id, request) -> BrainOutServer.PostRunnable(() -> {
                 PlayerData body = playerClient.getPlayerData();
                 PlayerOwnerComponent owner = body == null ? null : body.getComponent(PlayerOwnerComponent.class);
@@ -1123,6 +1146,13 @@ public class PlayerHandlers implements Disposable
     {
         BrainOutServer.PostRunnable(() -> 
         {
+            if(!BrainOut.OnlineEnabled() && ("offline_force_unlock".equals(msg.method) ||
+                "editor2_create".equals(msg.method) || "editor2_open_map".equals(msg.method)) &&
+                playerClient.getRights()!=PlayerRights.admin && playerClient.getRights()!=PlayerRights.owner){
+                requestResponse.error(msg.id,"Недостаточно прав");
+                playerClient.guard.record(playerClient.getAccount(), "permission", "admin", msg.method);
+                return;
+            }
             RequestHandler handler = requestHandlers.get(msg.method);
 
             if (handler != null)
@@ -4478,6 +4508,9 @@ public class PlayerHandlers implements Disposable
             String currency = offlinePrice.getString("currency");
             int price = offlinePrice.getInt("amount");
 
+            if(amount<1||price<0||(long)amount*price>Integer.MAX_VALUE||Constants.User.SKILLPOINTS.equals(currency)){
+                request.error(id,"Недопустимая покупка");return;
+            }
             int totalPrice = amount * price;
 
             float currentAmount = playerClient.getProfile().getStats().get(currency, 0.0f);
