@@ -493,7 +493,7 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
     }
 
     public boolean launchBullet(PlayerData pd, final Bullet bullet, Bullet.BulletSlot slot,
-        final float x, final float y, final float[] angles, int bulletsAmount, int random)
+        float x, float y, final float[] angles, int bulletsAmount, int random)
     {
         if (isWounded())
             return false;
@@ -531,23 +531,6 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
 
                 if (sw != null)
                 {
-                    if (sw.getContentComponent().isUsedEvent())
-                    {
-                        if (client instanceof PlayerClient)
-                        {
-                            PlayerClient playerClient = ((PlayerClient) client);
-                            ModePayload payload = playerClient.getModePayload();
-                            if (payload instanceof FreePayload)
-                            {
-                                FreePayload freePayload = ((FreePayload) payload);
-                                freePayload.questEvent(FreePlayItemUsedEvent.obtain(playerClient,
-                                    ((WeaponData) currentInstrument).getWeapon(), 1));
-                            }
-                        }
-                    }
-
-
-
                     ServerWeaponComponentData.Slot wslot = sw.getSlot(slot.name());
 
                     if (wslot != null)
@@ -558,16 +541,49 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
                             return false;
                         }
 
+                        Weapon weapon = weaponData.getWeapon();
+                        String category = weapon.getSlot() == null ? "" : weapon.getSlot().getID();
+                        if ("slot-primary".equals(category) || "slot-secondary".equals(category))
+                        {
+                            float facing = pd.getAngle();
+                            if (!ShotGeometry.accepts(facing, angles, bullet.getAmountPerLaunch(), bulletsAmount))
+                                return false;
+
+                            WeaponAnimationComponentData animation =
+                                weaponData.getComponent(WeaponAnimationComponentData.class);
+                            BonePointData muzzle = animation == null ? null : animation.getLaunchPointData();
+                            if (muzzle == null) return false;
+                            x = muzzle.getX();
+                            y = muzzle.getY();
+                            if (!ShotGeometry.usableMuzzle(x - pd.getX(), y - pd.getY())) return false;
+
+                            // The skeleton can still face the previous way for one frame.
+                            // Use the server body and current aim until the pose catches up.
+                            if (!ShotGeometry.aligned(facing, muzzle.getAngle()))
+                            {
+                                x = pd.getX() + MathUtils.cosDeg(facing) * 0.5f;
+                                y = pd.getY() + 0.75f + MathUtils.sinDeg(facing) * 0.5f;
+                            }
+                        }
+
                         switch (wslot.launch(angles, bulletsAmount, random))
                         {
                             case success:
                             {
-                                WeaponAnimationComponentData wac =
-                                        weaponData.getComponent(WeaponAnimationComponentData.class);
-
-                                BonePointData lp = wac.getLaunchPointData();
-
-                                // TODO: apply distance validation here
+                                if (sw.getContentComponent().isUsedEvent())
+                                {
+                                    if (client instanceof PlayerClient)
+                                    {
+                                        PlayerClient playerClient = ((PlayerClient) client);
+                                        ModePayload payload = playerClient.getModePayload();
+                                        if (payload instanceof FreePayload)
+                                        {
+                                            FreePayload freePayload = ((FreePayload) payload);
+                                            freePayload.questEvent(FreePlayItemUsedEvent.obtain(playerClient,
+                                                ((WeaponData) currentInstrument).getWeapon(), 1));
+                                        }
+                                    }
+                                }
 
                                 boolean silent = wslot.isSilent();
 
