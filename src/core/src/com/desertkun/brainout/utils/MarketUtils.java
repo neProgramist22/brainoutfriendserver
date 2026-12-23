@@ -82,6 +82,8 @@ public class MarketUtils
         else if (consumableItem instanceof DefaultConsumableItem)
         {
             name = "consumable";
+            DefaultConsumableItem item=(DefaultConsumableItem)consumableItem;
+            if(item.noteCycle!=0)payload.put("cycle",item.noteCycle).put("hint",item.noteHint);
             payload.put("c", consumableItem.getContent().getID());
 
             if (consumableItem instanceof DecayConsumableItem)
@@ -223,7 +225,7 @@ public class MarketUtils
                     {
                         return null;
                     }
-                    i = content.acquireConsumableItem();
+                    i = Traders.restore(content,payload.optInt("cycle",0),payload.optString("hint",""));
                 }
                 break;
             }

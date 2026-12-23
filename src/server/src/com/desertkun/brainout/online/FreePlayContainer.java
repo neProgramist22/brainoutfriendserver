@@ -69,6 +69,11 @@ public class FreePlayContainer
         public ConsumableContent cnt;
         public int amount;
 
+        public int cycle;
+        public String hint;
+        public com.desertkun.brainout.content.consumable.ConsumableItem acquire(){
+            return com.desertkun.brainout.utils.Traders.restore(cnt,cycle,hint);
+        }
         public ConsumableContainerItem(int quality) { super(quality);}
         public ConsumableContainerItem(ConsumableContent cnt, int amount, int quality)
         {
@@ -81,6 +86,7 @@ public class FreePlayContainer
         @Override
         public void write(JSONObject o)
         {
+            if(cycle!=0)o.put("cycle",cycle).put("hint",hint);
             if (amount > 1)
             {
                 o.put("a", amount);
@@ -97,6 +103,7 @@ public class FreePlayContainer
         @Override
         public boolean read(JSONObject o)
         {
+            cycle=o.optInt("cycle",0);hint=o.optString("hint","");
             amount = o.optInt("a", 1);
 
             String c = o.optString("c");

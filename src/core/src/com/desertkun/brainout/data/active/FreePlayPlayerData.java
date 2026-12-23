@@ -126,6 +126,6 @@ public class FreePlayPlayerData extends PlayerData
     @Override
     public boolean canRun()
     {
-        return fp == null || (!fp.isHungry() && !fp.hasBonesBroken());
+        return fp == null || (!fp.isHungry() && (!fp.hasBonesBroken() || com.desertkun.brainout.utils.Traders.active(this,"relief")));
     }
 }

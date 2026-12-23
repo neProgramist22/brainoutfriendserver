@@ -186,7 +186,7 @@ public abstract class InventoryPanel extends Table
 
                 if (record.getItem().getContent().getDescription().isValid())
                 {
-                    Label title = new Label(record.getItem().getContent().getDescription().get(),
+                    Label title = new Label(com.desertkun.brainout.utils.Traders.description(record.getItem()),
                         BrainOutClient.Skin, "title-small");
                     title.setAlignment(Align.center);
                     title.setWrap(true);
@@ -304,6 +304,10 @@ public abstract class InventoryPanel extends Table
             }
 
             content.setSize(480, 32 + charsHeight);
+            if(record.getItem().getContent().getID().startsWith("friends-")){
+                content.validate();
+                content.setHeight(Math.max(content.getHeight(),content.getPrefHeight()+8));
+            }
 
             return content;
         }

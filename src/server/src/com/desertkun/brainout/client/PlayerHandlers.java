@@ -185,6 +185,8 @@ public class PlayerHandlers implements Disposable
         handleRequest("put_market_item", this::putMarketItem);
         if (!BrainOut.OnlineEnabled())
         {
+            handleRequest("friends_trader", (args,id,request) -> BrainOutServer.PostRunnable(() ->
+                playerClient.traders.request(args,id,request)));
             handleRequest("friends_skills", (args,id,request) -> BrainOutServer.PostRunnable(() ->
                 playerClient.skills.request(args,id,request)));
             handleRequest("friends_disarm", (args, id, request) -> BrainOutServer.PostRunnable(() -> {

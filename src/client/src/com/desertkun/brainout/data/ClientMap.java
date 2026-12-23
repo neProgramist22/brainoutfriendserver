@@ -110,6 +110,18 @@ public class ClientMap extends Map
 
                 lights.setBlur(BrainOutClient.ClientSett.hasSoftShadows());
                 lights.setShadows(BrainOutClient.ClientSett.hasShadows());
+                if (!com.desertkun.brainout.BrainOut.OnlineEnabled() && "intro".equals(getDimension()))
+                {
+                    // The map's RayHandler owns these lamps and disposes them with the map.
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float x = com.desertkun.brainout.utils.Traders.x(i);
+                        box2dLight.PointLight lamp = new box2dLight.PointLight(lights, 48,
+                            new Color(1f, .81f, .55f, .68f), 3.15f, x, 68.6f);
+                        lamp.setXray(true);
+                        lamp.setStaticLight(true);
+                    }
+                }
             }
             catch (IllegalStateException e)
             {
@@ -299,6 +311,8 @@ public class ClientMap extends Map
         root.addRenderableItem(blocks.getRenderLayer(Constants.Layers.BLOCK_LAYER_BACKGROUND), RenderFilter.pre);
         root.addRenderableItem(actives.getRenderLayer(Constants.Layers.ACTIVE_LAYER_1TOP), RenderFilter.pre);
         root.addRenderableItem(blocks.getRenderLayer(Constants.Layers.BLOCK_LAYER_FOREGROUND), RenderFilter.pre);
+        if (!com.desertkun.brainout.BrainOut.OnlineEnabled() && "intro".equals(getDimension()))
+            for(int i=0;i<3;i++)root.addRenderableItem(new com.desertkun.brainout.menu.impl.SkillInstructor(i, this),RenderFilter.pre);
         root.addRenderableItem(actives.getRenderLayer(Constants.Layers.ACTIVE_LAYER_2), RenderFilter.pre);
         root.addItem(bullets, RenderFilter.pre);
         root.addItem(effects.get(Constants.Layers.EFFECT_LAYER_2), RenderFilter.pre);
@@ -567,6 +581,11 @@ public class ClientMap extends Map
             " screen=" + Gdx.graphics.getWidth() + "x" + Gdx.graphics.getHeight() +
             (lights == null ? "" : " light-map=" + lights.getLightMapBuffer().getWidth() +
                 "x" + lights.getLightMapBuffer().getHeight());
+    }
+
+    public float getAmbientBrightness()
+    {
+        return lightsEnabled && lights != null ? ambientLight.a : 1f;
     }
 
     public RayHandler getLights()

@@ -28,6 +28,8 @@ public final class RaidPrices {
 
     // Round once per sale line, including partially sold stacks.
     public static BigDecimal price(ConsumableRecord record, int count) {
+        if(Traders.NOTE.equals(record.getItem().getContent().getID()))
+            return BigDecimal.valueOf((Traders.valid(record.getItem())?500L:100L)*count);
         JsonValue rule = rules.get(record.getItem().getContent().getID());
         if (rule == null) return BigDecimal.valueOf(100L * count);
         if (!rule.getBoolean("sellable")) return BigDecimal.ZERO;

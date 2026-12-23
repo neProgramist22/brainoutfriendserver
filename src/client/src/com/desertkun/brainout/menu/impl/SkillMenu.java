@@ -70,7 +70,47 @@ public class SkillMenu extends Menu {
             });}
         });
     }
+    private Table tip;
+    private void hideTip(){if(tip!=null){tip.remove();tip=null;}}
+    private void bindTip(TextButton button,int index){
+        button.addListener(new com.badlogic.gdx.scenes.scene2d.InputListener(){
+            com.badlogic.gdx.scenes.scene2d.Action pending;
+            public void enter(com.badlogic.gdx.scenes.scene2d.InputEvent event,float x,float y,int pointer,Actor from){
+                if(pointer!=-1 || (from!=null && from.isDescendantOf(button)))return;
+                pending=com.badlogic.gdx.scenes.scene2d.actions.Actions.delay(.25f,
+                    com.badlogic.gdx.scenes.scene2d.actions.Actions.run(()->showTip(button,index)));
+                button.addAction(pending);
+            }
+            public void exit(com.badlogic.gdx.scenes.scene2d.InputEvent event,float x,float y,int pointer,Actor to){
+                if(pointer!=-1 || (to!=null && to.isDescendantOf(button)))return;
+                if(pending!=null)button.removeAction(pending);
+                pending=null;hideTip();
+            }
+        });
+    }
+    private void showTip(TextButton button,int i){
+        hideTip();
+        if(closed||button.getStage()!=this)return;
+        tip=new Table(BrainOutClient.Skin);
+        tip.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+        tip.setBackground("form-default");tip.pad(15);
+        Label title=text(NAMES[i]);title.setColor(1,.8f,.25f,1);
+        tip.add(title).left().row();
+        Label help=text(DESC[i]);help.setWrap(true);
+        tip.add(help).width(336).left().padTop(9).row();
+        Label stats=text(VALUES[i]);stats.setColor(1,.8f,.25f,1);
+        tip.add(stats).left().padTop(9).row();
+        String cost="";
+        for(int n:COST[i])cost+=(cost.isEmpty()?"":" / ")+n;
+        tip.add(text("Цена   "+cost)).left().padTop(6);
+        tip.pack();
+        com.badlogic.gdx.math.Vector2 pos=button.localToStageCoordinates(new com.badlogic.gdx.math.Vector2(0,0));
+        float y=pos.y+button.getHeight()+6;
+        if(y+tip.getHeight()>getHeight())y=pos.y-tip.getHeight()-6;
+        tip.setPosition(Math.max(4,Math.min(pos.x-70,getWidth()-tip.getWidth()-4)),Math.max(4,y));addActor(tip);
+    }
     private void refresh(){
+        hideTip();
         main.clearChildren();
         UserProfile p=BrainOutClient.ClientController.getUserProfile();
         int remaining=available(p);
@@ -78,15 +118,23 @@ public class SkillMenu extends Menu {
         Table content=new Table();
         main.add(text((goals?"ДОСТИЖЕНИЯ":"НАВЫКИ")+"     Получено "+earned(p)+" / 50     Свободно "+remaining+"     Вложено "+spent(p))).pad(9).row();
         if(goals){
+            String[] headers={"Название достижения","Задача","Кол-во","Награда\nочков навыков"};
+            float[] widths={265,Math.max(150,width-605),134,166};
+            Table head=new Table();
+            for(int col=0;col<4;col++){
+                Label h=text(headers[col]);h.setColor(1f,.8f,.28f,1);h.setAlignment(col<2?Align.left:Align.center);
+                head.add(h).width(widths[col]).padLeft(col==1?6:0).padTop(5).padBottom(10).padRight(col==1?6:0);
+            }
+            main.add(head).padRight(10).row();
             for(int i=0;i<GOALS.length;i++){
                 int n=p.getInt(goal(i),0);
                 boolean done=n>=TARGET[i]&&(i!=23||p.getInt("friends-rescue-count",0)>=3);
                 Label title=text(GOALS[i]);title.setWrap(true);if(done)title.setColor(.42f,1,.65f,1);
-                content.add(title).width(210).left();
+                content.add(title).width(265).left();
                 Label desc=text(CONDITIONS[i]+(i==23?"   "+p.getInt("friends-rescue-count",0)+" / 3 разных":""));
-                desc.setWrap(true);content.add(desc).width(Math.max(150,width-420)).pad(6).left();
-                content.add(text(n+" / "+TARGET[i])).width(134);
-                content.add(text("+"+POINTS[i])).width(42).row();
+                desc.setWrap(true);content.add(desc).width(Math.max(150,width-605)).pad(6).left();
+                Label count=text(n+" / "+TARGET[i]);count.setAlignment(Align.center);content.add(count).width(134);
+                Label reward=text("+"+POINTS[i]);reward.setAlignment(Align.center);content.add(reward).width(166).row();
             }
         }else{
             float card=Math.min(176,Math.max(75,(width-345)/5));
@@ -97,7 +145,7 @@ public class SkillMenu extends Menu {
                 for(int i=START[t];i<START[t+1];i++){
                     final int k=i;
                     TextButton btn=button("",()->{selected=k;confirm=false;message="";refresh();});
-                    btn.clearChildren();
+                    bindTip(btn,i);btn.clearChildren();
                     btn.add(art(i)).size(card-12,(card-12)/3).row();
                     Label title=text(NAMES[i]);title.setFontScale(Math.min(1,(card-8)/title.getPrefWidth()));
                     btn.add(title).row();

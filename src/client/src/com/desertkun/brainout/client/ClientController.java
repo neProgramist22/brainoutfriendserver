@@ -385,6 +385,10 @@ public class ClientController extends Controller
     @SuppressWarnings("unused")
     public boolean received(final StatUpdatedMsg msg)
     {
+        if ("friends-note-cycle".equals(msg.statId)){
+            com.desertkun.brainout.utils.Traders.cycle=(int)msg.value;
+            return true;
+        }
         if ("friends-cash-collected".equals(msg.statId)||"skillpts".equals(msg.statId)||
             (msg.statId!=null&&(msg.statId.startsWith("friends-skill-")||msg.statId.startsWith("friends-goal-")||
             msg.statId.equals("friends-rescue-count")))) {

@@ -63,7 +63,7 @@ public class PlayerBoostersComponentData extends Component<PlayerBoostersCompone
 
     public boolean hasBooster(String key)
     {
-        return this.boosters.containsKey(key);
+        return getBooster(key)!=null;
     }
 
     public boolean hasAnyBooster()
@@ -90,8 +90,10 @@ public class PlayerBoostersComponentData extends Component<PlayerBoostersCompone
 
     public void setBooster(String key, float value, float time)
     {
-        if(("speed".equals(key)&&value>1f)||"radx".equals(key))
+        if(com.desertkun.brainout.utils.Traders.effect(key)||("speed".equals(key)&&value>1f)||"radx".equals(key))
             time*=1f+com.desertkun.brainout.utils.FriendSkills.bonus(getComponentObject(),3,.10f,.15f,.25f);
+        Booster old = boosters.get(key);
+        if(old!=null && old.task!=null)old.task.cancel();
         long time_ = Math.round(time * 1000f);
 
         Booster bst = new Booster();
@@ -101,8 +103,9 @@ public class PlayerBoostersComponentData extends Component<PlayerBoostersCompone
             @Override
             public void run()
             {
-                bst.task = null;
-                BrainOut.getInstance().postRunnable(() -> removeBooster(key));
+                BrainOut.getInstance().postRunnable(() -> {
+                    if(boosters.get(key)==bst)removeBooster(key);
+                });
             }
         };
 

@@ -3161,6 +3161,7 @@ public class PlayerClient extends Client
 
         if (playerData != null)
         {
+            if(!BrainOut.OnlineEnabled())traders.sync(playerData);
             lastKnownPosition.set(playerData.getX(), playerData.getY());
             lastKnownDimension = playerData.getDimension();
         }
@@ -5531,5 +5532,6 @@ public class PlayerClient extends Client
     {
         return playerHandlers == null;
     }
+    public final TraderService traders=new TraderService(this);
     public final SkillService skills=new SkillService(this);
 }

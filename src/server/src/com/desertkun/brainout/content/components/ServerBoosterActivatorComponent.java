@@ -95,7 +95,7 @@ public class ServerBoosterActivatorComponent extends ServerItemActivatorComponen
 
         for (ObjectMap.Entry<String, BoosterActivatorComponent.BoosterActivator> entry : booster.getBoosters())
         {
-            if (bst.hasBooster(entry.key))
+            if (bst.hasBooster(entry.key) && !com.desertkun.brainout.utils.Traders.effect(entry.key))
                 continue;
 
             haveAll = false;
@@ -173,7 +173,7 @@ public class ServerBoosterActivatorComponent extends ServerItemActivatorComponen
 
             for (ObjectMap.Entry<String, BoosterActivatorComponent.BoosterActivator> entry : booster.getBoosters())
             {
-                bst.setBooster(entry.key, entry.value.value, booster.getBoosterDuration(entry.value.duration, quality));
+                bst.setBooster(entry.key, entry.value.value, com.desertkun.brainout.utils.Traders.effect(entry.key) ? entry.value.duration : booster.getBoosterDuration(entry.value.duration, quality));
             }
         });
 

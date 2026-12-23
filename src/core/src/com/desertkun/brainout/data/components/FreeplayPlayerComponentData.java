@@ -119,7 +119,7 @@ public class FreeplayPlayerComponentData
             coef *= 0.8f;
         }
 
-        if (hasBonesBroken())
+        if (hasBonesBroken() && !com.desertkun.brainout.utils.Traders.active((com.desertkun.brainout.data.active.PlayerData)getComponentObject(),"relief"))
         {
             coef *= 0.8f;
         }

@@ -197,6 +197,7 @@ public class BrainOutClient extends BrainOut implements ApplicationListener
 
     public static TextureAtlas.AtlasRegion getRegion(String region)
     {
+        if(region.startsWith("trader-"))return com.desertkun.brainout.menu.impl.TraderArt.icon(region);
         if (region.equals("")) return null;
         try
         {
@@ -305,6 +306,7 @@ public class BrainOutClient extends BrainOut implements ApplicationListener
     @Override
     public void dispose()
     {
+        com.desertkun.brainout.menu.impl.TraderArt.dispose();
         Voice.dispose();
         GamePadMgr.release();
 

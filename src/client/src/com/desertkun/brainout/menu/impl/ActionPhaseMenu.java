@@ -640,6 +640,21 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
 
     private void renderBoosters(Table boosters, PlayerBoostersComponentData bst)
     {
+        for(int i=0;i<3;i++){
+            final PlayerBoostersComponentData.Booster effect=bst.getBooster(com.desertkun.brainout.utils.Traders.EFFECTS[i]);
+            if(effect==null)continue;
+            Table badge=new Table();
+            badge.add(new Image(TraderArt.tile("effects",i))).size(25).row();
+            Label clock=new Label("",BrainOutClient.Skin,"title-small"){
+                long seconds=-1;
+                public void act(float delta){
+                    super.act(delta);
+                    long left=Math.max(0,(effect.endTime-System.currentTimeMillis()+999)/1000);
+                    if(seconds!=left){seconds=left;setText(left/60+":"+(left%60<10?"0":"")+left%60);}
+                }
+            };
+            clock.setFontScale(.8f);badge.add(clock);boosters.add(badge).width(49);
+        }
         checkBooster("speed", "icon-boost-speed", boosters, bst);
         checkBooster("radx", "icon-boost-radx", boosters, bst);
 
@@ -1583,13 +1598,50 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         watch=null;digits=null;watchMinute=-1;
     }
 
-    private final SkillInstructor instructor=new SkillInstructor();
+    private final java.util.ArrayList<Image> mineMarks=new java.util.ArrayList<>();
+    private final com.badlogic.gdx.math.Vector3 markerPos=new com.badlogic.gdx.math.Vector3();
+    private final java.util.ArrayList<com.desertkun.brainout.data.active.ActiveData> nearbyMines=new java.util.ArrayList<>();
+    private long nextMineScan;
+    private void updateMineMarks(){
+        int used=0;
+        if(myPlayerData!=null && myPlayerData.isAlive() && myPlayerData.getMap()!=null &&
+            com.desertkun.brainout.utils.Traders.active(myPlayerData,"focus")){
+            com.badlogic.gdx.graphics.OrthographicCamera cam=((com.desertkun.brainout.data.ClientMap)myPlayerData.getMap()).worldCamera();
+            long now=System.nanoTime();
+            if(now>=nextMineScan){
+                nearbyMines.clear();
+                nextMineScan=now+120000000L;
+                for(com.desertkun.brainout.data.active.ActiveData a:myPlayerData.getMap().getActives().values()){
+                    if(!a.isAlive() || a.getCreator()==null)continue;
+                    String id=a.getCreator().getID();
+                    if(!"freeplay-world-claymore".equals(id) && !"claymore-active".equals(id))continue;
+                    nearbyMines.add(a);
+                }
+            }
+            for(com.desertkun.brainout.data.active.ActiveData a:nearbyMines){
+                if(!a.isAlive() || a.getMap()!=myPlayerData.getMap())continue;
+                cam.project(markerPos.set(a.getX(),a.getY(),0),0,0,getWidth(),getHeight());
+                if(markerPos.x<0||markerPos.y<0||markerPos.x>=getWidth()||markerPos.y>=getHeight())continue;
+                if(used==mineMarks.size()){
+                    Image mark=new Image(TraderArt.outline());
+                    mark.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+                    mark.setSize(36,24);addActor(mark);mineMarks.add(mark);
+                }
+                Image mark=mineMarks.get(used++);
+                mark.setVisible(true);
+                mark.setColor(1,.12f,.06f,.78f+.22f*com.badlogic.gdx.math.MathUtils.sin((System.currentTimeMillis()%1200)*.005236f));
+                mark.setPosition(markerPos.x-mark.getWidth()/2,markerPos.y-10);
+            }
+        }
+        else {nearbyMines.clear();nextMineScan=0;}
+        for(int i=used;i<mineMarks.size();i++)mineMarks.get(i).setVisible(false);
+    }
     @Override
     public void act(float delta)
     {
         if(!BrainOut.OnlineEnabled()&&myPlayerData!=null&&BrainOutClient.ClientController.getUserProfile()!=null)
             myPlayerData.syncSkills(BrainOutClient.ClientController.getUserProfile());
-        instructor.update(this,myPlayerData);
+        updateMineMarks();
         if (watch!=null) {
             GameMode mode=BrainOutClient.ClientController.getGameMode();
             if (!hasWatch() || !(mode instanceof com.desertkun.brainout.mode.GameModeFree)) hideWatch();
@@ -1632,9 +1684,10 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
 
             ClientActiveActivatorComponentData activator = getClosestActivator();
             String hint = warehouseHint(activator);
-            if (com.desertkun.brainout.utils.FriendSkills.near(myPlayerData)){
+            int vendor=com.desertkun.brainout.utils.Traders.near(myPlayerData);
+            if (vendor>=0){
                 int code=BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.playerList,Input.Keys.TAB);
-                hint="["+Input.Keys.toString(code)+"] Инструктор · Навыки";
+                hint="["+Input.Keys.toString(code)+"] "+com.desertkun.brainout.utils.Traders.NAMES[vendor]+(vendor==0?" · Навыки":vendor==1?" · Препараты":" · Ключи");
             }
             if (disarmTarget() != null)
                 hint = "[" + Input.Keys.toString(disarmKey()) + "] Обезвредить клеймору · 20 с";

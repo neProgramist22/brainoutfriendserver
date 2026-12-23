@@ -14,6 +14,8 @@ import com.desertkun.brainout.reflection.ReflectAlias;
 public class DefaultConsumableItem extends ConsumableItem
 {
     private ConsumableContent consumableContent;
+    public int noteCycle;
+    public String noteHint;
 
     public DefaultConsumableItem(ConsumableContent consumableContent)
     {
@@ -56,6 +58,8 @@ public class DefaultConsumableItem extends ConsumableItem
     public void read(Json json, JsonValue jsonData)
     {
         super.read(json, jsonData);
+        noteCycle=jsonData.getInt("noteCycle",0);
+        noteHint=jsonData.getString("noteHint",null);
 
         if (jsonData.has("content"))
         {
@@ -72,6 +76,10 @@ public class DefaultConsumableItem extends ConsumableItem
     public void write(Json json)
     {
         super.write(json);
+        if(noteCycle!=0){
+            json.writeValue("noteCycle",noteCycle);
+            json.writeValue("noteHint",noteHint);
+        }
 
         if (consumableContent != null)
         {

@@ -1,4 +1,7 @@
 {
+  "friends-strength": {"basePrice": 300, "qualityMode": "fixed", "minPrice": 0, "useRemaining": false, "sellable": true},
+  "friends-relief": {"basePrice": 300, "qualityMode": "fixed", "minPrice": 0, "useRemaining": false, "sellable": true},
+  "friends-focus": {"basePrice": 600, "qualityMode": "fixed", "minPrice": 0, "useRemaining": false, "sellable": true},
   "arrow-bullet": {
     "basePrice": 50,
     "qualityMode": "linear",

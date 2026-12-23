@@ -64,17 +64,5 @@ public final class FriendSkills {
             default:return 0;
         }
     }
-    public static ActiveData stash(PlayerData p) {
-        if(p==null||BrainOut.OnlineEnabled()||!"intro-4".equals(p.getDimension())||p.getMap()==null||!p.getMap().isSafeMap())return null;
-        ActiveData best=null;
-        for(ActiveData a:p.getMap().getActives().values()){
-            if(a.getCreator()!=null&&"personal-container".equals(a.getCreator().getID())&&
-                (best==null||a.getX()>best.getX()))best=a;
-        }
-        return best;
-    }
-    public static boolean near(PlayerData p) {
-        ActiveData a=stash(p);
-        return a!=null&&p.isAlive()&&!p.isWounded()&&Math.abs(p.getX()-a.getX()+5f)<2.4f&&Math.abs(p.getY()-a.getY())<3f;
-    }
+    public static boolean near(PlayerData p) { return Traders.near(p)==0; }
 }

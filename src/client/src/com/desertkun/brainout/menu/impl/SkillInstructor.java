@@ -1,37 +1,40 @@
 package com.desertkun.brainout.menu.impl;
 
-import com.badlogic.gdx.math.*;
-import com.badlogic.gdx.scenes.scene2d.Touchable;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.FloatArray;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.desertkun.brainout.BrainOutClient;
-import com.desertkun.brainout.data.ClientMap;
-import com.desertkun.brainout.data.active.*;
+import com.desertkun.brainout.data.active.PlayerData;
 import com.desertkun.brainout.data.components.PlayerAnimationComponentData;
+import com.desertkun.brainout.data.interfaces.*;
 import com.desertkun.brainout.menu.ui.UIAnimation;
-import com.desertkun.brainout.utils.FriendSkills;
+import com.desertkun.brainout.utils.Traders;
+import com.desertkun.brainout.client.states.CSGame;
 
-final class SkillInstructor {
+public final class SkillInstructor implements Renderable {
     private UIAnimation model;
-    private Label name;
-    private final Vector3 point=new Vector3();
     private final Vector2 origin=new Vector2(),extent=new Vector2();
     private final FloatArray vertices=new FloatArray();
-    private ActiveData stash;
-    void update(ActionPhaseMenu menu,PlayerData p){
-        if(p==null||p.getMap()==null||!"intro-4".equals(p.getDimension()))stash=null;
-        else if(stash==null||stash.getMap()!=p.getMap())stash=FriendSkills.stash(p);
-        if(stash==null){
-            if(model!=null){model.remove();name.remove();model=null;}
-            return;
-        }
+    private final int index;
+    private TextureRegion cabin,counter;
+    private final com.desertkun.brainout.data.ClientMap map;
+    public SkillInstructor(int index, com.desertkun.brainout.data.ClientMap map){
+        this.index=index;
+        this.map=map;
+    }
+    public boolean hasRender(){return true;}
+    public int getLayer(){return 0;}
+    public int getZIndex(){return 0;}
+    public void render(Batch batch, RenderContext context){
         if(model==null){
+            CSGame game=BrainOutClient.ClientController.getState(CSGame.class);
+            PlayerData p=game==null?null:game.getPlayerData();
+            if(p==null || !"intro".equals(p.getDimension()))return;
             PlayerAnimationComponentData anim=p.getComponent(PlayerAnimationComponentData.class);
             if(anim==null||anim.getSkeleton()==null)return;
-            model=new UIAnimation(anim.getContentComponent().getAnimation()){
-                @Override public void act(float delta){}
-            };
-            model.setTouchable(Touchable.disabled);
+            model=new UIAnimation(anim.getContentComponent().getAnimation());
+
             com.esotericsoftware.spine.Skeleton sk=model.getSkeleton();
             if(anim.getSkeleton().getSkin()!=null)sk.setSkin(anim.getSkeleton().getSkin());
             // Capture an idle pose once. Never attach equipment or weapon skeletons.
@@ -46,7 +49,7 @@ final class SkillInstructor {
                 sk.getSlots().get(i).setAttachment(part instanceof com.esotericsoftware.spine.attachments.SkeletonAttachment?null:part);
             }
             com.desertkun.brainout.content.PlayerSkin trainer=BrainOutClient.ContentMgr.get(
-                "skin-player-bandit",com.desertkun.brainout.content.PlayerSkin.class);
+                "skin-player-"+new String[]{"sergeant","doctor","engineer"}[index],com.desertkun.brainout.content.PlayerSkin.class);
             if(trainer!=null && trainer.getData()!=null)sk.setSkin(trainer.getData());
             sk.setPosition(0,0);
             sk.getRootBone().setScale(1,1);
@@ -56,23 +59,30 @@ final class SkillInstructor {
             sk.updateWorldTransform();
             sk.getBounds(origin,extent,vertices);
             if(!(extent.y>0)){model=null;return;}
-            name=new Label("Инструктор",BrainOutClient.Skin,"title-yellow");
-            name.setColor(1,.8f,.35f,1);name.pack();name.setTouchable(Touchable.disabled);
-            menu.addActor(model);menu.addActor(name);
+            com.badlogic.gdx.graphics.Texture tex=TraderArt.texture(index==0?"kiosk":"shops");
+            int w=index==0?tex.getWidth():tex.getWidth()/2,x=index==2?w:0;
+            cabin=new TextureRegion(tex,x,0,w,tex.getHeight());
+            int top=(int)(tex.getHeight()*(index==0?.615f:.58f));
+            counter=new TextureRegion(tex,x,top,w,tex.getHeight()-top);
         }
-        com.badlogic.gdx.graphics.OrthographicCamera camera=((ClientMap)p.getMap()).worldCamera();
-        float px=menu.getHeight()/(camera.viewportHeight*camera.zoom);
-        camera.project(point.set(stash.getX()-5,stash.getY()-0.85f,0),0,0,menu.getWidth(),menu.getHeight());
-        float h=3.55f*px,scale=h/extent.y;
-        model.setBounds(point.x-h,point.y-4,2*h,h+10);
+        float x=Traders.x(index),y=63.75f,w=6.6f,h=5.95f,scale=4.75f/extent.y;
+        float color=batch.getPackedColor();
+        // Tone down bright baked highlights at night before the local light pass.
+        float light=com.badlogic.gdx.math.MathUtils.clamp(map.getAmbientBrightness(),0,1);
+        float shade=.74f+.26f*light;
+        float blue=.82f+.18f*light;
+        model.getSkeleton().getColor().set(shade,shade,blue,1);
+        batch.setColor(shade,shade,blue,1);
+        batch.draw(cabin,x-w/2,y,w,h);
         com.esotericsoftware.spine.Skeleton sk=model.getSkeleton();
+        model.getState().update(com.badlogic.gdx.Gdx.graphics.getDeltaTime());
+        model.getState().apply(sk);
         sk.getRootBone().setScale(scale);
-        if(model.getStage()==null)menu.addActor(model);
-        if(name.getStage()==null)menu.addActor(name);
-        sk.setPosition(point.x-(origin.x+extent.x/2)*scale,point.y-origin.y*scale);
+        sk.setPosition(x-(origin.x+extent.x/2)*scale-.3f,y-origin.y*scale+.94f);
         sk.updateWorldTransform();
-        name.setPosition(point.x-name.getWidth()/2,point.y+h+4);
-        name.setVisible(true);
-        name.toFront();
+        BrainOutClient.SkeletonRndr.draw(batch,sk);
+        batch.setColor(shade,shade,blue,1);
+        batch.draw(counter,x-w/2,y,w,h*counter.getRegionHeight()/cabin.getRegionHeight());
+        batch.setPackedColor(color);
     }
 }

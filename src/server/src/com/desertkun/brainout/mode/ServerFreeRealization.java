@@ -3,6 +3,7 @@ package com.desertkun.brainout.mode;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.*;
 import com.desertkun.brainout.BrainOut;
@@ -1458,12 +1459,57 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         placeWorldClaymores();
     }
 
+    // Foreground scenery is drawn after layer 2 and has no collision blocks.
+    // SpriteComponentData anchors the atlas region at the lower left.
+    private Array<Rectangle> claymoreObstacles(ServerMap map)
+    {
+        Array<Rectangle> obstacles = new Array<>();
+        for (ActiveData active : map.getActives().values())
+        {
+            if (!(active instanceof SpriteData) || active.getLayer() != Constants.Layers.ACTIVE_LAYER_3)
+                continue;
+            SpriteData sprite = (SpriteData)active;
+            float unit = Math.abs(sprite.getScale()) / Constants.Graphics.RES_SIZE;
+            int width, height;
+            switch (String.valueOf(sprite.getSpriteName()))
+            {
+                case "fr_obj10": width = 128; height = 17; break;
+                case "fr_obj11": width = 64; height = 17; break;
+                case "fr_obj5": case "obj-box": width = height = 48; break;
+                case "fr-box-7": width = 32; height = 19; break;
+                case "fr-board1": case "fr-board2": case "fr-board3":
+                    width = 106; height = 32; break;
+                case "fr-bridge-part-4": case "fr-bridge-part-7":
+                    width = 192; height = 16; break;
+                case "fr_ladder2": width = 192; height = 48; break;
+                // Conservative bounds of the largest foreground prop on this map.
+                default: width = 192; height = 208;
+            }
+            obstacles.add(new Rectangle(sprite.getX(), sprite.getY(), width * unit, height * unit));
+        }
+        return obstacles;
+    }
+
+    private boolean clearClaymoreSite(ServerMap map, Array<Rectangle> obstacles, int x, int floor)
+    {
+        for (int col = x - 1; col <= x + 1; col++)
+            for (int row = floor; row <= floor + 1; row++)
+                if (map.getBlockAt(col, row, Constants.Layers.BLOCK_LAYER_UPPER) != null ||
+                    map.getBlockAt(col, row, Constants.Layers.BLOCK_LAYER_FOREGROUND) != null)
+                    return false;
+        Rectangle site = new Rectangle(x - 1, floor, 3, 2);
+        for (Rectangle obstacle : obstacles)
+            if (obstacle.overlaps(site)) return false;
+        return true;
+    }
+
     private void placeWorldClaymores()
     {
         ServerMap map = Map.Get("default", ServerMap.class);
         ThrowableActive claymore = BrainOutServer.ContentMgr.get("freeplay-world-claymore", ThrowableActive.class);
         Instrument instrument = BrainOutServer.ContentMgr.get("instrument-claymore", Instrument.class);
         int layer = Constants.Layers.BLOCK_LAYER_FOREGROUND;
+        Array<Rectangle> obstacles = claymoreObstacles(map);
         IntArray columns = new IntArray();
         int placed = 0;
         for (int sector=0;sector<15;sector++) {
@@ -1482,6 +1528,8 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                     map.getBlockAt(x, y + 1, layer) != null ||
                     map.getBlockAt(x, y + 2, layer) != null ||
                     map.getBlockAt(x, y + 3, layer) != null) continue;
+                // Reject this column instead of moving a hidden mine onto a roof.
+                if (!clearClaymoreSite(map, obstacles, x, y + 1)) break;
                 ThrowableActiveData mine = (ThrowableActiveData)claymore.getData(map.getDimension());
                 mine.setOwnerId(-1);
                 mine.setLayer(Constants.Layers.ACTIVE_LAYER_2);
@@ -1713,7 +1761,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             });
         }
 
-        if (Log.INFO) Log.info("Bunker code: " + code);
+        com.desertkun.brainout.client.TraderService.rotate(code);
 
         if (notify)
         {
@@ -2644,7 +2692,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                             FreePlayContainer.ConsumableContainerItem i =
                                 ((FreePlayContainer.ConsumableContainerItem) item);
 
-                            r = new ConsumableRecord(i.cnt.acquireConsumableItem(), i.amount, 0);
+                            r = new ConsumableRecord(i.acquire(), i.amount, 0);
                         }
                         else
                         {
@@ -3157,7 +3205,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                 FreePlayContainer.ConsumableContainerItem i =
                         ((FreePlayContainer.ConsumableContainerItem) item);
 
-                cnt.putConsumable(i.amount, i.cnt.acquireConsumableItem(), item.quality);
+                cnt.putConsumable(i.amount, i.acquire(), item.quality);
             }
         }
     }
@@ -3627,8 +3675,15 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                 }
                 else if (item.getContent() instanceof ConsumableContent)
                 {
-                    fcnt.addItem(new FreePlayContainer.ConsumableContainerItem(
-                            ((ConsumableContent) item.getContent()), record.getAmount(), entry.value.getQuality()));
+                    FreePlayContainer.ConsumableContainerItem saved=new FreePlayContainer.ConsumableContainerItem(
+                            ((ConsumableContent) item.getContent()), record.getAmount(), entry.value.getQuality());
+                    if(item instanceof com.desertkun.brainout.content.consumable.impl.DefaultConsumableItem){
+                        com.desertkun.brainout.content.consumable.impl.DefaultConsumableItem src=
+                            (com.desertkun.brainout.content.consumable.impl.DefaultConsumableItem)item;
+                        saved.cycle=src.noteCycle;
+                        saved.hint=src.noteHint;
+                    }
+                    fcnt.addItem(saved);
                 }
             }
         }

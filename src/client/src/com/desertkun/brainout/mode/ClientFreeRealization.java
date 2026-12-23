@@ -1100,8 +1100,13 @@ public class ClientFreeRealization extends ClientGameRealization<GameModeFree>
                 mpc.setMoveDirection(0, 0);
             }
 
-            if(com.desertkun.brainout.utils.FriendSkills.near(myPlayerData)){
-                BrainOutClient.getInstance().topState().pushMenu(new com.desertkun.brainout.menu.impl.SkillMenu(false));
+            int trader=com.desertkun.brainout.utils.Traders.near(myPlayerData);
+            if(trader>=0){
+                Object current=BrainOutClient.getInstance().topState().topMenu();
+                if(current instanceof com.desertkun.brainout.menu.impl.ActionPhaseMenu)
+                    BrainOutClient.getInstance().topState().pushMenu(trader==0?
+                        new com.desertkun.brainout.menu.impl.SkillMenu(false):
+                        new com.desertkun.brainout.menu.impl.TraderMenu(trader));
                 return;
             }
             if (ClientMenuActivatorComponentData.nearCasino(myPlayerData))

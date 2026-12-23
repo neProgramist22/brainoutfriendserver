@@ -476,7 +476,7 @@ public class PlayerData extends PointData
             }
         }
 
-        return maxWeight + FriendSkills.bonus(this,4,1,3,5);
+        return maxWeight + FriendSkills.bonus(this,4,1,3,5) + (com.desertkun.brainout.utils.Traders.active(this,"strength")?5:0);
     }
 
     public float getMaxOverweight()
@@ -531,7 +531,7 @@ public class PlayerData extends PointData
             }
         }
 
-        return maxWeight + FriendSkills.bonus(this,4,1,3,5);
+        return maxWeight + FriendSkills.bonus(this,4,1,3,5) + (com.desertkun.brainout.utils.Traders.active(this,"strength")?5:0);
     }
     public ActiveData nearbyClaymore()
     {
