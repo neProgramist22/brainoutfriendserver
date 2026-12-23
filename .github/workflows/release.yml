@@ -22,14 +22,16 @@ jobs:
           java-version: "11"
       - name: Validate manifest and objects
         run: python tools/check.py
-      - name: Build minimal runtime
-        shell: pwsh
-        run: ./tools/build-runtime.ps1 -Jdk $env:JAVA_HOME -Out runtime
+      - name: Test startup updates and rollback
+        run: python -X utf8 tools/tests/boot-regression.py
       - name: Assemble player and server
-        run: python tools/assemble-release.py runtime
+        run: python tools/assemble-release.py
       - name: Publish release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
+          body: |
+            Один раз скачайте новые сборки клиента и сервера. Перед заменой закройте игру и сервер, сохраните настройки и резервную копию аккаунтов.
+            Теперь Play.cmd и Start-Server.cmd проверяют обновления Java, лаунчера и скриптов перед запуском. При ошибке установки восстанавливается предыдущая версия.
           files: |
             dist/BrainOut-Player.zip
             dist/BrainOut-Server.zip

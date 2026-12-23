@@ -17,7 +17,7 @@ TOOLS = ROOT / "tools"
 TAG = re.compile(r"v\d+\.\d+\.\d+")
 MODULUS = re.compile(r"\$ManifestModulus\s*=\s*'([^']+)'")
 UPDATERS = (ROOT / "bootstrap/Update-Client.ps1", ROOT / "server/Update-Server.ps1")
-RELEASE_PATHS = ("manifest.json", "manifest.json.sig", "server-manifest.json", "server-manifest.json.sig", "objects/")
+RELEASE_PATHS = ("self/", "manifest.json", "manifest.json.sig", "server-manifest.json", "server-manifest.json.sig", "objects/")
 BRANCH = "client-updates"
 
 
@@ -74,6 +74,7 @@ def main():
     parser.add_argument("--java", default=os.environ.get("BRAINOUT_JAVA", "java"))
     parser.add_argument("--javac", default=os.environ.get("BRAINOUT_JAVAC", "javac"))
     parser.add_argument("--push", action="store_true", help="push the branch and the tag to GitHub")
+    parser.add_argument("--runtime", type=Path, help="New Windows runtime from build-runtime.ps1")
     args = parser.parse_args()
 
     if not TAG.fullmatch(args.tag):
@@ -101,6 +102,10 @@ def main():
             build.build(args.game.resolve(), prune=True)
             sign(ROOT / "manifest.json")
 
+        boot = load("bootfiles")
+        if args.runtime:
+            boot.pack(args.runtime.resolve())
+        boot.sign(key, args.java, temp)
         load("build-server").build(sign_key=key, signer_dir=temp, java=args.java)
 
     run(sys.executable, TOOLS / "check.py")
@@ -114,8 +119,7 @@ def main():
     run("git", "tag", "-a", args.tag, "-m", f"BrainOut {args.tag}")
 
     if args.push:
-        run("git", "push", "origin", f"HEAD:{BRANCH}")
-        run("git", "push", "origin", args.tag)
+        run("git", "push", "--atomic", "origin", f"HEAD:{BRANCH}", args.tag)
         print(f"Published {args.tag}. The release workflow will build the archives.")
     else:
         print(f"Tag {args.tag} created locally. Run with --push to publish it.")

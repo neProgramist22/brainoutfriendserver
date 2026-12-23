@@ -1,5 +1,4 @@
 """Assemble release archives from the update repository and the server folder."""
-import argparse
 import hashlib
 import json
 import shutil
@@ -67,15 +66,9 @@ def make_zip(folder, archive):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("runtime", nargs="?", type=Path, default=ROOT / "runtime",
-                        help="minimal Java runtime built with tools/build-runtime.ps1")
-    args = parser.parse_args()
-
-    runtime = args.runtime.resolve()
-    if not (runtime / "bin/java.exe").is_file():
-        print("ERROR: runtime is missing; run tools/build-runtime.ps1 first", file=sys.stderr)
-        return 1
+    runtime = ROOT / "self/runtime.zip"
+    if not runtime.is_file():
+        raise FileNotFoundError(runtime)
 
     manifest = json.loads((ROOT / "manifest.json").read_text("utf-8"))
     version = manifest["version"].strip()
@@ -100,7 +93,9 @@ def main():
 
     for name in ("manifest.json", "manifest.json.sig"):
         copy(ROOT / name, player / ".brainout-update" / "installed" / name)
-    shutil.copytree(runtime, player / "runtime")
+    copy(ROOT / "self/Update-Boot.ps1", player / "Update-Boot.ps1")
+    with zipfile.ZipFile(runtime) as archive:
+        archive.extractall(player / "runtime")
     copy(ROOT / "LICENSE", player / "LICENSE")
     (player / "build-version.txt").write_text(version + "\n", "utf-8")
 
@@ -111,7 +106,9 @@ def main():
 
     server = dist / "server"
     shutil.copytree(source_server, server, ignore=ignore_local)
-    shutil.copytree(runtime, server / "runtime")
+    copy(ROOT / "self/Update-Boot.ps1", server / "Update-Boot.ps1")
+    with zipfile.ZipFile(runtime) as archive:
+        archive.extractall(server / "runtime")
     server_manifest = json.loads((ROOT / "server-manifest.json").read_text("utf-8"))
     (server / "build-version.txt").write_text(server_manifest["version"] + "\n", "utf-8")
 

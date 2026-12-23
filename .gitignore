@@ -59,3 +59,9 @@ dist/
 *.bak
 Thumbs.db
 .DS_Store
+!/self/
+!/self/Update-Boot.ps1
+!/self/runtime.zip
+!/self/signed.json
+!/tools/tests/
+!/tools/tests/boot-regression.py

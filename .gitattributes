@@ -8,3 +8,5 @@
 # Server scripts are stored as CRLF so raw, CI and release ZIP match
 /server/*.ps1 -text
 /server/*.cmd -text
+/self/Update-Boot.ps1 -text
+/bootstrap/Update-Client.ps1 -text

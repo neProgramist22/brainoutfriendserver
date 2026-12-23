@@ -24,7 +24,7 @@ if (!$Out) {
     $Out = Join-Path (Get-Location) $Out
 }
 
-$modules = 'java.base,java.desktop,java.logging,java.prefs,java.sql,jdk.unsupported,jdk.crypto.ec,jdk.charsets,jdk.httpserver,jdk.zipfs'
+$modules = 'java.base,java.desktop,java.logging,java.naming,java.prefs,java.sql,jdk.unsupported,jdk.crypto.ec,jdk.charsets,jdk.httpserver,jdk.zipfs'
 
 if (Test-Path -LiteralPath $Out) {
     throw "Output path already exists. Choose a new -Out directory: $Out"

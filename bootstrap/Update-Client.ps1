@@ -35,6 +35,22 @@ function GamePath([string]$name) {
     return $path
 }
 
+function Wait-UpdateFile([string]$path) {
+    for ($attempt=0; $attempt -lt 12; $attempt++) {
+        try {
+            $handle = [IO.File]::Open($path, 'Open', 'Read', 'None')
+            $handle.Dispose()
+            return
+        } catch {
+            if (($_.Exception.GetBaseException().HResult -band 65535) -notin 32,33) { throw }
+            if ($attempt -eq 11) {
+                throw "Файл $([IO.Path]::GetFileName($path)) занят. Закройте игру и повторите запуск. Если окно уже закрыто, перезагрузите компьютер."
+            }
+            Start-Sleep -Milliseconds 250
+        }
+    }
+}
+
 function Recover {
     if (!(Test-Path -LiteralPath $journal)) { return }
     $items = (Get-Content -Raw -Encoding UTF8 -LiteralPath $journal | ConvertFrom-Json).changes
@@ -243,6 +259,10 @@ try {
 
     Write-Host "Доступно обновление: $($changes.Count) файл(ов)."
     if ($CheckOnly) { exit 0 }
+    # Check before downloading and again before modifying any installed file.
+    foreach ($item in $changes) {
+        if ($item.existed) { Wait-UpdateFile (GamePath $item.path) }
+    }
 
     foreach ($item in $changes) {
         if (!$item.sha) { continue }
@@ -254,6 +274,10 @@ try {
         }
     }
 
+    # Check before downloading and again before modifying any installed file.
+    foreach ($item in $changes) {
+        if ($item.existed) { Wait-UpdateFile (GamePath $item.path) }
+    }
     $text = @{ changes = $changes } | ConvertTo-Json -Depth 4
     [IO.File]::WriteAllText("$journal.tmp", $text)
     [IO.File]::Move("$journal.tmp", $journal)

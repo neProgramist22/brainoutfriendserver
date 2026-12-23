@@ -181,6 +181,8 @@ def main():
             if not path.is_file() or path.read_text("utf-8") != value + "\n":
                 errors += fail(f"build version missing or stale: {name}")
 
+    import bootfiles
+    bootfiles.validate(verify_manifest_signature)
     errors += check_server()
 
     if errors:
