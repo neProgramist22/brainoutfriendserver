@@ -235,20 +235,34 @@ public class PlayerHandlers implements Disposable
                 if (body==null || !body.isAlive() || skin==null || skin.getID().matches("sl-skin-(jacket|protect[23]?)") || !playerClient.getProfile().hasItem(skin)) {
                     request.error(id,"Этот скин ещё не получен."); return;
                 }
+                boolean remove=args.optBoolean("remove",false);
+                String selected=remove?null:skin.getID();
+                String slot=skin.getID().startsWith("sl-msk-")?"friends-head":"friends-suit";
+                if(remove && !(skin instanceof com.desertkun.brainout.content.instrument.InstrumentSkin)
+                    && !skin.getID().equals(playerClient.getProfile().getSelection(slot))){
+                    request.error(id,"Скин уже снят.");return;
+                }
                 if(skin instanceof com.desertkun.brainout.content.shop.PlayerSkinSlotItem){
                     com.desertkun.brainout.data.components.PlayerAnimationComponentData anim=body.getComponent(com.desertkun.brainout.data.components.PlayerAnimationComponentData.class);
-                    anim.setSkin(((com.desertkun.brainout.content.shop.PlayerSkinSlotItem)skin).getSkin());
+                    anim.setSkin(remove?body.getPlayer().getDefaultSkin():((com.desertkun.brainout.content.shop.PlayerSkinSlotItem)skin).getSkin());
                     anim.updated(body);
                 } else if(skin.getID().startsWith("sl-msk-")){
                     com.desertkun.brainout.content.components.ReplaceSlotComponent replacement=skin.getComponent(com.desertkun.brainout.content.components.ReplaceSlotComponent.class);
                     if(replacement==null){request.error(id,"Нет модели маски.");return;}
-                    for(ObjectMap.Entry<String,String> entry:replacement.getReplace())body.setCustomAnimationSlot(entry.key,entry.value);
+                    for(ObjectMap.Entry<String,String> entry:replacement.getReplace()){
+                        if(!remove)body.setCustomAnimationSlot(entry.key,entry.value);
+                        else if(body.getCustomAnimationSlots()!=null)body.getCustomAnimationSlots().remove(entry.key);
+                    }
                     body.getComponentWithSubclass(ServerPlayerControllerComponentData.class).updateAttachments();
                 } else if(skin instanceof com.desertkun.brainout.content.instrument.InstrumentSkin){
                     com.desertkun.brainout.content.shop.InstrumentSlotItem slotItem =
                         ((com.desertkun.brainout.content.instrument.InstrumentSkin)skin).getSlotItem();
                     if (slotItem == null) { request.error(id,"Скин не привязан к оружию."); return; }
                     boolean melee = com.desertkun.brainout.content.instrument.InstrumentSkin.localMelee(skin);
+                    slot=melee?"friends-melee":slotItem.getID()+"-skin";
+                    if(remove && !skin.getID().equals(playerClient.getProfile().getSelection(slot))){
+                        request.error(id,"Скин уже снят.");return;
+                    }
                     PlayerOwnerComponent owner=body.getComponent(PlayerOwnerComponent.class);
                     InstrumentData held=owner.getCurrentInstrument();
                     boolean changed=false;
@@ -261,15 +275,16 @@ public class PlayerHandlers implements Disposable
                         Skin current=instrumentData.getInfo().skin;
                         boolean isDefault=current==null || (slotItem.getDefaultSkin()!=null &&
                             current.getID().equals(slotItem.getDefaultSkin().getID()));
-                        if(!melee && instrumentData!=held && !isDefault)continue;
-                        instrumentData.setSkin((Skin)skin);
+                        if(remove ? current==null || !current.getID().equals(skin.getID())
+                                  : !melee && instrumentData!=held && !isDefault)continue;
+                        instrumentData.setSkin(remove?instrumentData.getInstrument().getDefaultSkin():(Skin)skin);
                         changed=true;
                     }
-                    if (melee && !changed) {
+                    if (!remove && melee && !changed) {
                         request.error(id,"Нужен нож в инвентаре.");
                         return;
                     }
-                    playerClient.getProfile().setSelection(melee ? "friends-melee" : slotItem.getID()+"-skin", skin.getID());
+                    playerClient.getProfile().setSelection(slot,selected);
                     playerClient.store();
                     if(changed){
                         owner.setCurrentInstrument(owner.getCurrentInstrumentRecord());
@@ -281,8 +296,7 @@ public class PlayerHandlers implements Disposable
                     }
                 } else {request.error(id,"Недоступный скин.");return;}
                 if (skin instanceof com.desertkun.brainout.content.shop.PlayerSkinSlotItem || skin.getID().startsWith("sl-msk-")) {
-                    String slot = skin instanceof com.desertkun.brainout.content.shop.PlayerSkinSlotItem ? "friends-suit" : "friends-head";
-                    playerClient.getProfile().setSelection(slot,skin.getID());
+                    playerClient.getProfile().setSelection(slot,selected);
                     playerClient.store();
                 }
                 request.success(id,new JSONObject());

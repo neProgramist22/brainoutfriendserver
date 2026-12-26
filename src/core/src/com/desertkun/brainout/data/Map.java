@@ -295,9 +295,12 @@ public abstract class Map extends DataContainer<RenderUpdatable> implements Json
                 pos.x = Watcher.getWatchX() + context.x + offset.x;
                 pos.y = Watcher.getWatchY() + context.y + offset.y;
 
-                pos.scl(Constants.Graphics.RES_SIZE);
-                pos.set((int)pos.x, (int)pos.y, (int)pos.z);
-                pos.scl(1f / Constants.Graphics.RES_SIZE);
+                // At fractional magnification one texture pixel covers a non-integer
+                // number of screen pixels. Snap the camera in screen space instead.
+                float step = getCamera().zoom;
+                if (step <= 0 || step > 1f)
+                    step = 1f / Constants.Graphics.RES_SIZE;
+                pos.set((int)(pos.x / step) * step, (int)(pos.y / step) * step, 0);
 
                 getCamera().rotate(context.angle);
             }

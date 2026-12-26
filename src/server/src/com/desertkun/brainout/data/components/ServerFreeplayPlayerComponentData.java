@@ -399,7 +399,7 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
                             playerData.getMap().getClosestActiveForTag(8, playerData.getX(), playerData.getY(), ActiveData.class,
                             Constants.ActiveTags.CAMP_FIRE, (activeData) -> true);
 
-                        if (closestFire == null && !wearsJacket())
+                        if (closestFire == null && !wearsJacket() && !teaActive())
                         {
                             fp.removeTemperature(f);
                             fp.updated(playerData, this::ownerOnly);
@@ -415,6 +415,10 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
                         MathUtils.random(360), "radio"));
             }
         }
+    }
+
+    private boolean teaActive() {
+        return com.desertkun.brainout.utils.Traders.active(playerData, "tea");
     }
 
     private boolean wearsJacket() {
@@ -454,6 +458,7 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
             sync = fp.setTemperature(fp.getTemperature() + 10.0f);
         }
         else if (wearsJacket()) { sync = fp.setTemperature(fp.getTemperature() + 1f); }
+        else if (teaActive()) { sync = fp.setTemperature(fp.getTemperature() + 0.5f); }
         else if (((GameModeFree) BrainOutServer.Controller.getGameMode()).isNight())
         {
             if (insideBuilding)

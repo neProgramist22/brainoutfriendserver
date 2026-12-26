@@ -601,7 +601,7 @@ public class ServerPlayerColliderComponentData
                 Array<ConsumableRecord> records = new Array<>();
                 Array<Integer> toRemove = new Array<>();
 
-                if (fullDropEnabled)
+                if (fullDropEnabled && !guard)
                 {
                 for (ObjectMap.Entry<Integer, ConsumableRecord> entry : poc.getConsumableContainer().getData())
                 {
@@ -679,12 +679,15 @@ public class ServerPlayerColliderComponentData
                 }
                 }
 
-                if (guard && "bunker-guards".equals(partner.getPartyId()))
+                if (guard)
                 {
                     ConsumableContainer loot = new ConsumableContainer(null);
                     com.desertkun.brainout.mode.freeplay.RandomAmmo.generate(
                         (com.desertkun.brainout.mode.ServerFreeRealization)serverRealization,loot);
                     for (ConsumableRecord ammo : loot.getData().values()) records.add(ammo);
+                }
+                if (guard && "bunker-guards".equals(partner.getPartyId()))
+                {
                     if (MathUtils.randomBoolean(.2f) && poc.getCurrentInstrument()!=null &&
                         poc.getCurrentInstrument().getInstrument() instanceof Weapon)
                     {
@@ -705,21 +708,6 @@ public class ServerPlayerColliderComponentData
                 }
                 else if (guard)
                 {
-                    String[] ammoIds = {"bullet-9mmx19", "bullet-9mmx18", "bullet-5.45x39",
-                            "bullet-5.56x45", "bullet-7.62x39"};
-
-                    for (int i = 0; i < 2; i++)
-                    {
-                        Bullet bullet = BrainOutServer.ContentMgr.get(
-                                ammoIds[MathUtils.random(0, ammoIds.length - 1)], Bullet.class);
-
-                        if (bullet != null)
-                        {
-                            records.add(new ConsumableRecord(bullet.acquireConsumableItem(),
-                                    MathUtils.random(30, 90), 0));
-                        }
-                    }
-
                     if (MathUtils.randomBoolean(0.2f))
                     {
                         String[] guns = {"weapon-mp40", "weapon-ppsh", "weapon-aksu",

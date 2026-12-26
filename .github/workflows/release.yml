@@ -30,8 +30,8 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           body: |
-            Один раз скачайте новые сборки клиента и сервера. Перед заменой закройте игру и сервер, сохраните настройки и резервную копию аккаунтов.
-            Теперь Play.cmd и Start-Server.cmd проверяют обновления Java, лаунчера и скриптов перед запуском. При ошибке установки восстанавливается предыдущая версия.
+            Для обновления с v1.0.13 запустите Play.cmd и Start-Server.cmd.
+            [Список изменений](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md)
           files: |
             dist/BrainOut-Player.zip
             dist/BrainOut-Server.zip

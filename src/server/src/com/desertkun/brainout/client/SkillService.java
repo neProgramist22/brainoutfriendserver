@@ -54,8 +54,18 @@ public final class SkillService {
         if(old>=TARGET[i])return;
         int n=old+Math.min(delta,TARGET[i]-old);
         update(goal(i),n);
-        if(n==TARGET[i])update("skillpts",available(p));
+        if(n==TARGET[i]){
+            update("skillpts",available(p));
+            if(i!=23 || p.getInt("friends-rescue-count",0)>=3) announce(i);
+        }
         p.setDirty();
+    }
+    private void announce(int i){
+        com.desertkun.brainout.common.enums.data.ContentND content=new com.desertkun.brainout.common.enums.data.ContentND();
+        content.id=goal(i);
+        client.notify(com.desertkun.brainout.common.enums.NotifyAward.ownable,1,
+            com.desertkun.brainout.common.enums.NotifyReason.unlockedOwnable,
+            com.desertkun.brainout.common.enums.NotifyMethod.message,content,true);
     }
     public void rescued(String who){
         add(10,1);
@@ -65,6 +75,7 @@ public final class SkillService {
         if(p.getInt(id,0)==0&&p.getInt("friends-rescue-count",0)<3){
             p.setInt(id,1);
             update("friends-rescue-count",p.getInt("friends-rescue-count",0)+1);
+            if(p.getInt("friends-rescue-count",0)==3 && p.getInt(goal(23),0)>=TARGET[23]) announce(23);
             update("skillpts",available(p));
             p.setDirty();
         }

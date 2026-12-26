@@ -167,7 +167,8 @@ public class ClientMap extends Map
 
     public void setScale(float zoom)
     {
-        root.getCamera().zoom = zoom / Constants.Graphics.RES_SIZE;
+        float fit=this instanceof FreePlayMap ? FreeplayView.factor() : 1f;
+        root.getCamera().zoom = zoom / (Constants.Graphics.RES_SIZE * fit);
     }
 
     private void setParallax(ParallaxData parallax)
@@ -541,7 +542,9 @@ public class ClientMap extends Map
 
         if (Watcher != null)
         {
-            scale = MathUtils.lerp(scale, Watcher.getScale(), 5.0f * dt);
+            float target=Watcher.getScale();
+            scale = MathUtils.lerp(scale, target, Math.min(1f, 5.0f * dt));
+            if(Math.abs(scale-target)<0.0001f)scale=target;
             setScale(scale);
         }
     }
@@ -595,7 +598,8 @@ public class ClientMap extends Map
 
     public static void getMouseScale(float mouseX, float mouseY, Vector2 setTo)
     {
-        setTo.set(mouseX / Constants.Graphics.RES_SIZE, mouseY / Constants.Graphics.RES_SIZE);
+        float pixels=Constants.Graphics.RES_SIZE*(FreeplayView.active()?FreeplayView.factor():1f);
+        setTo.set(mouseX/pixels,mouseY/pixels);
     }
 
     @Override

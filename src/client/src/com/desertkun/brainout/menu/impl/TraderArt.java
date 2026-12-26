@@ -16,7 +16,13 @@ public final class TraderArt {
             return tex;
         });
     }
+    static AtlasRegion tea(){
+        Texture tex=textures.computeIfAbsent("tea",key->
+            new Texture(Gdx.files.classpath("traders/tea.png")));
+        return new AtlasRegion(tex,0,0,48,48);
+    }
     public static AtlasRegion icon(String name){
+        if("trader-tea".equals(name))return tea();
         int i="trader-strength".equals(name)?0:"trader-relief".equals(name)?1:"trader-focus".equals(name)?2:3;
         // Inventory cards draw at native atlas size. Keep the high resolution
         // sheets for the shop and HUD, with a separate 48 px inventory atlas.
@@ -43,15 +49,34 @@ public final class TraderArt {
         int size=tex.getWidth()/2;
         return new AtlasRegion(tex,i%2*size,i/2*size,size,size);
     }
+    // Build the external ring once, using only the alpha of the loaded mine.
     static TextureRegion outline(){
         Texture border=textures.computeIfAbsent("mine-border",id->{
-            com.badlogic.gdx.graphics.Pixmap pix=new com.badlogic.gdx.graphics.Pixmap(36,24,com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
-            pix.setColor(1,1,1,1);
-            pix.drawRectangle(0,0,36,24);
-            pix.drawRectangle(1,1,34,22);
-            Texture result=new Texture(pix);
-            pix.dispose();
-            return result;
+            AtlasRegion src=com.desertkun.brainout.BrainOutClient.getRegion("claymore");
+            com.badlogic.gdx.graphics.TextureData data=src.getTexture().getTextureData();
+            if(!data.isPrepared())data.prepare();
+            Pixmap atlas=data.consumePixmap();
+            int w=src.getRegionWidth(),h=src.getRegionHeight(),pad=5;
+            Pixmap mask=new Pixmap(w+2*pad,h+2*pad,Pixmap.Format.RGBA8888);
+            try {
+                mask.setBlending(Pixmap.Blending.None);
+                for(int y=-pad;y<h+pad;y++)for(int x=-pad;x<w+pad;x++){
+                    int nearest=pad*pad;
+                    for(int sy=Math.max(0,y-pad);sy<=Math.min(h-1,y+pad);sy++)
+                        for(int sx=Math.max(0,x-pad);sx<=Math.min(w-1,x+pad);sx++){
+                            if((atlas.getPixel(src.getRegionX()+sx,src.getRegionY()+sy)&255)<90)continue;
+                            int dx=x-sx,dy=y-sy;
+                            nearest=Math.min(nearest,dx*dx+dy*dy);
+                        }
+                    if(nearest==0 || nearest>=pad*pad)continue;
+                    int alpha=nearest<=4?255:nearest<=5?184:nearest<=10?80:nearest<=16?36:14;
+                    mask.drawPixel(x+pad,y+pad,0xffffff00|alpha);
+                }
+                return new Texture(mask);
+            }finally{
+                mask.dispose();
+                if(data.disposePixmap())atlas.dispose();
+            }
         });
         return new TextureRegion(border);
     }

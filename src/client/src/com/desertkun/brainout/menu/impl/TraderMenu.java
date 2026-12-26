@@ -66,8 +66,8 @@ public final class TraderMenu extends Menu {
         Table rows=new Table();
         main.add(gold(Traders.NAMES[shop])).pad(12).row();
         main.add(text("Баланс   "+balance+" руб.")).padBottom(14).row();
-        String[] names={"Анаболики","Болеутоляющие","Аддералл","Ключ от квартиры","Ключ от гаража","Ключ от аптеки","Ключ-карта банка","Неполный ключ от бункера"};
-        String[] desc={"Повышают грузоподъёмность на некоторое время","Позволяют игнорировать перелом","Повышают концентрацию","","","","","Код бункера без одной цифры"};
+        String[] names={"Анаболики","Болеутоляющие","Аддералл","Ключ от квартиры","Ключ от гаража","Ключ от аптеки","Ключ-карта банка","Неполный ключ от бункера","Бинт","Шина","Чай"};
+        String[] desc={"Повышают грузоподъёмность на некоторое время","Позволяют игнорировать перелом","Повышают концентрацию","","","","","Код бункера без одной цифры","Останавливает кровотечение. Два применения.","Лечит перелом.","Согревает вдвое медленнее куртки."};
         String[] effect={"+5 кг   /   3 мин","3 мин","Подсветка клейморов   /   2 мин"};
         if(confirm>=0){
             int i=confirm;
@@ -75,19 +75,22 @@ public final class TraderMenu extends Menu {
             main.add(button("Подтвердить покупку",()->request(i))).size(310,44).row();
         }else if(!ticket.isEmpty()){
             float width=Math.min(1010,getWidth()-60);
-            for(int j=shop==1?0:3;j<(shop==1?3:8);j++){
+            for(int j=0;j<Traders.ITEMS.length;j++){
+                if(!Traders.sells(shop,j))continue;
                 final int i=j;
                 Table row=new Table(BrainOutClient.Skin);
                 row.setBackground("form-default");row.pad(10,16,10,16);
-                Image icon=new Image(i<3||i==7?TraderArt.tile(i==7?"effects":"goods",i==7?3:i):
+                Image icon=new Image(i==10?TraderArt.tea():i==8?BrainOutClient.getRegion("icon-item-bandage"):
+                    i==9?BrainOutClient.getRegion("icon-splint"):
+                    i<3||i==7?TraderArt.tile(i==7?"effects":"goods",i==7?3:i):
                     BrainOutClient.getRegion("icon-keys-"+new String[]{"apartment","garage","pharm","bank"}[i-3]));
-                icon.setScaling(Scaling.fit);row.add(icon).size(i<3||i==7?84:66).padRight(18);
+                icon.setScaling(Scaling.fit);row.add(icon).size(i<3||i==7?84:66).padLeft(i>=8?9:0).padRight(i>=8?27:18);
                 Table details=new Table();details.left();details.add(gold(names[i])).left().row();
                 if(!desc[i].isEmpty()){
                     Label description=text(desc[i]);description.setWrap(true);
                     details.add(description).width(width-400).left().padTop(6).row();
                 }
-                if(i<3){Label stat=text(effect[i]);stat.setColor(.5f,1,.72f,1);details.add(stat).left().padTop(6);}
+                if(i<3||i==10){Label stat=text(i==10?"3 мин":effect[i]);stat.setColor(.5f,1,.72f,1);details.add(stat).left().padTop(6);}
                 row.add(details).expandX().left();
                 row.add(button("Купить   "+Traders.COST[i]+" руб.",()->{confirm=i;message="";refresh();})).size(234,44);
                 rows.add(row).width(width).padBottom(6).row();

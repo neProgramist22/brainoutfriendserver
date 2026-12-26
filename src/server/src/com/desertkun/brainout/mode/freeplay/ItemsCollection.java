@@ -43,6 +43,13 @@ public class ItemsCollection
         public abstract void generate(Array<ConsumableRecord> records, String dimension);
     }
 
+    private static String lootId(String id)
+    {
+        if (!com.desertkun.brainout.BrainOut.OnlineEnabled() && id.matches("skin-player-protect[23]?"))
+            return "friends-hazmat-suit";
+        return id;
+    }
+
     public class DefaultItem extends ItemsCollection.Item
     {
         private ConsumableContent item;
@@ -53,7 +60,7 @@ public class ItemsCollection
             super(data);
 
             amount = data.optInt("amount", 1);
-            item = BrainOutServer.ContentMgr.get(data.optString("item"), ConsumableContent.class);
+            item = BrainOutServer.ContentMgr.get(lootId(data.optString("item")), ConsumableContent.class);
         }
 
         public DefaultItem(JsonValue data)
@@ -61,7 +68,7 @@ public class ItemsCollection
             super(data);
 
             amount = data.getInt("amount", 1);
-            item = BrainOutServer.ContentMgr.get(data.getString("item"), ConsumableContent.class);
+            item = BrainOutServer.ContentMgr.get(lootId(data.getString("item")), ConsumableContent.class);
         }
 
         @Override
@@ -260,6 +267,8 @@ public class ItemsCollection
             for (JsonValue item : data.get("items"))
             {
                 String kind = item.getString("kind", "default");
+                if ("skin".equals(kind) && "friends-hazmat-suit".equals(lootId(item.getString("item", ""))))
+                    kind = "default";
 
                 ItemsCollection.Item newItem;
 
@@ -306,6 +315,8 @@ public class ItemsCollection
                     continue;
 
                 String kind = item.optString("kind", "default");
+                if ("skin".equals(kind) && "friends-hazmat-suit".equals(lootId(item.optString("item", ""))))
+                    kind = "default";
 
                 ItemsCollection.Item newItem;
 

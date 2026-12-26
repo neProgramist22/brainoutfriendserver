@@ -497,24 +497,24 @@ public class RaidTerminalMenu extends Menu {
                     Label title = new Label(c.getTitle().get(), BrainOutClient.Skin, "title-small");
                     title.setWrap(true);
                     rows.add(title).width(Math.min(215, getWidth() * .19f)).left().pad(3);
-                    if(unlocked && wearing(c)){
-                        Label worn=new Label("Надето",BrainOutClient.Skin,"title-small");
-                        worn.setColor(.45f,1f,.55f,1f);
-                        rows.add(worn).width(120).left().pad(3).row();
-                    }else if(unlocked){
-                        TextButton equip=new TextButton("Надеть",BrainOutClient.Skin,"button-default");
+                    if(unlocked){
+                        final boolean remove=wearing(c);
+                        TextButton equip=new TextButton(remove?"Снять":"Надеть",BrainOutClient.Skin,"button-default");
                         equip.addListener(new ChangeListener(){ public void changed(ChangeEvent event,Actor actor){
-                            BrainOutClient.SocialController.sendRequest("friends_equip_skin",new JSONObject().put("skin",c.getID()),new SocialController.RequestCallback(){
+                            BrainOutClient.SocialController.sendRequest("friends_equip_skin",new JSONObject().put("skin",c.getID()).put("remove",remove),new SocialController.RequestCallback(){
                                 public void success(JSONObject reply){Gdx.app.postRunnable(()->{
-                                    BrainOutClient.ClientController.getUserProfile().setSelection(chosen(c),c.getID());
+                                    BrainOutClient.ClientController.getUserProfile().setSelection(chosen(c),remove?null:c.getID());
                                     float scroll=pane.getScrollY();
                                     refresh();refreshPreview();pane.setScrollY(scroll);pane.updateVisualScroll();
-                                    status.setText("Надето: "+c.getTitle().get());
+                                    status.setText(remove?"Стандартный скин":"Надето: "+c.getTitle().get());
                                 });}
                                 public void error(String reason){Gdx.app.postRunnable(()->status.setText(reason));}
                             });
                         }});
-                        rows.add(equip).width(120).left().pad(3).row();
+                        Table actions=new Table();
+                        if(remove) actions.add(new Label("Надето",BrainOutClient.Skin,"title-small")).row();
+                        actions.add(equip).width(120);
+                        rows.add(actions).width(120).left().pad(3).row();
                     }else rows.add(new Label("Закрыт",BrainOutClient.Skin,"title-small")).width(120).left().pad(3).row();
                 }
             }

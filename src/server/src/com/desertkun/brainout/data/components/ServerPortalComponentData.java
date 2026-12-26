@@ -71,11 +71,7 @@ public class ServerPortalComponentData extends Component<ServerPortalComponent> 
     {
         PlayerClient playerClient = client instanceof PlayerClient ? ((PlayerClient) client) : null;
 
-        if (playerClient == null)
-        {
-            if (Log.INFO) Log.info("playerClient == null");
-        }
-
+        // AI uses the same portal without a network client.
         final PortalData otherPortal = findOtherPortal();
 
         if (otherPortal == null)
@@ -285,6 +281,10 @@ public class ServerPortalComponentData extends Component<ServerPortalComponent> 
             if (playerClient != null)
             {
                 playerClient.moveTo(otherPortal.getDimension(), x, y);
+                Object mode=BrainOutServer.Controller.getGameMode().getRealization();
+                if(mode instanceof com.desertkun.brainout.mode.ServerFreeRealization &&
+                   otherPortal.getDimension().equals(playerData.getDimension()))
+                    ((com.desertkun.brainout.mode.ServerFreeRealization)mode).zombiePortal(playerData,portal,otherPortal);
             }
             else
             {

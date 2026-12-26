@@ -252,6 +252,17 @@ public class ConsumableContainer implements Json.Serializable, ConsumableHolder
 
     public ConsumableRecord putConsumable(int amount, ConsumableItem item, int quality)
     {
+        // Old loot tables can still give several bandages in a single call.
+        if (amount > 1 && "consumable-item-bandages".equals(item.getContent().getID())
+            && item instanceof com.desertkun.brainout.content.consumable.impl.DecayConsumableItem)
+        {
+            com.desertkun.brainout.content.consumable.DecayConsumableContent bandage =
+                (com.desertkun.brainout.content.consumable.DecayConsumableContent)item.getContent();
+            for (int i = 1; i < amount; i++)
+                putConsumable(1, bandage.acquireConsumableItem(), quality);
+            amount = 1;
+        }
+
         QualityComponent q = item.getContent().getComponent(QualityComponent.class);
 
         for (ConsumableRecord record: data.values())

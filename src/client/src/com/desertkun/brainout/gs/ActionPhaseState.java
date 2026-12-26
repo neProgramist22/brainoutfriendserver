@@ -130,6 +130,7 @@ public class ActionPhaseState extends GameState implements EventReceiver
 
         BrainOutClient.ClientController.postRender();
         renderPass(true);
+        com.desertkun.brainout.data.FreeplayView.mask();
         super.render();
     }
 

@@ -687,8 +687,7 @@ public class ClientPlayerComponent extends PlayerComponentData implements Watche
         MyPlayerComponent mpc = playerData.getComponent(MyPlayerComponent.class);
         if (mpc != null)
         {
-            float h = (Math.min(BrainOutClient.getWidth(),
-                BrainOutClient.getHeight()) / Constants.Graphics.RES_SIZE) * 0.4f;
+            float h = com.desertkun.brainout.data.FreeplayView.aimRadius();
 
             if (pointPos.len() < h)
             {
@@ -792,7 +791,10 @@ public class ClientPlayerComponent extends PlayerComponentData implements Watche
             flashlightInstrument = instrument;
         }
 
-        InstrumentAnimationComponentData anim = instrument == null ? null :
+        // Melee animations have no reliable muzzle position. Aim from the player instead.
+        boolean melee = instrument != null && instrument.getInstrument().getSlot() != null &&
+            "slot-melee".equals(instrument.getInstrument().getSlot().getID());
+        InstrumentAnimationComponentData anim = instrument == null || melee ? null :
                 instrument.getComponentWithSubclass(InstrumentAnimationComponentData.class);
         Bone bone = anim == null || anim.getSkeleton() == null ? null :
                 anim.getSkeleton().findBone("laser-bone");

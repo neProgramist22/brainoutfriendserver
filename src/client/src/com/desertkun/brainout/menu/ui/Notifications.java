@@ -1,5 +1,6 @@
 package com.desertkun.brainout.menu.ui;
 
+import com.desertkun.brainout.utils.FriendSkills;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
@@ -42,6 +43,15 @@ import com.desertkun.brainout.utils.ContentImage;
 
 public class Notifications
 {
+    private static final String[] GOAL_ICONS = {
+        "scout", "surgeon", "victim", "butcher", "gunner", "grenader", "mg42", "pigheaded", "breaker", "collector", "support", "second-death", "hunter", "sniper", "demoman", "medal-of-honor", "duelist", "9-lives", "collector", "hitman", "desert", "scout", "9-lives", "medic", "gunslinger"
+    };
+    private static int goalIndex(String id){
+        if(id!=null && id.startsWith("friends-goal-"))
+            for(int i=0;i<GOAL_ICONS.length;i++) if(FriendSkills.goal(i).equals(id)) return i;
+        return -1;
+    }
+
     private static void processMessageNotification(int eventAmount, String notice, NotifyReason eventReason,
         NotifyAward notifyAward, NotifyData eventData, String title, boolean finalPositive, Actor defaultAdditional)
     {
@@ -249,6 +259,8 @@ public class Notifications
                 case ownable:
                 {
                     String ownedId = ((ContentND) eventData).id;
+                    int goal=goalIndex(ownedId);
+                    if(goal>=0) ownedId="achievement-"+GOAL_ICONS[goal];
                     OwnableContent ownableContent = ((OwnableContent) BrainOutClient.ContentMgr.get(ownedId));
 
                     Actor ac = null;
@@ -296,7 +308,8 @@ public class Notifications
 
                         if (ownableContent.getTitle().isValid())
                         {
-                            final Label contentTitle = new Label(ownableContent.getTitle().get(),
+                            final Label contentTitle = new Label(goal<0?ownableContent.getTitle().get():
+                                    FriendSkills.GOALS[goal]+"  +"+FriendSkills.POINTS[goal]+" ОН",
                                     BrainOutClient.Skin, "title-messages-white");
                             contentTitle.setAlignment(Align.center);
                             contentTitle.setWrap(true);
@@ -623,7 +636,8 @@ public class Notifications
             case gotOwnable:
             {
                 notice = "label-ownable";
-                title = L.get("MENU_UNLOCKED");
+                title = eventData instanceof ContentND && goalIndex(((ContentND)eventData).id)>=0
+                    ? "Достижение выполнено" : L.get("MENU_UNLOCKED");
 
                 break;
             }

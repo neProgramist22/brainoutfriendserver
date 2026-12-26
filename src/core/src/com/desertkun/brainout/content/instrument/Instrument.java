@@ -116,7 +116,7 @@ public class Instrument extends ConsumableContent
 
         slot = ((Slot) BrainOut.ContentMgr.get(jsonData.getString("slot", "")));
         speedCoef = jsonData.getFloat("speedCoef", 1.0f);
-        forceSelect = jsonData.getBoolean("forceSelect", false) && (BrainOut.OnlineEnabled() || !"instrument-ext-st".equals(getID()));
+        forceSelect = jsonData.getBoolean("forceSelect", false);
 
         if (jsonData.has("instrumentTags"))
         {

@@ -36,7 +36,7 @@ public class UniqueComponent extends ContentComponent
 
     public boolean isLock()
     {
-        return lock && (com.desertkun.brainout.BrainOut.OnlineEnabled() || !"instrument-ext-st".equals(getContent().getID()));
+        return lock;
     }
 
     public String getCategory()

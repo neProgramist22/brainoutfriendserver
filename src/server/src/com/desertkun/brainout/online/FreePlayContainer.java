@@ -145,7 +145,7 @@ public class FreePlayContainer
         @Override
         public boolean read(JSONObject o)
         {
-            uses = o.optInt("u", 1);
+            uses = o.optInt("u", "consumable-item-bandages".equals(o.optString("c")) ? 2 : 1);
 
             String c = o.optString("c");
             if (c == null)
@@ -449,6 +449,12 @@ public class FreePlayContainer
             if (item.read(entry))
             {
                 items.add(item);
+                // Legacy saves may contain multiple one-use bandages in a single entry.
+                if (item instanceof DecayConsumableContainerItem && !entry.has("u") &&
+                    "consumable-item-bandages".equals(c)) {
+                    for (int j = 1; j < entry.optInt("a", 1); j++)
+                        items.add(new DecayConsumableContainerItem((DecayConsumableContent)cnt, 2, quality));
+                }
             }
         }
     }

@@ -9,6 +9,7 @@ MEDS = [
     ("strength", "Анаболики", "Повышают грузоподъёмность на некоторое время", 180),
     ("relief", "Болеутоляющие", "Позволяют игнорировать перелом", 180),
     ("focus", "Аддералл", "Повышают концентрацию", 120),
+    ("tea", "Чай", "Согревает вдвое медленнее куртки в течение 3 минут.", 180),
     ("note", "Неполный ключ от бункера", "Код бункера без одной цифры", 0)
 ]
 
@@ -37,6 +38,8 @@ def build(source, target):
                 if kind == "BoosterActivatorComponent":
                     part.pop("radio", None)
                     part["boosters"] = {key: {"duration": duration, "value": 1}}
+                if key == "tea" and kind == "ServerBoosterActivatorComponent":
+                    part.update(animation="drink-water", effect="drink-water-effect", time=5)
                 if kind == "ItemComponent":
                     part.pop("consumableTags", None)
                     part["weight"] = 0.1

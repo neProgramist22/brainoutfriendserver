@@ -414,6 +414,8 @@ public class FreeplayItems
         {
             JSONObject itm = items.getJSONObject(i);
             String item = itm.getString("item");
+            if (!com.desertkun.brainout.BrainOut.OnlineEnabled() && item.matches("skin-player-protect[23]?"))
+                item = "friends-hazmat-suit";
             String exclusive = itm.optString("exclusive", "");
             boolean noPlayer = itm.optBoolean("no_player", false);
             Content content = BrainOutServer.ContentMgr.get(item, Content.class);

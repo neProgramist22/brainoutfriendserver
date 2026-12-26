@@ -640,11 +640,13 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
 
     private void renderBoosters(Table boosters, PlayerBoostersComponentData bst)
     {
-        for(int i=0;i<3;i++){
-            final PlayerBoostersComponentData.Booster effect=bst.getBooster(com.desertkun.brainout.utils.Traders.EFFECTS[i]);
+        int effects=com.desertkun.brainout.utils.Traders.EFFECTS.length;
+        for(int i=0;i<=effects;i++){
+            boolean energy = i == effects;
+            final PlayerBoostersComponentData.Booster effect=bst.getBooster(energy ? "speed" : com.desertkun.brainout.utils.Traders.EFFECTS[i]);
             if(effect==null)continue;
             Table badge=new Table();
-            badge.add(new Image(TraderArt.tile("effects",i))).size(25).row();
+            badge.add(energy ? new Image(BrainOutClient.Skin,"icon-boost-speed") : new Image(i==3?TraderArt.tea():TraderArt.tile("effects",i))).size(25).row();
             Label clock=new Label("",BrainOutClient.Skin,"title-small"){
                 long seconds=-1;
                 public void act(float delta){
@@ -655,7 +657,6 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
             };
             clock.setFontScale(.8f);badge.add(clock);boosters.add(badge).width(49);
         }
-        checkBooster("speed", "icon-boost-speed", boosters, bst);
         checkBooster("radx", "icon-boost-radx", boosters, bst);
 
         FreeplayPlayerComponentData fp = myPlayerData.getComponent(FreeplayPlayerComponentData.class);
@@ -1621,16 +1622,23 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
             for(com.desertkun.brainout.data.active.ActiveData a:nearbyMines){
                 if(!a.isAlive() || a.getMap()!=myPlayerData.getMap())continue;
                 cam.project(markerPos.set(a.getX(),a.getY(),0),0,0,getWidth(),getHeight());
-                if(markerPos.x<0||markerPos.y<0||markerPos.x>=getWidth()||markerPos.y>=getHeight())continue;
+                if(!com.desertkun.brainout.data.FreeplayView.contains(markerPos.x,markerPos.y,getWidth(),getHeight()))continue;
                 if(used==mineMarks.size()){
                     Image mark=new Image(TraderArt.outline());
                     mark.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
-                    mark.setSize(36,24);addActor(mark);mineMarks.add(mark);
+                    addActor(mark);mineMarks.add(mark);
                 }
                 Image mark=mineMarks.get(used++);
                 mark.setVisible(true);
-                mark.setColor(1,.12f,.06f,.78f+.22f*com.badlogic.gdx.math.MathUtils.sin((System.currentTimeMillis()%1200)*.005236f));
-                mark.setPosition(markerPos.x-mark.getWidth()/2,markerPos.y-10);
+                // instrument-claymore.json: root scale 0.75, attachment centre (0.03,1.54).
+                float scale=.75f*getWidth()/(cam.viewportWidth*cam.zoom*com.desertkun.brainout.Constants.Graphics.RES_SIZE);
+                mark.setSize(mark.getDrawable().getMinWidth()*scale,mark.getDrawable().getMinHeight()*scale);
+                mark.setOrigin(mark.getWidth()/2-.03f*scale,mark.getHeight()/2-1.54f*scale);
+                mark.setPosition(markerPos.x-mark.getOriginX(),markerPos.y-mark.getOriginY());
+                com.desertkun.brainout.data.components.SimplePhysicsComponentData physics =
+                    a.getComponentWithSubclass(com.desertkun.brainout.data.components.SimplePhysicsComponentData.class);
+                mark.setRotation(physics==null?0:physics.getAngle());
+                mark.setColor(1,.09f,.08f,.92f+.08f*com.badlogic.gdx.math.MathUtils.sin((now%1600000000L)*3.926991e-9f));
             }
         }
         else {nearbyMines.clear();nextMineScan=0;}
@@ -1755,7 +1763,11 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
                         activation.clearActions();
 
                         activation.setText(
-                            L.get("MENU_ACTIVATION_HINT", key, L.get(activator.getActivateText()))
+                            activator instanceof com.desertkun.brainout.data.components.ClientFreeplayPlayerComponentData
+                                && activator.getActiveData() instanceof PlayerData
+                                && ((PlayerData)activator.getActiveData()).isWounded()
+                                ? "[" + key + "] Помочь игроку подняться"
+                                : L.get("MENU_ACTIVATION_HINT", key, L.get(activator.getActivateText()))
                         );
                         activation.getColor().set(1, 1, 1, 0);
                         activation.setVisible(true);

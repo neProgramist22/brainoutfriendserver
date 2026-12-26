@@ -749,7 +749,7 @@ public class MyPlayerComponent extends PlayerControllerComponentData
             posX = (int)(playerData.getX() + tmp.x);
             posY = (int)(playerData.getY() + tmp.y);
 
-            float h = (Math.min(BrainOutClient.getWidth(), BrainOutClient.getHeight()) / Constants.Graphics.RES_SIZE) * 0.4f;
+            float h = com.desertkun.brainout.data.FreeplayView.aimRadius();
 
             pointPos.clamp(0, maxAimDist + h);
         }
@@ -761,7 +761,7 @@ public class MyPlayerComponent extends PlayerControllerComponentData
             pointPos.add(tmp.x, tmp.y);
             tmp.set(pointPos);
 
-            float h = (Math.min(BrainOutClient.getWidth(), BrainOutClient.getHeight()) / Constants.Graphics.RES_SIZE) * 0.4f;
+            float h = com.desertkun.brainout.data.FreeplayView.aimRadius();
 
             pointPos.clamp(0, 20 + h);
         }

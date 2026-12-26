@@ -55,7 +55,7 @@ public final class TraderService {
             if(ticket==null || !ticket.equals(args.optString("ticket","")) || p!=customer || shop!=near){
                 reply.error(id,"Открой магазин заново");return;
             }
-            if(index<0 || index>=Traders.ITEMS.length || (index<3?1:2)!=near){
+            if(!Traders.sells(near,index)){
                 reply.error(id,"Товар недоступен");return;
             }
             BigDecimal price=BigDecimal.valueOf(Traders.COST[index]);

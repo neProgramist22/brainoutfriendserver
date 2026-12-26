@@ -1,5 +1,9 @@
 package com.desertkun.brainout.bot.freeplay;
 
+import com.desertkun.brainout.data.active.PlayerData;
+import com.desertkun.brainout.data.active.PortalData;
+import com.desertkun.brainout.data.components.ActiveProgressComponentData;
+import com.desertkun.brainout.data.components.ServerPortalComponentData;
 import com.desertkun.brainout.bot.Task;
 import com.desertkun.brainout.bot.TaskStack;
 
@@ -10,11 +14,49 @@ public class TaskZombie extends Task
         super(stack);
     }
 
+    private PlayerData target;
+    private final java.util.Deque<PortalData> trail=new java.util.ArrayDeque<>();
+    private float trailTime;
     private float attackDelay;
+
+    public void crossed(PlayerData player, PortalData door, PortalData exit){
+        if(player!=target)return;
+        if(exit.getMap()==null || exit.getMap().isSafeMap() || exit.getMap()==getMap() ||
+           trail.size()>=8 || (trail.isEmpty() && door.getMap()!=getMap())){
+            trail.clear();
+            return;
+        }
+        trail.addLast(door);
+        trailTime=45;
+    }
+
+    private boolean pursue(float dt){
+        if(trail.isEmpty() || target==null || !target.isAlive() || target.getMap()==null ||
+           target.getMap()==getMap() || target.getMap().isSafeMap() || (trailTime-=dt)<=0)return false;
+        while(!trail.isEmpty() && trail.peek().getMap()!=getMap())trail.removeFirst();
+        if(trail.isEmpty())return false;
+        PortalData door=trail.peek();
+        ServerPortalComponentData portal=door.getComponent(ServerPortalComponentData.class);
+        if(portal==null || door.isLocked())return false;
+        PlayerData zombie=getPlayerData();
+        if(com.badlogic.gdx.math.Vector2.dst2(door.getX(),door.getY(),zombie.getX(),zombie.getY())>5){
+            if(!getController().isFollowing(door))
+                getController().follow(door,null,getController()::stopFollowing,null,1.3f);
+        }else{
+            getController().stopFollowing();
+            ActiveProgressComponentData progress=zombie.getComponent(ActiveProgressComponentData.class);
+            if(progress==null)return false;
+            if(!progress.isRunning())portal.enter(null,zombie);
+        }
+        return true;
+    }
+
     @Override
     protected void update(float dt)
     {
         attackDelay -= dt;
+        if(pursue(dt))return;
+        trail.clear();
         com.desertkun.brainout.data.active.PlayerData nearest=null;
         float best=Float.MAX_VALUE;
         for(com.desertkun.brainout.client.Client c : com.desertkun.brainout.BrainOutServer.Controller.getClients().values()) {
@@ -23,6 +65,7 @@ public class TaskZombie extends Task
             float d=com.badlogic.gdx.math.Vector2.dst2(p.getX(),p.getY(),getPlayerData().getX(),getPlayerData().getY());
             if(d<best){best=d;nearest=p;}
         }
+        target=nearest;
         if(nearest==null){getController().stopFollowing();return;}
         if(best>6.25f || getMap().rayCast(getPlayerData().getX(),getPlayerData().getY(),nearest.getX(),nearest.getY())) {
             if(!getController().isFollowing(nearest)) getController().follow(nearest,null,getController()::stopFollowing,null,1.3f);

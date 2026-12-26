@@ -1845,6 +1845,17 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         "player-zombie-5"
     });
 
+    public void zombiePortal(PlayerData player, com.desertkun.brainout.data.active.PortalData door,
+                             com.desertkun.brainout.data.active.PortalData exit){
+        for(PlayerData zombie:nightZombies){
+            if(zombie==null || !zombie.isAlive())continue;
+            BotControllerComponentData ai=zombie.getComponent(BotControllerComponentData.class);
+            if(ai==null)continue;
+            for(com.desertkun.brainout.bot.Task task:ai.getTasksStack().getTasks())
+                if(task instanceof TaskZombie)((TaskZombie)task).crossed(player,door,exit);
+        }
+    }
+
     private final Array<PlayerData> nightZombies = new Array<>();
     private final Array<PlayerData> bunkerGuards = new Array<>();
     private long nightDay = -1;
