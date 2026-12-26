@@ -28,12 +28,12 @@
     },
     {
       "path": "server/brainout-server.jar",
-      "sha256": "99e47de8502ceab7ad372dec2f00d42d70c5dd332697bd36763f326308d66d71",
-      "size": 19703859
+      "sha256": "13fda22bcfa2db9436b1578eae313e5509d23f9d07bd8e9356b87c54c1b7a868",
+      "size": 19700524
     },
     {
       "path": "server/client.sha256",
-      "sha256": "df8becb897a99edabc9d7e2185a3a39780b6b65e8309d0a73649365a4b31fe02",
+      "sha256": "ee2d12a20b487a8d62842d118580264b2d31535734c3b52ccd4682e0ca5eedcb",
       "size": 64
     },
     {
@@ -58,7 +58,7 @@
     },
     {
       "path": "server/freeplay-dropoff.json",
-      "sha256": "456a4f83d7b219ef399134769d4faec2a17eb276691ad52b9112497d938f9e60",
+      "sha256": "e2ce6d26d0b4b3feebd12d639b0929639d83c162ce688fd3233db6dd702ed40a",
       "size": 2659
     },
     {
@@ -233,18 +233,18 @@
     },
     {
       "path": "server/packages/base.zip",
-      "sha256": "4229d84291f7215efca2655bb70f43eb2b5bf6f7df3b4fa96d7d26eb5b9738a2",
-      "size": 4021843
+      "sha256": "c89b372736d541524e8ff8509fa1a1e38f13933cac2a08773e6ccc1f44d3b901",
+      "size": 4023312
     },
     {
       "path": "server/packages/freeplay.zip",
-      "sha256": "dd4f6c3756c5128bd6a7ce42f4973c84879953d13c3fa6ab36253cdd5acd471d",
-      "size": 326349
+      "sha256": "435e9114ce890449fd35397b3342a35a08d6501c94a5b6db0660727a5600b037",
+      "size": 325988
     },
     {
       "path": "server/packages/halloween.zip",
-      "sha256": "cf1a179a5b2df0233c280dafc371649928b4b0c42d389bb2ff522554bd67ce28",
-      "size": 24369
+      "sha256": "cf1459dcd8ca7cfde79c8fe5f8c8ca41e0691b34856a67e9a735afa969a99c39",
+      "size": 24364
     },
     {
       "path": "server/packages/sounds.zip",
@@ -280,5 +280,5 @@
   "removed": [
     "Create-Account.cmd"
   ],
-  "version": "4fef9025dc5faa25"
+  "version": "c4b576af655c744a"
 }
