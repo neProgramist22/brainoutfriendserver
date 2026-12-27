@@ -593,7 +593,10 @@ public class ServerPlayerColliderComponentData
                         ("bunker-guards".equals(partner.getPartyId()) || "leak-guards".equals(partner.getPartyId())));
 
                 // охрана банка и бункера не роняет свой инвентарь, только бонусный лут
-                if (!fullDropEnabled && !guard)
+                boolean documents = partner != null && "night-zombies".equals(partner.getPartyId()) &&
+                        serverRealization instanceof com.desertkun.brainout.mode.ServerFreeRealization &&
+                        ((com.desertkun.brainout.mode.ServerFreeRealization)serverRealization).rollZombieDocuments(playerData);
+                if (!fullDropEnabled && !guard && !documents)
                     return;
 
                 Item dropItem = BrainOutServer.ContentMgr.get(fullDrop, Item.class);
@@ -601,7 +604,12 @@ public class ServerPlayerColliderComponentData
                 Array<ConsumableRecord> records = new Array<>();
                 Array<Integer> toRemove = new Array<>();
 
-                if (fullDropEnabled && !guard)
+                if (documents)
+                {
+                    ConsumableContent doc = BrainOutServer.ContentMgr.get("friends-documents", ConsumableContent.class);
+                    records.add(new ConsumableRecord(doc.acquireConsumableItem(), 1, 0));
+                }
+                else if (fullDropEnabled && !guard)
                 {
                 for (ObjectMap.Entry<Integer, ConsumableRecord> entry : poc.getConsumableContainer().getData())
                 {

@@ -305,8 +305,7 @@ public class PlayerHandlers implements Disposable
                 PlayerData body = playerClient.getPlayerData();
                 PlayerOwnerComponent owner = body == null ? null : body.getComponent(PlayerOwnerComponent.class);
                 if (owner == null || !body.isAlive() || body.getMap()==null ||
-                    !owner.getConsumableContainer().hasConsumable(BrainOutServer.ContentMgr.get("freeplay-pda",
-                        com.desertkun.brainout.content.consumable.ConsumableContent.class)) ||
+                    owner.getConsumableContainer().equippedDevice("freeplay-pda") == null ||
                     !(BrainOutServer.Controller.getGameMode().getRealization() instanceof ServerFreeRealization)) {
                     request.error(id,"КПК недоступен");
                     return;

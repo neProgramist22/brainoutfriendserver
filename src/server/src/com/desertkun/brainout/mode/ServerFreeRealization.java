@@ -1451,6 +1451,32 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         if (Log.INFO) Log.info("--- Generating new items done");
     }
 
+    // The safe is painted into fr-build-lagman-3. Use a shared loot point
+    // outside the normal zone pools, which are replenished every 15 minutes.
+    private ItemData casinoSafe;
+    private ConsumableRecord casinoReward;
+
+    private void refillCasinoSafe() {
+        Map room = Map.Get("intro-3");
+        if (room == null) return;
+        if (casinoSafe == null || casinoSafe.getMap() != room) {
+            casinoSafe = BrainOutServer.ContentMgr.get("freeplay-container",
+                com.desertkun.brainout.content.active.Item.class).getData(room.getDimension());
+            casinoSafe.setPosition(40.25f,44.1f);
+            casinoSafe.tag = "casino-safe";
+            casinoSafe.openSound = "00-item-crate-open";
+            casinoSafe.closeSound = "00-item-crate-close";
+            room.addActive(room.generateServerId(),casinoSafe,true);
+        }
+        ConsumableContainer records = casinoSafe.getRecords();
+        if (casinoReward != null && records.get(casinoReward.getId()) == casinoReward)
+            records.decConsumable(casinoReward,1);
+        String id = MathUtils.randomBoolean() ? DOCUMENTS : "consumable-case-standard";
+        ConsumableContent prize = BrainOutServer.ContentMgr.get(id, ConsumableContent.class);
+        casinoReward = records.putConsumable(1,prize.acquireConsumableItem());
+        casinoSafe.updated();
+    }
+
     private void refreshBunkerAndClaymores()
     {
         if (!leakOccupied()) {
@@ -1470,6 +1496,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         stockLockedRooms();
         populateBunker();
         populateLeak();
+        refillCasinoSafe();
         exits = exitMask(MathUtils.random(99));
         for(RaidRegions.Street street:regions.streets){
             ServerMap map = street.map;
@@ -1725,7 +1752,37 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         stockRoom("tower", new String[]{"flare-bullet-green"}, 1);
     }
 
+    private void stockTowerCache() {
+        Array<ItemData> boxes = new Array<>();
+        if (crateItems.get("petrol") != null)
+            for (ItemData box : crateItems.get("petrol"))
+                if ("fr-part-tower-1".equals(box.getDimension())) boxes.add(box);
+        if (boxes.size == 0) return;
+        boxes.shuffle();
+        for (ItemData box : boxes) box.getRecords().clear();
+        String room = boxes.first().getDimension();
+        if (MathUtils.randomBoolean(.75f))
+            give(boxes.first().getRecords(), room,
+                new String[]{"weapon-aksu","weapon-m4a1","weapon-ak74","weapon-ak12","weapon-galil"}[MathUtils.random(4)],1);
+        for (int i=0, n=MathUtils.random(2,3); i<n; i++) {
+            String[] rounds={"bullet-5.45x39","bullet-5.56x45","bullet-7.62x39","bullet-9mmx18","bullet-45acp"};
+            Bullet ammo=BrainOutServer.ContentMgr.get(rounds[MathUtils.random(rounds.length-1)],Bullet.class);
+            give(boxes.get((1+i)%boxes.size).getRecords(),room,ammo.getID(),Math.max(1,ammo.getGood()));
+        }
+        String[] goods={"consumable-item-diskette","consumable-item-vhs-1","consumable-item-vhs-2",
+                        "consumable-item-brickgame","consumable-item-audio-player"};
+        for (int i=0, n=MathUtils.random(3,5); i<n; i++)
+            give(boxes.get(i%boxes.size).getRecords(),room,goods[MathUtils.random(goods.length-1)],1);
+        if (MathUtils.randomBoolean(.40f))
+            give(boxes.random().getRecords(),room,MathUtils.randomBoolean()?"weapon-aps":"weapon-fnx45",1);
+        if (MathUtils.randomBoolean(.50f)) give(boxes.random().getRecords(),room,"item-tactical-vest",1);
+        if (MathUtils.randomBoolean(.25f)) give(boxes.random().getRecords(),room,"consumable-case-standard",1);
+        for (ItemData box : boxes) box.updated();
+    }
+
     private void stockLockedRooms() {
+        stockTowerCache();
+        stockRoom("",new String[]{"friends-cache"},1);
         stockRegionRewards();
         stockRoom("apartment",new String[]{"consumable-item-milk","consumable-item-energy-drink","consumable-item-icecream"},MathUtils.random(2,4));
         stockRoom("garage-bonus",new String[]{"consumable-item-junk"},MathUtils.random(2,3));
@@ -1756,6 +1813,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         stockLockedRooms();
         populateBunker();
         populateLeak();
+        refillCasinoSafe();
         exits = exitMask(MathUtils.random(99));
 
         scheduleTask(() -> updateTimeOfDay(true), 30000, 30000);
@@ -2000,6 +2058,12 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         "player-zombie-4",
         "player-zombie-5"
     });
+
+    // Dawn clears the list before the queued destruction events run.
+    public boolean rollZombieDocuments(PlayerData zombie)
+    {
+        return nightZombies.removeValue(zombie, true) && MathUtils.randomBoolean(0.10f);
+    }
 
     public void zombiePortal(PlayerData player, com.desertkun.brainout.data.active.PortalData door,
                              com.desertkun.brainout.data.active.PortalData exit){
@@ -3317,8 +3381,9 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
                 instrumentData.init();
 
-                cnt.putConsumable(1,
+                ConsumableRecord restored = cnt.putConsumable(1,
                     new InstrumentConsumableItem(instrumentData, dimension), item.quality);
+                if (item.spare) restored.deviceEquipped = false;
             }
             else if (item instanceof FreePlayContainer.DecayConsumableContainerItem)
             {
@@ -3336,14 +3401,16 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
                 WalkietalkieConsumableItem wi = new WalkietalkieConsumableItem(i.cnt);
                 wi.setFrequency(i.frequency);
-                cnt.putConsumable(1, wi, item.quality);
+                ConsumableRecord restored = cnt.putConsumable(1, wi, item.quality);
+                if (item.spare) restored.deviceEquipped = false;
             }
             else if (item instanceof FreePlayContainer.ConsumableContainerItem)
             {
                 FreePlayContainer.ConsumableContainerItem i =
                         ((FreePlayContainer.ConsumableContainerItem) item);
 
-                cnt.putConsumable(i.amount, i.acquire(), item.quality);
+                ConsumableRecord restored = cnt.putConsumable(i.amount, i.acquire(), item.quality);
+                if (item.spare) restored.deviceEquipped = false;
             }
         }
     }
@@ -3796,7 +3863,9 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                             continue;
                         }
 
-                        fcnt.addItem(new FreePlayContainer.InstrumentContainerItem(id, entry.value.getQuality()));
+                        FreePlayContainer.InstrumentContainerItem saved = new FreePlayContainer.InstrumentContainerItem(id, entry.value.getQuality());
+                        saved.spare = ConsumableRecord.isDevice(instrument.getID()) && !record.deviceEquipped;
+                        fcnt.addItem(saved);
                     }
                 }
                 else if (item instanceof DecayConsumableItem)
@@ -3807,14 +3876,17 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                 }
                 else if (item instanceof WalkietalkieConsumableItem)
                 {
-                    fcnt.addItem(new FreePlayContainer.WalkietalkieContainerItem(
+                    FreePlayContainer.WalkietalkieContainerItem saved = new FreePlayContainer.WalkietalkieContainerItem(
                             ((Walkietalkie) item.getContent()),
-                            ((WalkietalkieConsumableItem) item).getFrequency(), entry.value.getQuality()));
+                            ((WalkietalkieConsumableItem) item).getFrequency(), entry.value.getQuality());
+                    saved.spare = !record.deviceEquipped;
+                    fcnt.addItem(saved);
                 }
                 else if (item.getContent() instanceof ConsumableContent)
                 {
                     FreePlayContainer.ConsumableContainerItem saved=new FreePlayContainer.ConsumableContainerItem(
                             ((ConsumableContent) item.getContent()), record.getAmount(), entry.value.getQuality());
+                    saved.spare = ConsumableRecord.isDevice(item.getContent().getID()) && !record.deviceEquipped;
                     if(item instanceof com.desertkun.brainout.content.consumable.impl.DefaultConsumableItem){
                         com.desertkun.brainout.content.consumable.impl.DefaultConsumableItem src=
                             (com.desertkun.brainout.content.consumable.impl.DefaultConsumableItem)item;
@@ -4242,7 +4314,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         if ("bleeding".equals(kind))
             return;
 
-        if ("cold".equals(kind))
+        if ("cold".equals(kind) || "hunger".equals(kind))
             return;
 
         ServerFreeplayPlayerComponentData fp = playerData.getComponent(ServerFreeplayPlayerComponentData.class);

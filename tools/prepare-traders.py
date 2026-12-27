@@ -9,7 +9,8 @@ MEDS = [
     ("strength", "Анаболики", "Повышают грузоподъёмность на некоторое время", 180),
     ("relief", "Болеутоляющие", "Позволяют игнорировать перелом", 180),
     ("focus", "Аддералл", "Повышают концентрацию", 120),
-    ("tea", "Чай", "Согревает вдвое медленнее куртки в течение 3 минут.", 180),
+    ("tea", "Чай", "Медленно согревает", 180),
+    ("cache", "Ключ от тайника под вышкой", "Открывает тайник под вышкой", 0),
     ("note", "Неполный ключ от бункера", "Код бункера без одной цифры", 0)
 ]
 
@@ -21,7 +22,7 @@ def build(source, target):
         content = json.loads(src.read("content.json"))
         texts = json.loads(src.read("data/texts.json"))
         for key, title, description, duration in MEDS:
-            entry = copy.deepcopy(content["content"]["consumable-item-radx" if duration else "freeplay-keys-bank"])
+            entry = copy.deepcopy(content["content"]["consumable-item-radx" if duration else "freeplay-keys-garage" if key=="cache" else "freeplay-keys-bank"])
             entry["name"] = "TRADER_" + key.upper()
             entry["description"] = entry["name"] + "_DESC"
             entry["stacks"] = bool(duration)
@@ -34,7 +35,7 @@ def build(source, target):
                     continue
                 if kind == "IconComponent":
                     part.update(icon="trader-"+key)
-                    part["icon-small"] = part["icon"]
+                    part["icon-small"] = part["icon"] + ("-small" if key=="cache" else "")
                 if kind == "BoosterActivatorComponent":
                     part.pop("radio", None)
                     part["boosters"] = {key: {"duration": duration, "value": 1}}

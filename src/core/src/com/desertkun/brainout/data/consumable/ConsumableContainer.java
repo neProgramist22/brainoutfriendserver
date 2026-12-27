@@ -30,6 +30,14 @@ public class ConsumableContainer implements Json.Serializable, ConsumableHolder
         this.inited = false;
     }
 
+    public ConsumableRecord equippedDevice(String id)
+    {
+        for (ConsumableRecord record : data.values())
+            if (record.deviceEquipped && record.getAmount() > 0 && id.equals(record.getItem().getContent().getID()))
+                return record;
+        return null;
+    }
+
     public ConsumableRecord getConsumable(ConsumableContent type)
     {
         for (ConsumableRecord record: data.values())
@@ -226,6 +234,12 @@ public class ConsumableContainer implements Json.Serializable, ConsumableHolder
             {
                 record.setAmount(0);
                 removeRecord(record);
+                // Physical transfer only. Sales remove the record directly and leave the slot empty.
+                if (record.deviceEquipped)
+                {
+                    ConsumableRecord spare = getConsumable((ConsumableContent)record.getItem().getContent());
+                    if (spare != null) spare.deviceEquipped = true;
+                }
             }
 
             return new AcquiredConsumables(dec, record.getQuality());
@@ -252,6 +266,15 @@ public class ConsumableContainer implements Json.Serializable, ConsumableHolder
 
     public ConsumableRecord putConsumable(int amount, ConsumableItem item, int quality)
     {
+        String deviceId = item.getContent().getID();
+        boolean device = owner instanceof com.desertkun.brainout.data.active.PlayerData &&
+            ConsumableRecord.isDevice(deviceId);
+        if (device && amount > 1)
+        {
+            for (int i=1; i<amount; i++)
+                putConsumable(1, ((ConsumableContent)item.getContent()).acquireConsumableItem(), quality);
+            amount = 1;
+        }
         // Old loot tables can still give several bandages in a single call.
         if (amount > 1 && "consumable-item-bandages".equals(item.getContent().getID())
             && item instanceof com.desertkun.brainout.content.consumable.impl.DecayConsumableItem)
@@ -268,7 +291,7 @@ public class ConsumableContainer implements Json.Serializable, ConsumableHolder
         for (ConsumableRecord record: data.values())
         {
             // if we succeeded to stack
-            if (record.getItem().stacks(item) &&
+            if (!device && record.getItem().stacks(item) &&
                 ((q != null) == record.getItem().getContent().hasComponent(QualityComponent.class)))
             {
                 record.getItem().stackWith(item, amount);
@@ -291,6 +314,7 @@ public class ConsumableContainer implements Json.Serializable, ConsumableHolder
         }
 
         ConsumableRecord record = new ConsumableRecord(item, amount, newId());
+        record.deviceEquipped = device && equippedDevice(deviceId) == null;
 
         if (quality == -1)
         {

@@ -37,6 +37,7 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
     private float woundedCheckTimer;
     private float godTimer;
     private float hungerCheckTask;
+    private float starvationTime;
 
     private int tries;
 
@@ -120,6 +121,14 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
 
         if (hcp == null)
             return false;
+
+        String cause = hcp.getLethalDamageKind();
+        if ("fall".equals(cause)) return false;
+        if ("radio".equals(cause))
+        {
+            fp.removeRadio(Math.max(0, fp.getRadio() - fp.getContentComponent().getRadioMax() * .75f));
+            fp.updated(playerData, this::ownerOnly);
+        }
 
         tries--;
 
@@ -256,6 +265,15 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
 
         if ( ! map.isSafeMap())
         {
+            if (!fp.isHungry() || playerData.isWounded() || !playerData.isAlive())
+                starvationTime = 0;
+            else if ((starvationTime += dt) >= 5f)
+            {
+                starvationTime -= 5f;
+                BrainOut.EventMgr.sendDelayedEvent(playerData, DamageEvent.obtain(
+                    1f, -1, null, null, playerData.getX(), playerData.getY(), 0, "hunger"));
+            }
+
             woundedCheckTimer -= dt;
             if (woundedCheckTimer < 0)
             {

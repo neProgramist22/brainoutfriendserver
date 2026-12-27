@@ -116,7 +116,7 @@ public class FreeplayPlayerComponentData
 
         if (isThirsty())
         {
-            coef *= 0.8f;
+            coef *= 0.7f;
         }
 
         if (hasBonesBroken() && !com.desertkun.brainout.utils.Traders.active((com.desertkun.brainout.data.active.PlayerData)getComponentObject(),"relief"))

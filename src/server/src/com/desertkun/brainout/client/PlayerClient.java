@@ -1725,7 +1725,7 @@ public class PlayerClient extends Client
             if (walkietalkie == null)
                 return;
 
-            ConsumableRecord record = poc.getConsumableContainer().getConsumable(walkietalkie);
+            ConsumableRecord record = poc.getConsumableContainer().equippedDevice("consumable-item-walkietalkie");
 
             if (record == null)
                 return;

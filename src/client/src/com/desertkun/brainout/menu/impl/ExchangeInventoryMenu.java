@@ -79,6 +79,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
 
     protected ConsumableInventoryPanel sourcePanel;
     protected ConsumableInventoryPanel weaponsPanel;
+    private ConsumableInventoryPanel devicesPanel;
     protected InventoryPanel targetPanel;
 
     protected InventoryPanel.InventoryDragAndDrop dragAndDrop;
@@ -444,7 +445,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
             else a.add(ba).left().row();
 
             sourcePanel = new ConsumableInventoryPanel(dragAndDrop, this.inventory,
-                (record -> !itemShouldBeOnThirdPanel(record)))
+                (record -> !record.deviceEquipped && !itemShouldBeOnThirdPanel(record)))
             {
                 @Override
                 protected InventoryItem newInventoryItem(
@@ -1114,13 +1115,54 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
 
             float w = BrainOutClient.getWidth() >= 1200 ? 384 : 192;
             float r = BrainOutClient.getWidth() >= 1200 ? -64 : 0;
-            c.add(weaponsPanel).padTop(34).size(w + 16, 498).row();
+            boolean wide = w >= 384;
+            c.add(weaponsPanel).padTop(34).size(wide ? 252 : w+16, wide ? 498 : 340);
+            if (!wide) c.row();
+            devicesPanel = new ConsumableInventoryPanel(dragAndDrop, this.inventory, record -> record.deviceEquipped)
+            {
+                @Override protected boolean clicked(InventoryRecord record, boolean primary)
+                {
+                    if (primary) return move(record, 1, devicesPanel, targetPanel);
+                    activate(record);
+                    return true;
+                }
+                @Override protected void itemHovered(InventoryRecord record, boolean over) { hoverItem(record,over); }
+                @Override protected boolean noWrap() { return true; }
+                @Override protected String getItemButtonStyle() { return "button-inventory"; }
+                @Override protected InventoryItem newInventoryItem(InventoryRecord r, DragAndDropInventory drag)
+                {
+                    return new InventoryItem(r,drag)
+                    {
+                        @Override protected void renderContentsItem(Table holder, boolean numbers)
+                        {
+                            com.desertkun.brainout.content.Content content = r.getRecord().getItem().getContent();
+                            com.desertkun.brainout.content.components.IconComponent icon =
+                                content.getComponent(com.desertkun.brainout.content.components.IconComponent.class);
+                            if (icon != null && icon.getIcon("big-icon") != null)
+                            {
+                                Image image = new Image(icon.getIcon("big-icon"));
+                                image.setScaling(Scaling.fit);
+                                holder.add(image).size(80,36).row();
+                            }
+                            String id = content.getID();
+                            String title = id.endsWith("flashlight") ? "Фонарь" : id.endsWith("geiger") ? "Гейгер" :
+                                id.endsWith("pda") ? "КПК" : id.endsWith("watches") ? "Часы" : "Рация";
+                            holder.add(new Label(title,BrainOutClient.Skin,"title-messages-white"));
+                        }
+                    };
+                }
+            };
+            Table devices = new Table();
+            devices.add(new Label("НАДЕТО",BrainOutClient.Skin,"title-yellow")).row();
+            devices.add(devicesPanel).size(146,wide ? 444 : 126);
+            c.add(devices).padTop(wide ? 34 : 4).top().row();
             data.add(c).padLeft(16).padRight(r).width(w).top().row();
         }
 
         sourcePanel.init();
         targetPanel.init();
         weaponsPanel.init();
+        devicesPanel.init();
 
         placeInto = targetPanel.getPlaceInto();
         float weight = 0;
@@ -1481,8 +1523,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
 
         if (!(c instanceof Instrument))
         {
-            if ("consumable-item-walkietalkie".equals(c.getID()))
-                return record==getUniqueItem("walkietalkie", inventory);
+            if (ConsumableRecord.isDevice(c.getID())) return false;
             return c.hasComponent(UniqueComponent.class);
         }
 
@@ -1497,6 +1538,8 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
 
     private void activate(InventoryPanel.InventoryRecord record)
     {
+        ConsumableRecord selected = record.getRecord();
+        if (!selected.deviceEquipped && ConsumableRecord.isDevice(selected.getItem().getContent().getID())) return;
         if (playerData == null)
             return;
 
@@ -1614,6 +1657,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
     private void highlight(InventoryPanel.ConsumableRecordPredicate predicate)
     {
         weaponsPanel.highlight(predicate);
+        devicesPanel.highlight(predicate);
         sourcePanel.highlight(predicate);
         targetPanel.highlight(predicate);
     }
@@ -1621,6 +1665,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
     private void highlightStatus(InventoryPanel.InventoryRecord iv, boolean h)
     {
         weaponsPanel.highlightStatus(iv, h);
+        devicesPanel.highlightStatus(iv, h);
         sourcePanel.highlightStatus(iv, h);
         targetPanel.highlightStatus(iv, h);
     }
@@ -2006,7 +2051,8 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
     {
         super.onRelease();
 
-        weaponsPanel.release();
+        devicesPanel.release();
+        devicesPanel.release();
         sourcePanel.release();
         targetPanel.release();
 
@@ -2095,6 +2141,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
                     {
                         sourcePanel.refresh();
                         weaponsPanel.refresh();
+                        devicesPanel.refresh();
 
                         break;
                     }

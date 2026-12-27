@@ -71,6 +71,12 @@ public class ClientFreeRealization extends ClientGameRealization<GameModeFree>
     private float cnt = 2;
     private NoiseEffect noise;
     private ConsumableContent geiger;
+    private static boolean geigerEnabled = true;
+
+    public static void toggleGeiger()
+    {
+        geigerEnabled = !geigerEnabled;
+    }
     private float tick, tickCnt;
     private boolean shaderSupport;
 
@@ -232,7 +238,7 @@ public class ClientFreeRealization extends ClientGameRealization<GameModeFree>
             updateWave(cnt);
         }
 
-        if (tick > 0)
+        if (geigerEnabled && tick > 0)
         {
             tickCnt -= dt;
             if (tickCnt < 0)
@@ -315,11 +321,11 @@ public class ClientFreeRealization extends ClientGameRealization<GameModeFree>
             depth = Interpolation.circle.apply(rad.func(x, y, 4));
         }
 
-        if (geiger != null && playerData != null)
+        if (geigerEnabled && geiger != null && playerData != null)
         {
             PlayerOwnerComponent poc = playerData.getComponent(PlayerOwnerComponent.class);
 
-            if (poc != null && poc.getConsumableContainer().hasConsumable(geiger))
+            if (poc != null && poc.getConsumableContainer().equippedDevice("consumable-item-geiger") != null)
             {
                 //setNoise(depth / 2.0f);
 

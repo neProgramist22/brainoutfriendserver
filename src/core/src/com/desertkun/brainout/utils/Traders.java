@@ -14,11 +14,11 @@ public final class Traders {
     public static final String NOTE="friends-note";
     public static final String[] ITEMS={"friends-strength","friends-relief","friends-focus",
         "freeplay-keys-apartment","freeplay-keys-garage","freeplay-keys-pharm","freeplay-keys-bank",NOTE,
-        "consumable-item-bandages","consumable-item-splint","friends-tea"};
-    public static final int[] COST={2000,2000,4000,1000,1000,1000,2000,5000,1500,1000,2000};
+        "consumable-item-bandages","consumable-item-splint","friends-tea","friends-cache"};
+    public static final int[] COST={2000,2000,4000,1000,1000,1000,2000,5000,1500,1000,2000,2000};
     public static boolean sells(int shop,int index){
         if(index<0 || index>=ITEMS.length)return false;
-        return shop==(index<3 || index>=8 ? 1 : 2);
+        return shop==(index<3 || (index>=8 && index<=10) ? 1 : 2);
     }
     public static volatile int cycle;
     public static float x(int shop){return 192f-7.5f*shop;}

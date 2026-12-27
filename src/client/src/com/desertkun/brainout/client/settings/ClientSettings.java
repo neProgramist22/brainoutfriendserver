@@ -281,6 +281,7 @@ public abstract class ClientSettings extends CoreSettings
                 KeyProperties.Keys.slotFlashlight);
         new KeycodeProperty("disarm", "FRIENDS_DISARM", Input.Keys.J, controls,
                 KeyProperties.Keys.disarm);
+        new KeycodeProperty("geiger", "ITEM_GEIGER_COUNTER", Input.Keys.K, controls, KeyProperties.Keys.geiger);
         new KeycodeProperty("pda", "ITEM_PDA", Input.Keys.M, controls, KeyProperties.Keys.pda);
         new KeycodeProperty("watch", "ITEM_WATCHES", Input.Keys.H, controls,
                 KeyProperties.Keys.watch);

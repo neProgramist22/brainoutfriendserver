@@ -66,8 +66,8 @@ public final class TraderMenu extends Menu {
         Table rows=new Table();
         main.add(gold(Traders.NAMES[shop])).pad(12).row();
         main.add(text("Баланс   "+balance+" руб.")).padBottom(14).row();
-        String[] names={"Анаболики","Болеутоляющие","Аддералл","Ключ от квартиры","Ключ от инвентаря","Ключ от аптеки","Ключ-карта банка","Неполный ключ от бункера","Бинт","Шина","Чай"};
-        String[] desc={"Повышают грузоподъёмность на некоторое время","Позволяют игнорировать перелом","Повышают концентрацию","","","","","Код бункера без одной цифры","Останавливает кровотечение. Два применения.","Лечит перелом.","Согревает вдвое медленнее куртки."};
+        String[] names={"Анаболики","Болеутоляющие","Аддералл","Ключ от квартиры","Ключ от инвентаря","Ключ от аптеки","Ключ-карта банка","Неполный ключ от бункера","Бинт","Шина","Чай","Ключ от тайника под вышкой"};
+        String[] desc={"Повышают грузоподъёмность на некоторое время","Позволяют игнорировать перелом","Повышают концентрацию","","","","","Код бункера без одной цифры","Останавливает кровотечение. Два применения.","Лечит перелом.","Медленно согревает",""};
         String[] effect={"+5 кг   /   3 мин","3 мин","Подсветка клейморов   /   2 мин"};
         if(confirm>=0){
             int i=confirm;
@@ -80,7 +80,7 @@ public final class TraderMenu extends Menu {
                 final int i=j;
                 Table row=new Table(BrainOutClient.Skin);
                 row.setBackground("form-default");row.pad(10,16,10,16);
-                Image icon=new Image(i==10?TraderArt.tea():i==8?BrainOutClient.getRegion("icon-item-bandage"):
+                Image icon=new Image(i==11?TraderArt.icon("trader-cache"):i==10?TraderArt.tea():i==8?BrainOutClient.getRegion("icon-item-bandage"):
                     i==9?BrainOutClient.getRegion("icon-splint"):
                     i<3||i==7?TraderArt.tile(i==7?"effects":"goods",i==7?3:i):
                     BrainOutClient.getRegion("icon-keys-"+new String[]{"apartment","garage","pharm","bank"}[i-3]));

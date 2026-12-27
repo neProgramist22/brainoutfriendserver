@@ -363,6 +363,13 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
     {
         super.update(dt);
 
+        if (playerData.isFlashlightOn())
+        {
+            PlayerOwnerComponent owner = playerData.getComponent(PlayerOwnerComponent.class);
+            if (owner == null || owner.getConsumableContainer().equippedDevice("instrument-flashlight") == null)
+                setFlashlight(false);
+        }
+
         // update bottom contact
 
         SimplePhysicsComponentData phy = playerData.getComponentWithSubclass(SimplePhysicsComponentData.class);
@@ -819,7 +826,7 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
                 BrainOutServer.ContentMgr.get("instrument-flashlight",
                         com.desertkun.brainout.content.consumable.ConsumableContent.class);
 
-        if (flashlight == null || !poc.getConsumableContainer().hasConsumable(flashlight))
+        if (flashlight == null || poc.getConsumableContainer().equippedDevice("instrument-flashlight") == null)
         {
             on = false;
         }

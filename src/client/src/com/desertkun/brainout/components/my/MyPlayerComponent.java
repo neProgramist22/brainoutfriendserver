@@ -621,7 +621,7 @@ public class MyPlayerComponent extends PlayerControllerComponentData
         ConsumableContent flashlight = BrainOutClient.ContentMgr.get(
                 "instrument-flashlight", ConsumableContent.class);
 
-        if (flashlight == null || !poc.getConsumableContainer().hasConsumable(flashlight))
+        if (flashlight == null || poc.getConsumableContainer().equippedDevice("instrument-flashlight") == null)
             return;
 
         boolean on = !getPlayerData().isFlashlightOn();

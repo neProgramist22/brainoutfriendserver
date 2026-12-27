@@ -46,8 +46,21 @@ public class ClientActiveActivatorComponentData<T extends ClientActiveActivatorC
         return true;
     }
 
+    private boolean towerCache()
+    {
+        return activeData instanceof com.desertkun.brainout.data.active.PortalData &&
+            ((com.desertkun.brainout.data.active.PortalData)activeData).isTowerCacheEntrance();
+    }
+
     public boolean test(PlayerData currentPlayerData)
     {
+        if (towerCache())
+        {
+            com.desertkun.brainout.components.PlayerOwnerComponent owner = currentPlayerData == null ? null :
+                currentPlayerData.getComponent(com.desertkun.brainout.components.PlayerOwnerComponent.class);
+            return owner != null && owner.getConsumableContainer().hasConsumable(
+                ((com.desertkun.brainout.data.active.PortalData)activeData).getKey());
+        }
         ClientActivatorConditionComponent condition =
                 getComponentObject().getContent().getComponentFrom(ClientActivatorConditionComponent.class);
 
@@ -61,6 +74,7 @@ public class ClientActiveActivatorComponentData<T extends ClientActiveActivatorC
 
     public String getFailedConditionLocalizedText()
     {
+        if (towerCache()) return "Нужен ключ от тайника под вышкой";
         ClientActivatorConditionComponent condition =
                 getComponentObject().getContent().getComponentFrom(ClientActivatorConditionComponent.class);
 
@@ -86,6 +100,7 @@ public class ClientActiveActivatorComponentData<T extends ClientActiveActivatorC
 
     public String getActivateText()
     {
+        if (towerCache()) return "Тайник под вышкой";
         return getContentComponent().getActivateText().get();
     }
 }

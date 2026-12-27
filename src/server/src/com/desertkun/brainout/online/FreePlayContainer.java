@@ -42,6 +42,7 @@ public class FreePlayContainer
 
     public abstract static class ContainerItem
     {
+        public boolean spare;
         public int quality;
 
         public ContainerItem(int quality)
@@ -400,6 +401,7 @@ public class FreePlayContainer
         {
             JSONObject entry = new JSONObject();
             item.write(entry);
+            if (item.spare) entry.put("spare",true);
             if (item.quality >= 0)
             {
                 entry.put("q", item.quality);
@@ -446,6 +448,7 @@ public class FreePlayContainer
                 continue;
             }
 
+            item.spare = entry.optBoolean("spare",false);
             if (item.read(entry))
             {
                 items.add(item);

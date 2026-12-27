@@ -18,11 +18,11 @@ public class FPUtils
         {
             Walkietalkie walkietalkie = BrainOutServer.ContentMgr.get("consumable-item-walkietalkie", Walkietalkie.class);
 
-            ConsumableRecord myRecord = myPoc.getConsumableContainer().getConsumable(walkietalkie);
+            ConsumableRecord myRecord = myPoc.getConsumableContainer().equippedDevice("consumable-item-walkietalkie");
 
             if (myRecord != null)
             {
-                ConsumableRecord otherRecord = otherPoc.getConsumableContainer().getConsumable(walkietalkie);
+                ConsumableRecord otherRecord = otherPoc.getConsumableContainer().equippedDevice("consumable-item-walkietalkie");
 
                 if (otherRecord != null)
                 {

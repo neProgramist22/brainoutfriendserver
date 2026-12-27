@@ -526,6 +526,7 @@ public class SaleMenu extends Menu
 
     private boolean isEquipped(ConsumableRecord record)
     {
+        if (record.deviceEquipped) return true;
         if (owner != null && (record == owner.getCurrentInstrumentRecord() ||
             record == owner.getHookedInstrumentRecord()))
             return true;

@@ -5,15 +5,36 @@ import com.badlogic.gdx.utils.FloatArray;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.desertkun.brainout.BrainOutClient;
-import com.desertkun.brainout.data.active.PlayerData;
-import com.desertkun.brainout.data.components.PlayerAnimationComponentData;
 import com.desertkun.brainout.data.interfaces.*;
 import com.desertkun.brainout.menu.ui.UIAnimation;
 import com.desertkun.brainout.utils.Traders;
-import com.desertkun.brainout.client.states.CSGame;
 
 public final class SkillInstructor implements Renderable {
     private UIAnimation model;
+    private float elapsed;
+    private long frame = -1;
+
+    // "stay" contains only setup keys. Start from the bind pose on each frame
+    // so the breathing motion never accumulates or inherits the local player's gear.
+    private void idle(com.esotericsoftware.spine.Skeleton sk) {
+        long current = com.badlogic.gdx.Gdx.graphics.getFrameId();
+        if (frame != current) {
+            frame = current;
+            elapsed += Math.min(.1f, com.badlogic.gdx.Gdx.graphics.getDeltaTime());
+        }
+        sk.setBonesToSetupPose();
+        float phase = elapsed * (1.85f + .18f * index) + index * 2.1f;
+        float breath = com.badlogic.gdx.math.MathUtils.sin(phase);
+        float glance = com.badlogic.gdx.math.MathUtils.sin(phase * .43f);
+        com.esotericsoftware.spine.Bone shoulders = sk.findBone("root-hands");
+        com.esotericsoftware.spine.Bone head = sk.findBone("head-root");
+        com.esotericsoftware.spine.Bone arm = sk.findBone("hand1");
+        shoulders.setX(shoulders.getX() * (1f + .085f * breath));
+        shoulders.setRotation(shoulders.getRotation() + 3f * breath);
+        head.setX(head.getX() * (1f + .105f * breath));
+        head.setRotation(head.getRotation() + 5f * glance - 2f * breath);
+        arm.setRotation(arm.getRotation() + 5f * glance);
+    }
     private final Vector2 origin=new Vector2(),extent=new Vector2();
     private final FloatArray vertices=new FloatArray();
     private final int index;
@@ -28,34 +49,16 @@ public final class SkillInstructor implements Renderable {
     public int getZIndex(){return 0;}
     public void render(Batch batch, RenderContext context){
         if(model==null){
-            CSGame game=BrainOutClient.ClientController.getState(CSGame.class);
-            PlayerData p=game==null?null:game.getPlayerData();
-            if(p==null || !"intro".equals(p.getDimension()))return;
-            PlayerAnimationComponentData anim=p.getComponent(PlayerAnimationComponentData.class);
-            if(anim==null||anim.getSkeleton()==null)return;
-            model=new UIAnimation(anim.getContentComponent().getAnimation());
-
-            com.esotericsoftware.spine.Skeleton sk=model.getSkeleton();
-            if(anim.getSkeleton().getSkin()!=null)sk.setSkin(anim.getSkeleton().getSkin());
-            // Capture an idle pose once. Never attach equipment or weapon skeletons.
-            com.esotericsoftware.spine.Skeleton live=anim.getSkeleton();
-            for(int i=0;i<live.getBones().size;i++){
-                com.esotericsoftware.spine.Bone from=live.getBones().get(i),to=sk.getBones().get(i);
-                to.setPosition(from.getX(),from.getY());to.setRotation(from.getRotation());
-                to.setScale(from.getScaleX(),from.getScaleY());
-            }
-            for(int i=0;i<sk.getSlots().size;i++){
-                com.esotericsoftware.spine.attachments.Attachment part=live.getSlots().get(i).getAttachment();
-                sk.getSlots().get(i).setAttachment(part instanceof com.esotericsoftware.spine.attachments.SkeletonAttachment?null:part);
-            }
+            com.desertkun.brainout.content.Animation actor=BrainOutClient.ContentMgr.get(
+                "anim-actor",com.desertkun.brainout.content.Animation.class);
             com.desertkun.brainout.content.PlayerSkin trainer=BrainOutClient.ContentMgr.get(
                 "skin-player-"+new String[]{"sergeant","doctor","engineer"}[index],com.desertkun.brainout.content.PlayerSkin.class);
-            if(trainer!=null && trainer.getData()!=null)sk.setSkin(trainer.getData());
-            sk.setPosition(0,0);
-            sk.getRootBone().setScale(1,1);
+            if(actor==null || trainer==null || trainer.getData()==null)return;
+            model=new UIAnimation(actor);
+            com.esotericsoftware.spine.Skeleton sk=model.getSkeleton();
+            sk.setSkin(trainer.getData());
+            sk.setToSetupPose();
             sk.getRootBone().setPosition(0,0);
-            com.esotericsoftware.spine.Animation pose=sk.getData().findAnimation("stay");
-            if(pose!=null){model.getState().setAnimation(0,pose,true);model.getState().apply(sk);}
             sk.updateWorldTransform();
             sk.getBounds(origin,extent,vertices);
             if(!(extent.y>0)){model=null;return;}
@@ -75,8 +78,8 @@ public final class SkillInstructor implements Renderable {
         batch.setColor(shade,shade,blue,1);
         batch.draw(cabin,x-w/2,y,w,h);
         com.esotericsoftware.spine.Skeleton sk=model.getSkeleton();
-        model.getState().update(com.badlogic.gdx.Gdx.graphics.getDeltaTime());
-        model.getState().apply(sk);
+        idle(sk);
+        sk.getRootBone().setPosition(0,0);
         sk.getRootBone().setScale(scale);
         sk.setPosition(x-(origin.x+extent.x/2)*scale-.3f,y-origin.y*scale+.94f);
         sk.updateWorldTransform();

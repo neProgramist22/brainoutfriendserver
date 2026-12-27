@@ -116,6 +116,8 @@ public class HealthComponentData<T extends HealthComponent> extends Component<T>
 
             if (health <= 0)
             {
+                // Capture before the pooled event is recycled.
+                lethalDamageKind = e.damageKind;
                 BrainOut.getInstance().postRunnable(() ->
                     onZeroHealth(e));
             }
@@ -217,6 +219,8 @@ public class HealthComponentData<T extends HealthComponent> extends Component<T>
     }
 
     public int damageSerial;
+    private String lethalDamageKind;
+    public String getLethalDamageKind() { return lethalDamageKind; }
     public void skillMaximum(float extra) {
         float next = getContentComponent().getHealth()+extra;
         if(initHealth==next)return;

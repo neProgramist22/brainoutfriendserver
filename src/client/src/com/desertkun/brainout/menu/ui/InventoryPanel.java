@@ -569,7 +569,7 @@ public abstract class InventoryPanel extends Table
                 @Override
                 public float getPrefWidth()
                 {
-                    return 192;
+                    return record.getRecord().deviceEquipped && InventoryPanel.this.noWrap() ? 116 : 192;
                 }
 
                 @Override
@@ -584,7 +584,7 @@ public abstract class InventoryPanel extends Table
 
             renderContentsItem(getHolder(), true);
 
-            getHolder().setSize(192, 64);
+            getHolder().setSize(getHolder().getPrefWidth(), 64);
 
             getActor().setUserObject(this);
             getActor().addListener(clickOverListener);

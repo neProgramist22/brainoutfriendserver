@@ -156,6 +156,7 @@ public class SoundEffectData extends EffectData implements Runnable
     {
         volume = Interpolation.circleIn.apply(MathUtils.clamp(1.0f - v, 0.0f, 1.0f));
         volume *= BrainOutClient.ClientSett.getSoundVolume().getFloatValue();
+        if (soundEffect.getID().startsWith("geiger-")) volume *= 0.5f;
     }
 
     @Override

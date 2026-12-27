@@ -21,7 +21,30 @@ public final class TraderArt {
             new Texture(Gdx.files.classpath("traders/tea.png")));
         return new AtlasRegion(tex,0,0,48,48);
     }
+    private static AtlasRegion cacheKey(boolean small){
+        Texture tex=textures.computeIfAbsent(small?"cache-small":"cache",key->{
+            Pixmap p=new Pixmap(44,21,Pixmap.Format.RGBA8888);
+            p.setColor(0x17181aff);
+            p.fillCircle(10,10,9); p.fillRectangle(15,7,28,7);
+            p.fillRectangle(31,11,5,6); p.fillRectangle(38,11,5,7);
+            p.setColor(0x936643ff);
+            p.fillCircle(10,10,8); p.fillRectangle(15,8,27,5);
+            p.fillRectangle(32,12,3,4); p.fillRectangle(39,12,3,5);
+            p.setColor(0xe6b973ff);
+            p.fillCircle(10,9,7); p.fillRectangle(15,8,27,3);
+            p.setColor(0xffdf9bff); p.drawLine(18,8,41,8); p.drawLine(7,3,13,3);
+            p.setColor(0x65472fff); p.drawLine(19,11,39,11); p.fillCircle(8,10,4);
+            p.setBlending(Pixmap.Blending.None); p.setColor(0); p.fillCircle(8,10,3);
+            if(small){
+                Pixmap q=new Pixmap(24,11,Pixmap.Format.RGBA8888);
+                q.drawPixmap(p,0,0,44,21,0,0,24,11); p.dispose(); p=q;
+            }
+            Texture result=new Texture(p); p.dispose(); return result;
+        });
+        return new AtlasRegion(tex,0,0,tex.getWidth(),tex.getHeight());
+    }
     public static AtlasRegion icon(String name){
+        if(name.startsWith("trader-cache")) return cacheKey(name.endsWith("-small"));
         if("trader-tea".equals(name))return tea();
         int i="trader-strength".equals(name)?0:"trader-relief".equals(name)?1:"trader-focus".equals(name)?2:3;
         // Inventory cards draw at native atlas size. Keep the high resolution

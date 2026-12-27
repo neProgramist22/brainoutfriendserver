@@ -129,7 +129,7 @@ public class ServerItemComponentData<T extends ServerItemComponent> extends Comp
                 {
                     Slot slot = ((Instrument) content).getSlot();
 
-                    if (poc.getInstrumentForSlot(slot) != null)
+                    if (!ConsumableRecord.isDevice(content.getID()) && poc.getInstrumentForSlot(slot) != null)
                     {
                         return false;
                     }

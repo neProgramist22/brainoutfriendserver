@@ -41,11 +41,18 @@ public class PortalData extends PointData
 
     public boolean isLocked()
     {
-        return locked;
+        return isTowerCacheEntrance() || locked;
+    }
+
+    public boolean isTowerCacheEntrance()
+    {
+        return "door-tower-8".equals(tag) && "fr-part-tower-2".equals(getDimension());
     }
 
     public ConsumableContent getKey()
     {
+        if (isTowerCacheEntrance())
+            return com.desertkun.brainout.BrainOut.ContentMgr.get("friends-cache", ConsumableContent.class);
         return ((Portal) getContent()).getKey();
     }
 

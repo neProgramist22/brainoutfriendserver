@@ -1034,6 +1034,12 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     @Override
     public boolean keyDown(int keyCode)
     {
+        if (!BrainOut.OnlineEnabled() && keyCode == BrainOutClient.ClientSett.getControls().getKeyCode(
+                KeyProperties.Keys.geiger, Input.Keys.K) && hasDevice("consumable-item-geiger"))
+        {
+            com.desertkun.brainout.mode.ClientFreeRealization.toggleGeiger();
+            return true;
+        }
         if (pda != null && keyCode == Input.Keys.ESCAPE) { closePda(); return true; }
         if (!BrainOut.OnlineEnabled() && keyCode == BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.pda, Input.Keys.M)) {
             if (pda != null) { closePda(); return true; }
@@ -1605,18 +1611,18 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     private void closePda() {
         if (pda != null) { pda.dispose(); pda = null; }
     }
-    private boolean hasPda() {
+    private boolean hasPda() { return hasDevice("freeplay-pda"); }
+
+    private boolean hasDevice(String id) {
         if (myPlayerData == null || !myPlayerData.isAlive()) return false;
         PlayerOwnerComponent owner = myPlayerData.getComponent(PlayerOwnerComponent.class);
-        return owner != null && owner.getConsumableContainer().hasConsumable(
-            BrainOutClient.ContentMgr.get("freeplay-pda",com.desertkun.brainout.content.consumable.ConsumableContent.class));
+        return owner != null && owner.getConsumableContainer().equippedDevice(id) != null;
     }
 
     private boolean hasWatch() {
         if (myPlayerData == null || !myPlayerData.isAlive()) return false;
         PlayerOwnerComponent owner=myPlayerData.getComponent(PlayerOwnerComponent.class);
-        return owner!=null && owner.getConsumableContainer().hasConsumable(
-            BrainOutClient.ContentMgr.get("consumable-item-watches",com.desertkun.brainout.content.consumable.ConsumableContent.class));
+        return owner!=null && owner.getConsumableContainer().equippedDevice("consumable-item-watches") != null;
     }
     private void hideWatch() {
         if (watch!=null) watch.remove();

@@ -9,6 +9,14 @@ public class ConsumableRecord implements Json.Serializable
 {
     private ConsumableItem item;
     private String tag;
+    public boolean deviceEquipped;
+
+    public static boolean isDevice(String id)
+    {
+        return "instrument-flashlight".equals(id) || "consumable-item-geiger".equals(id) ||
+            "freeplay-pda".equals(id) || "consumable-item-watches".equals(id) ||
+            "consumable-item-walkietalkie".equals(id);
+    }
     private int amount;
     private int id;
     private int who;
@@ -122,6 +130,7 @@ public class ConsumableRecord implements Json.Serializable
     @Override
     public void write(Json json)
     {
+        if (deviceEquipped) json.writeValue("device", true);
         json.writeValue("amount", amount);
         if (item != null)
         {
@@ -146,6 +155,7 @@ public class ConsumableRecord implements Json.Serializable
     @Override
     public void read(Json json, JsonValue jsonData)
     {
+        deviceEquipped = jsonData.getBoolean("device", false);
         who = jsonData.getInt("who", -1);
         amount = jsonData.getInt("amount");
         if (jsonData.has("item"))
