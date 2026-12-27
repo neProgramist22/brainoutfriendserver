@@ -3,18 +3,18 @@
   "files": [
     {
       "path": "client/brainout-desktop.jar",
-      "sha256": "6d26b384c5c88bc3f408aeb49b4c35eeb3bb2720688648312b0ff442b578f788",
-      "size": 34044743
+      "sha256": "325d2bfb8fb4fc38063f31f6e2c9426198d1404f1e23dd2b09ebedf99f35a48b",
+      "size": 35634639
     },
     {
       "path": "client/packages/base.zip",
-      "sha256": "3eae1c2d4681c3086b27de20b875d7304195d91bb1c4ba7624f75a4930a5ccb2",
-      "size": 36330682
+      "sha256": "94b18d3dac8db22b8d5b5d7377bb109d51f445b3c1c17dd00429b30d78497b70",
+      "size": 36331328
     },
     {
       "path": "client/packages/freeplay.zip",
-      "sha256": "816b15d50c3c4d188187248fc6a99e5ff89eb88bba9d1aaeae7c3d665dbf7cfb",
-      "size": 18337402
+      "sha256": "bc0cecd85e6d61911ccf5ecddaf19d0730c9ff98184f0af02995dbf77f17132f",
+      "size": 18337350
     },
     {
       "path": "client/packages/halloween.zip",
@@ -33,5 +33,5 @@
     }
   ],
   "removed": [],
-  "version": "fbed532b5acabe5d"
+  "version": "5b95020be9347b76"
 }

@@ -28,12 +28,12 @@
     },
     {
       "path": "server/brainout-server.jar",
-      "sha256": "13fda22bcfa2db9436b1578eae313e5509d23f9d07bd8e9356b87c54c1b7a868",
-      "size": 19700524
+      "sha256": "85122d92134d47ed79052e5c3d4cfc1c41d0841a7dd753f09fa768e81dbed219",
+      "size": 19711368
     },
     {
       "path": "server/client.sha256",
-      "sha256": "ee2d12a20b487a8d62842d118580264b2d31535734c3b52ccd4682e0ca5eedcb",
+      "sha256": "904413287fd3ac31f8decf8a9f3fec636d922aba5c5a0ad95fa16a8d74c76496",
       "size": 64
     },
     {
@@ -63,8 +63,8 @@
     },
     {
       "path": "server/freeplay-maps.shuffle",
-      "sha256": "4e904d4a6ec3e704cb5771170a419e16ff36d894c53cdabba1235ab4b9efe938",
-      "size": 1846
+      "sha256": "1c0de063c455c62c47cef184e1f8432e75e29efbb59fb901074785ee1a7669bb",
+      "size": 4503
     },
     {
       "path": "server/greetings-default.xml",
@@ -127,6 +127,16 @@
       "size": 15616
     },
     {
+      "path": "server/maps/fr-loop-forest-left.map",
+      "sha256": "aeb1483074c826887ce775fa8846845c1420cfe10f5e4c2f08b3f5f98fdc6048",
+      "size": 6467
+    },
+    {
+      "path": "server/maps/fr-loop-forest-right.map",
+      "sha256": "ddccb4203362b632894249cbb35d902e73474850eddf98219b424a86ca1689e1",
+      "size": 2718
+    },
+    {
       "path": "server/maps/fr-loop-left.map",
       "sha256": "58718d93c256bc4e64a5cfcb9687ee0234920803a32e43e50c00d8ff83414f3e",
       "size": 3481
@@ -135,6 +145,16 @@
       "path": "server/maps/fr-loop-right.map",
       "sha256": "f1ccb6d71c5fd933cbc481e1c2e7e82cc91b1840981e3c71e29541a181193462",
       "size": 3559
+    },
+    {
+      "path": "server/maps/fr-loop-swamp-left.map",
+      "sha256": "65eb3b31f8fd1efe2de44de620e3565ce32fde5ec8d8108e933441322ed9a0f1",
+      "size": 5189
+    },
+    {
+      "path": "server/maps/fr-loop-swamp-right.map",
+      "sha256": "dd7b78933a8d253ffeac1c7551784ea66c6e5c8a3c17a7a609a588c893b65001",
+      "size": 2785
     },
     {
       "path": "server/maps/fr-part-bank.map",
@@ -168,8 +188,13 @@
     },
     {
       "path": "server/maps/fr-part-checkpoint.map",
-      "sha256": "04189198dc95332c5c8ad16a9c4b447b5907d20f92ef7abf87f246e198a9e5a0",
-      "size": 10185
+      "sha256": "a3f530522651bcce12d60b0fd3020fd1ccefe79290c57690a86c6144eb8aa827",
+      "size": 10144
+    },
+    {
+      "path": "server/maps/fr-part-construction.map",
+      "sha256": "bc15d5429fe4426fc2f2f6bfaa66630cff385e39be689acd5db8d320756e603e",
+      "size": 8551
     },
     {
       "path": "server/maps/fr-part-first.map",
@@ -192,6 +217,21 @@
       "size": 3377
     },
     {
+      "path": "server/maps/fr-part-forest-5.map",
+      "sha256": "96e10b0b00e25eb2b44e945b60918559c11c174ef95f53e284b3292fc9ba0810",
+      "size": 3831
+    },
+    {
+      "path": "server/maps/fr-part-forest-6.map",
+      "sha256": "431022f757110e3f13fe90ee3b54854e38795a1e0066b290faa0de51322926ad",
+      "size": 3947
+    },
+    {
+      "path": "server/maps/fr-part-forest-7.map",
+      "sha256": "bc49b416e78f3cbc1340b509f7030430026b313eb7834d9e9d5fbe1aef4a7f38",
+      "size": 9878
+    },
+    {
       "path": "server/maps/fr-part-garage.map",
       "sha256": "7ef2ba3f7dceaf1ded80e10429d321782f16d6024426ff21c7e8c6b2b7c41684",
       "size": 12328
@@ -202,9 +242,14 @@
       "size": 4480
     },
     {
+      "path": "server/maps/fr-part-kamaz.map",
+      "sha256": "1f9dd1004ee6fc8b48293071f36ca35d5b3f2557433a261903c76f0e7761badc",
+      "size": 9507
+    },
+    {
       "path": "server/maps/fr-part-shop.map",
-      "sha256": "3fa9c9352906299f2ff168255abb41604e5ecf2e663a8d7993d4e6f317ee6713",
-      "size": 4811
+      "sha256": "d7d23e96ec387170975c98942ab78a4076a94ef1970b0dc3cb8edb61e31567ee",
+      "size": 4755
     },
     {
       "path": "server/maps/fr-part-station.map",
@@ -212,14 +257,44 @@
       "size": 5297
     },
     {
+      "path": "server/maps/fr-part-swamp-4.map",
+      "sha256": "fbfc6e8890bc7a3d7daad4dba5ce130fe7c53a93e89306bfa1f0bf4aa3717270",
+      "size": 5504
+    },
+    {
+      "path": "server/maps/fr-part-swamp-5.map",
+      "sha256": "c5c936b9610f2ce8950c3b87e00074c14d4d54d499de3ace047c590daad9e7ef",
+      "size": 3435
+    },
+    {
+      "path": "server/maps/fr-part-swamp-volga.map",
+      "sha256": "dbbe22160840def5cef7000ffee889eda83b19f2fd2ff98c1e98323f9f69ede6",
+      "size": 11090
+    },
+    {
       "path": "server/maps/fr-part-tower.map",
       "sha256": "85838b2100f6d99f48b5d11cca0d5df657713b99db8d83782990e3ec5061dbda",
       "size": 17084
     },
     {
+      "path": "server/maps/fr-part-trains.map",
+      "sha256": "056578bd81cdd3a27500ad4cd6551b0807fdce843d3d18bcf652b4ee66b80c99",
+      "size": 5878
+    },
+    {
+      "path": "server/maps/fr-part-tunnel.map",
+      "sha256": "845813ba9fe7ebcd2c01e4a037ac0a350b8ec4bc775ed0506715ff1c3ce8a9d1",
+      "size": 27550
+    },
+    {
       "path": "server/maps/fr-part-un.map",
       "sha256": "50892e554616c2faa23a09fa1497d41ca56fe2295a60754e1c60d2d8e3976ec0",
       "size": 3568
+    },
+    {
+      "path": "server/maps/fr-part-warehouse.map",
+      "sha256": "f668df578023a87beb9badd7089fc46088db02e36605102f3cd3c703751a8b83",
+      "size": 12604
     },
     {
       "path": "server/maps-set.json",
@@ -233,13 +308,13 @@
     },
     {
       "path": "server/packages/base.zip",
-      "sha256": "c89b372736d541524e8ff8509fa1a1e38f13933cac2a08773e6ccc1f44d3b901",
-      "size": 4023312
+      "sha256": "ff6cd711c69c6a97f328bd9a17ad9e20644853778549d0b3e3055d82481156d9",
+      "size": 4023776
     },
     {
       "path": "server/packages/freeplay.zip",
-      "sha256": "435e9114ce890449fd35397b3342a35a08d6501c94a5b6db0660727a5600b037",
-      "size": 325988
+      "sha256": "d9b9ce08ec7f307e41523f2348c8b5dda143e7fb5cc776fe9067c4123244f956",
+      "size": 325936
     },
     {
       "path": "server/packages/halloween.zip",
@@ -280,5 +355,5 @@
   "removed": [
     "Create-Account.cmd"
   ],
-  "version": "c4b576af655c744a"
+  "version": "92c7e2f929c7613d"
 }
