@@ -74,7 +74,8 @@ public class TaskBankGuard extends Task {
         if(scan>0)return;
         scan=.5f;
         String dim=getPlayerData().getDimension();
-        boolean outside="default".equals(dim), bunker=dim.startsWith("fr-part-bunker");
+        boolean outside=getMap() instanceof com.desertkun.brainout.data.ServerFreeplayMap &&
+            ((com.desertkun.brainout.data.ServerFreeplayMap)getMap()).getRaidRegion()!=null, bunker=dim.startsWith("fr-part-bunker");
 
         ServerFreePartnerBotComponent party =
             getPlayerData().getComponent(ServerFreePartnerBotComponent.class);

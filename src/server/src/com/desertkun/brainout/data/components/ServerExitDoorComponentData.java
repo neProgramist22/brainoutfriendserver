@@ -56,7 +56,7 @@ public class ServerExitDoorComponentData extends Component<ServerFreeplayExitDoo
 
     private boolean isAllowedToLeave(PlayerData playerData)
     {
-        return true;
+        return playerData.getMap() == getMap();
     }
 
     private void enter(Client client, PlayerData playerData)
@@ -86,11 +86,13 @@ public class ServerExitDoorComponentData extends Component<ServerFreeplayExitDoo
 
         ServerFreeRealization free = ((ServerFreeRealization) mode.getRealization());
 
+        if (!free.exitOpen(getMap().getDimension())) return;
         playerClient.enablePlayer(false);
 
         progress.startCancellable(5.0f, () ->
         {
-            free.playerExit(playerData, playerClient);
+            if (isAllowedToLeave(playerData) && free.exitOpen(getMap().getDimension()))
+                free.playerExit(playerData, playerClient);
             playerClient.enablePlayer(true);
         }, () ->
         {

@@ -17,6 +17,11 @@ import org.json.JSONObject;
 @Reflect("data.ServerFreeplayMap")
 public class ServerFreeplayMap extends ServerMap
 {
+    // Runtime metadata stays on the server. Map custom fields are also HTTP headers.
+    private JSONObject raidRegion;
+    public void setRaidRegion(JSONObject region) { raidRegion = region; }
+    public JSONObject getRaidRegion() { return raidRegion; }
+
     private RealEstateInfo realEstateInfo = null;
 
     public void setRealEstateInfo(RealEstateInfo realEstateInfo)

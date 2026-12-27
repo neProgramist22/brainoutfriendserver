@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
-TAG = re.compile(r"v\d+\.\d+\.\d+")
+TAG = re.compile(r"v\d+\.\d+(?:\.\d+)?")
 MODULUS = re.compile(r"\$ManifestModulus\s*=\s*'([^']+)'")
 UPDATERS = (ROOT / "bootstrap/Update-Client.ps1", ROOT / "server/Update-Server.ps1")
 RELEASE_PATHS = ("self/", "manifest.json", "manifest.json.sig", "server-manifest.json", "server-manifest.json.sig", "objects/")
@@ -78,7 +78,7 @@ def main():
     args = parser.parse_args()
 
     if not TAG.fullmatch(args.tag):
-        raise SystemExit("Tag must look like v1.0.2")
+        raise SystemExit("Tag must look like v1.1 or v1.0.2")
     if not args.key:
         raise SystemExit("Pass --key or set BRAINOUT_SIGN_KEY")
     key = Path(args.key).resolve()

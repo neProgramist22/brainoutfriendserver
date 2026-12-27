@@ -31,7 +31,19 @@ def patch(path, key, change):
         tmp.unlink(missing_ok=True)
 
 
+def documents(db):
+    from copy import deepcopy
+    items=db['content']
+    doc=deepcopy(items['freeplay-passport-1'])
+    doc.update(name='ITEM_SECRET_DOCS',description='ITEM_SECRET_DOCS_DESC',stacks=False)
+    doc['components']=[c for c in doc['components'] if not c['class'].endswith('CampFireFuelComponent')]
+    items['friends-documents']=doc
+
+
 def translate(data):
+    data['data']['ITEM_KEYS_GARAGE']['RU']='Ключ от инвентаря'
+    data['data']['ITEM_SECRET_DOCS']={'RU':'Секретные документы'}
+    data['data']['ITEM_SECRET_DOCS_DESC']={'RU':'Закрытые материалы. Можно дорого продать.'}
     def add(prefix,keys,values):
         for k,v in zip(keys.split(),values.split('|'),strict=True):
             data['data'].setdefault(prefix+k,{}).setdefault('RU',v)
@@ -50,7 +62,7 @@ def adjust_zombies(db):
 
 def remove_paint_spawn(db):
     items = db['content']['freeplay-items-spawm']['items']
-    items[:] = [row for row in items if row.get('item') != 'consumable-item-paint']
+    items[:] = [row for row in items if row.get('item') not in ('consumable-item-paint','freeplay-keys-rfid')]
 
 
 def prepare(client,server):
@@ -66,6 +78,7 @@ def prepare(client,server):
                 tmp.replace(base)
             finally:
                 tmp.unlink(missing_ok=True)
+        patch(base,'content.json',documents)
         patch(folder/'halloween.zip','content.json',adjust_zombies)
         patch(folder/'freeplay.zip','content.json',remove_paint_spawn)
     patch(client/'base.zip','data/texts.json',translate)

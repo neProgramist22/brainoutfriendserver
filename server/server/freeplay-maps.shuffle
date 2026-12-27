@@ -2,60 +2,169 @@
   "dimensions": {
     "default": {
       "maps": {
-        "maps/fr-part-first.map": {
-          "position": 1
-        },
-        "maps/fr-part-checkpoint.map": {
-          "position": 2
-        },
-        "maps/fr-part-station.map": {
-          "position": 4
-        },
-        "maps/fr-part-bridge.map": {
-          "position": 5
-        },
-        "maps/fr-part-garage.map": {
-          "position": 6
-        },
-        "maps/fr-part-un.map": {
-          "position": 7
-        },
-        "maps/fr-part-building.map": {
-          "position": 8
-        },
-        "maps/fr-part-gas.map": {
-          "position": 10
-        },
-        "maps/fr-part-building-2.map": {
-          "position": 11
-        },
-        "maps/fr-part-bank.map": {
-          "position": 12
-        },
-        "maps/fr-part-btr.map": {
-          "position": 13
-        },
-        "maps/fr-part-shop.map": {
-          "position": 14
-        },
-        "maps/fr-part-bunker.map": {
-          "position": 15
-        },
-        "maps/fr-part-forest-1.map": {
-          "position": 3
-        },
-        "maps/fr-part-forest-3.map": {
-          "position": 9
-        },
-        "maps/fr-loop-left.map": {
+        "maps/fr-loop-forest-left.map": {
           "position": 0
         },
-        "maps/fr-loop-right.map": {
-          "position": 16
+        "maps/fr-part-bridge.map": {
+          "position": 1,
+          "title": "Мост"
+        },
+        "maps/fr-part-checkpoint.map": {
+          "position": 2,
+          "title": "КПП"
+        },
+        "maps/fr-part-forest-3.map": {
+          "position": 3,
+          "title": "Лесополоса"
+        },
+        "maps/fr-part-building-2.map": {
+          "position": 4,
+          "title": "Аптека"
+        },
+        "maps/fr-part-building.map": {
+          "position": 5,
+          "title": "Жилой дом"
+        },
+        "maps/fr-part-bank.map": {
+          "position": 6,
+          "title": "Банк"
+        },
+        "maps/fr-part-gas.map": {
+          "position": 7,
+          "title": "Заправка"
+        },
+        "maps/fr-part-swamp-volga.map": {
+          "position": 8,
+          "title": "Заброшка"
+        },
+        "maps/fr-loop-forest-right.map": {
+          "position": 9
         }
       },
       "custom": {
         "parallax": "parr-freeplay"
+      },
+      "region": {
+        "name": "Город",
+        "crows": 6,
+        "weight": 40,
+        "coyote": 0,
+        "fox": 0,
+        "cricket": 8
+      }
+    },
+    "forest": {
+      "maps": {
+        "maps/fr-loop-swamp-left.map": {
+          "position": 0
+        },
+        "maps/fr-part-tunnel.map": {
+          "position": 1,
+          "title": "Место утечки"
+        },
+        "maps/fr-part-station.map": {
+          "position": 2,
+          "title": "ЖД станция"
+        },
+        "maps/fr-part-trains.map": {
+          "position": 3,
+          "title": "Поезда"
+        },
+        "maps/fr-part-forest-6.map": {
+          "position": 4,
+          "title": "Лесной проход"
+        },
+        "maps/fr-part-garage.map": {
+          "position": 5,
+          "title": "Инвентарь"
+        },
+        "maps/fr-part-forest-7.map": {
+          "position": 6,
+          "title": "Склады"
+        },
+        "maps/fr-part-tower.map": {
+          "position": 7,
+          "title": "Радиовышка"
+        },
+        "maps/fr-part-swamp-4.map": {
+          "position": 8,
+          "title": "Дом связного"
+        },
+        "maps/fr-part-swamp-5.map": {
+          "position": 9,
+          "title": "Армейский проход"
+        },
+        "maps/fr-loop-swamp-right.map": {
+          "position": 10
+        }
+      },
+      "custom": {
+        "parallax": "parr-freeplay-forest"
+      },
+      "region": {
+        "name": "Вышка",
+        "crows": 7,
+        "weight": 30,
+        "coyote": 2,
+        "fox": 3,
+        "cricket": 14
+      }
+    },
+    "swamp2": {
+      "maps": {
+        "maps/fr-loop-left.map": {
+          "position": 0
+        },
+        "maps/fr-part-un.map": {
+          "position": 1,
+          "title": "Блокпост"
+        },
+        "maps/fr-part-construction.map": {
+          "position": 2,
+          "title": "Стройка"
+        },
+        "maps/fr-part-bunker.map": {
+          "position": 3,
+          "title": "Бункер"
+        },
+        "maps/fr-part-kamaz.map": {
+          "position": 4,
+          "title": "Стоянка"
+        },
+        "maps/fr-part-forest-5.map": {
+          "position": 5,
+          "title": "Смотровая"
+        },
+        "maps/fr-part-forest-2.map": {
+          "position": 6,
+          "title": "Коридор"
+        },
+        "maps/fr-part-btr.map": {
+          "position": 7,
+          "title": "БТР"
+        },
+        "maps/fr-part-warehouse.map": {
+          "position": 8,
+          "title": "Барак"
+        },
+        "maps/fr-part-shop.map": {
+          "position": 9,
+          "title": "Въезд"
+        },
+        "maps/fr-loop-right.map": {
+          "position": 10
+        }
+      },
+      "custom": {
+        "parallax": "parr-freeplay"
+      },
+      "region": {
+        "name": "Бункер",
+        "crows": 7,
+        "weight": 30,
+        "coyote": 2,
+        "fox": 1,
+        "cricket": 10
       }
     },
     "intro": {
@@ -64,19 +173,6 @@
       },
       "custom": {
         "parallax": "parr-freeplay"
-      }
-    },
-    "forest": {
-      "maps": {
-        "maps/fr-part-forest-2.map": {
-          "position": 0
-        },
-        "maps/fr-part-tower.map": {
-          "position": 1
-        }
-      },
-      "custom": {
-        "parallax": "parr-freeplay-forest"
       }
     }
   }

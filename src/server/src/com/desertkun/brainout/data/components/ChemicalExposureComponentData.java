@@ -51,6 +51,9 @@ public class ChemicalExposureComponentData extends Component<ChemicalExposureCom
         {
             PlayerAnimationComponentData anim = player.getComponent(PlayerAnimationComponentData.class);
 
+            com.desertkun.brainout.components.ServerFreePartnerBotComponent party =
+                player.getComponent(com.desertkun.brainout.components.ServerFreePartnerBotComponent.class);
+            if (party != null && "leak-guards".equals(party.getPartyId())) continue;
             if (anim == null)
                 continue;
 

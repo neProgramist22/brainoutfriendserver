@@ -38,10 +38,12 @@ public class ShuffledMapSource extends MapSource implements MapSource.Settings
         public String map;
         public Array<ServerMap> data;
         public int position;
+        public String title;
 
         public MapInDimension(String map, JSONObject settings)
         {
             this.map = map;
+            this.title = settings.optString("title", map);
             this.position = settings.optInt("position", -1);
         }
 
@@ -54,6 +56,7 @@ public class ShuffledMapSource extends MapSource implements MapSource.Settings
     public class DimensionCollection
     {
         private String name;
+        private JSONObject region;
         private Array<MapInDimension> maps;
         private ObjectMap<String, String> custom;
 
@@ -68,6 +71,7 @@ public class ShuffledMapSource extends MapSource implements MapSource.Settings
 
         public void read(JSONObject data)
         {
+            region = data.optJSONObject("region");
             JSONObject maps = data.getJSONObject("maps");
 
             for (String mapName : maps.keySet())
@@ -126,7 +130,7 @@ public class ShuffledMapSource extends MapSource implements MapSource.Settings
 
         try
         {
-            shuffle = new JSONObject(new String(Files.readAllBytes(Paths.get(map))));
+            shuffle = new JSONObject(new String(Files.readAllBytes(Paths.get(map)), java.nio.charset.StandardCharsets.UTF_8));
         }
         catch (IOException e)
         {
@@ -205,6 +209,7 @@ public class ShuffledMapSource extends MapSource implements MapSource.Settings
                     map.custom.put(entry.key, entry.value);
                 }
 
+                org.json.JSONArray segments = new org.json.JSONArray();
                 int offsetX = 0;
                 int offsetY = 0;
 
@@ -261,6 +266,17 @@ public class ShuffledMapSource extends MapSource implements MapSource.Settings
                         serverMap.getActives().getTagList().clear();
                         serverMap.getActives().clear();
 
+                        if (dimension.region != null && !m.map.contains("fr-loop-"))
+                        {
+                            org.json.JSONArray rooms = new org.json.JSONArray();
+                            for (int index=0; index<m.data.size; index++) {
+                                ServerMap room=m.data.get(index);
+                                if (room != serverMap) rooms.put(room.getDimension());
+                            }
+                            segments.put(new JSONObject().put("file", m.map).put("title", m.title)
+                                .put("start", offsetX * Constants.Core.CHUNK_SIZE)
+                                .put("width", blockWidth * Constants.Core.CHUNK_SIZE).put("rooms", rooms));
+                        }
                         offsetX += blockWidth;
                     }
                 }
@@ -283,6 +299,10 @@ public class ShuffledMapSource extends MapSource implements MapSource.Settings
                     }
                 }
 
+                if (dimension.region != null)
+                {
+                    ((ServerFreeplayMap) map).setRaidRegion(dimension.region.put("segments", segments));
+                }
                 maps.add(map);
 
                 if (Log.INFO)

@@ -301,6 +301,19 @@ public class PlayerHandlers implements Disposable
                 }
                 request.success(id,new JSONObject());
             }));
+            handleRequest("friends_pda", (args,id,request) -> BrainOutServer.PostRunnable(() -> {
+                PlayerData body = playerClient.getPlayerData();
+                PlayerOwnerComponent owner = body == null ? null : body.getComponent(PlayerOwnerComponent.class);
+                if (owner == null || !body.isAlive() || body.getMap()==null ||
+                    !owner.getConsumableContainer().hasConsumable(BrainOutServer.ContentMgr.get("freeplay-pda",
+                        com.desertkun.brainout.content.consumable.ConsumableContent.class)) ||
+                    !(BrainOutServer.Controller.getGameMode().getRealization() instanceof ServerFreeRealization)) {
+                    request.error(id,"КПК недоступен");
+                    return;
+                }
+                request.success(id,((ServerFreeRealization)BrainOutServer.Controller.getGameMode().getRealization()).pdaStatus(body));
+            }));
+
             handleRequest("friends_teleport", (args,id,request) -> BrainOutServer.PostRunnable(() -> {
                 PlayerData body = playerClient.getPlayerData();
 

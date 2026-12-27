@@ -80,6 +80,7 @@ import java.util.*;
 
 public class ServerFreeRealization extends ServerRealization<GameModeFree>
 {
+    private final RaidRegions regions=new RaidRegions();
     private Array<ActiveData> spawnPool;
 
     public class Party
@@ -1230,7 +1231,15 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         return crateItems.get(tag);
     }
 
-    private void generateSpecialItems()
+    private boolean leakOccupied() {
+        for (Map map : Map.All())
+            if (map.getDimension().startsWith("fr-part-tunnel-") && hasLivingPlayer(map)) return true;
+        return false;
+    }
+
+    private void generateSpecialItems() { generateSpecialItems(true); }
+
+    private void generateSpecialItems(boolean daily)
     {
         if (FreePlayItemsContent.Get() != null)
         {
@@ -1262,7 +1271,9 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                 }
             }
             final boolean bunkerOccupied = occupied;
+            boolean skipLeak = !daily || leakOccupied();
             FreePlayItemsContent.Get().enforce((tag, noPlayer) ->
+                skipLeak && "tunnel-safe".equals(tag) ? null :
                 query(tag, noPlayer, occupiedRooms, bunkerOccupied));
         }
     }
@@ -1442,20 +1453,35 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
     private void refreshBunkerAndClaymores()
     {
+        if (!leakOccupied()) {
+            for (String tag : new String[]{"tunnel","tunnel-safe"}) {
+                Array<ItemData> boxes = crateItems.get(tag);
+                if (boxes == null) continue;
+                for (ItemData box : boxes) {
+                    box.getRecords().clear();
+                    ServerRoundLockComponentData lock = box.getComponent(ServerRoundLockComponentData.class);
+                    if (lock != null) lock.lock();
+                    box.updated();
+                }
+            }
+        }
         changeSafeCode(true, true);
         resetBank();
         stockLockedRooms();
         populateBunker();
-        ServerMap map = Map.Get("default", ServerMap.class);
-        Array<ActiveData> oldMines = new Array<>();
-        for (ActiveData active : map.getActives().values())
-        {
-            if ("freeplay-world-claymore".equals(active.getCreator().getID()))
-                oldMines.add(active);
+        populateLeak();
+        exits = exitMask(MathUtils.random(99));
+        for(RaidRegions.Street street:regions.streets){
+            ServerMap map = street.map;
+            Array<ActiveData> oldMines = new Array<>();
+            for (ActiveData active : map.getActives().values())
+            {
+                if ("freeplay-world-claymore".equals(active.getCreator().getID()))
+                    oldMines.add(active);
+            }
+            for (ActiveData mine : oldMines)
+                map.removeActive(mine, true, true, false);
         }
-        for (ActiveData mine : oldMines)
-            map.removeActive(mine, true, true, false);
-
         placeWorldClaymores();
     }
 
@@ -1505,47 +1531,50 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
     private void placeWorldClaymores()
     {
-        ServerMap map = Map.Get("default", ServerMap.class);
+        for(RaidRegions.Street street:regions.streets)placeMines(street);
+    }
+
+    private void placeMines(RaidRegions.Street street) {
+        ServerMap map=street.map;
         ThrowableActive claymore = BrainOutServer.ContentMgr.get("freeplay-world-claymore", ThrowableActive.class);
         Instrument instrument = BrainOutServer.ContentMgr.get("instrument-claymore", Instrument.class);
         int layer = Constants.Layers.BLOCK_LAYER_FOREGROUND;
         Array<Rectangle> obstacles = claymoreObstacles(map);
         IntArray columns = new IntArray();
         int placed = 0;
-        for (int sector=0;sector<15;sector++) {
-        columns.clear();
-        int start=128+sector*192;
-        for (int x=start;x<start+192;x++) columns.add(x);
-        columns.shuffle();
-        int before=placed;
-        for (int i = 0; i < columns.size && placed == before; i++)
-        {
-            int x = columns.get(i);
-            for (int y = 1; y < map.getHeight() - 3; y++)
+        for (RaidRegions.Sector sector:street.sectors) {
+            columns.clear();
+            for (int x=sector.start;x<sector.end;x++) columns.add(x);
+            columns.shuffle();
+            int before=placed;
+            for (int i = 0; i < columns.size && placed == before; i++)
             {
-                BlockData ground = map.getBlockAt(x, y, layer);
-                if (ground == null || !ground.isConcrete() ||
-                    map.getBlockAt(x, y + 1, layer) != null ||
-                    map.getBlockAt(x, y + 2, layer) != null ||
-                    map.getBlockAt(x, y + 3, layer) != null) continue;
-                // Reject this column instead of moving a hidden mine onto a roof.
-                if (!clearClaymoreSite(map, obstacles, x, y + 1)) break;
-                ThrowableActiveData mine = (ThrowableActiveData)claymore.getData(map.getDimension());
-                mine.setOwnerId(-1);
-                mine.setLayer(Constants.Layers.ACTIVE_LAYER_2);
-                mine.setzIndex(-1);
-                InstrumentInfo info = new InstrumentInfo();
-                info.instrument = instrument;
-                info.skin = instrument.getDefaultSkin();
-                mine.setLaunchedBy(info);
-                mine.setPosition(x + 0.5f, y + 1.5f);
-                map.addActive(map.generateServerId(), mine, true);
-                placed++;
-                break;
+                int x = columns.get(i);
+                for (int y = 1; y < map.getHeight() - 3; y++)
+                {
+                    BlockData ground = map.getBlockAt(x, y, layer);
+                    if (ground == null || !ground.isConcrete() ||
+                        map.getBlockAt(x, y + 1, layer) != null ||
+                        map.getBlockAt(x, y + 2, layer) != null ||
+                        map.getBlockAt(x, y + 3, layer) != null) continue;
+                    // Reject this column instead of moving a hidden mine onto a roof.
+                    if (!street.clear(x+.5f,y+1.5f) || !clearClaymoreSite(map, obstacles, x, y + 1)) break;
+                    ThrowableActiveData mine = (ThrowableActiveData)claymore.getData(map.getDimension());
+                    mine.setOwnerId(-1);
+                    mine.setLayer(Constants.Layers.ACTIVE_LAYER_2);
+                    mine.setzIndex(-1);
+                    InstrumentInfo info = new InstrumentInfo();
+                    info.instrument = instrument;
+                    info.skin = instrument.getDefaultSkin();
+                    mine.setLaunchedBy(info);
+                    mine.setPosition(x + 0.5f, y + 1.5f);
+                    map.addActive(map.generateServerId(), mine, true);
+                    placed++;
+                    break;
+                }
             }
         }
-        }
-        if (Log.INFO) Log.info("World claymores placed: " + placed);
+        if (Log.INFO) Log.info("World claymores placed: " + street.id()+" "+ placed);
     }
 
     private void give(ConsumableContainer inventory,String dimension,String id,int amount) {
@@ -1576,7 +1605,128 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         }
     }
 
+    // One roll per selected crate. Refill only missing stock at the daily reset.
+    private void stockLeak(Array<ItemData> boxes, boolean hazardous) {
+        int need = MathUtils.random(4, hazardous ? 5 : 6);
+        Array<ItemData> empty = new Array<>();
+        for (ItemData box : boxes) {
+            if (box.getRecords().getData().size == 0) empty.add(box);
+            else need--;
+        }
+        empty.shuffle();
+        while (need-- > 0 && empty.size > 0) {
+            ItemData box = empty.pop();
+            int roll = MathUtils.random(99);
+            String id;
+            int amount = 1;
+            if (hazardous) {
+                if (roll < 15) id = MathUtils.randomBoolean() ? "weapon-m98b" : "weapon-m4a1";
+                else if (roll < 25) id = "item-armor-vest-fp";
+                else if (roll < 35) id = "item-helmet-pasgt-fp";
+                else if (roll < 50) { id = "bullet-338-Lapua"; amount = 10; }
+                else if (roll < 60) id = "friends-focus";
+                else if (roll < 70) id = "friends-strength";
+                else if (roll < 80) id = "friends-relief";
+                else if (roll < 90) id = "consumable-case-standard";
+                else { id = "freeplay-ru"; amount = 1000; }
+            } else {
+                if (roll < 20) id = "consumable-item-radx";
+                else if (roll < 35) id = "consumable-item-medikit";
+                else if (roll < 45) id = "consumable-item-bandages";
+                else if (roll < 55) id = "consumable-item-energy-drink";
+                else if (roll < 65) id = "consumable-item-geiger";
+                else if (roll < 80) id = "consumable-item-junk";
+                else { id = "bullet-5.45x39"; amount = 30; }
+            }
+            give(box.getRecords(), box.getDimension(), id, amount);
+            box.updated();
+        }
+    }
+
+    private static final String DOCUMENTS = "friends-documents";
+    private void stockDocuments(Array<ItemData> boxes) {
+        Array<ItemData> candidates = new Array<>();
+        for (ItemData box : boxes) {
+            for (ConsumableRecord record : box.getRecords().getData().values())
+                if (DOCUMENTS.equals(record.getItem().getContent().getID())) return;
+            if (!"tunnel".equals(box.tag) || box.getRecords().getData().size == 0) candidates.add(box);
+        }
+        if (candidates.size > 0) {
+            ItemData box = candidates.random();
+            give(box.getRecords(), box.getDimension(), DOCUMENTS, 1);
+            box.updated();
+        }
+    }
+
+    private final java.util.HashMap<String, PlayerData> leakGuards = new java.util.HashMap<>();
+    private static boolean activeGuard(PlayerData guard) {
+        return guard != null && guard.isAlive() && guard.getMap() != null &&
+            guard.getMap().getActives().get(guard.getId()) == guard;
+    }
+
+    private void populateLeak() {
+        for (int id : new int[]{1,3,5,7}) {
+            String name = "fr-part-tunnel-" + id;
+            Map room = Map.Get(name);
+            PlayerData old = leakGuards.get(name);
+            if (room == null || (activeGuard(old) && old.getMap() == room) || hasLivingPlayer(room)) continue;
+            ActiveData post = room.getActiveForTag(Constants.ActiveTags.MARKER, a -> "bots".equals(((MarkerData)a).tag));
+            if (post != null) leakGuards.put(name, spawnRaider(room,post.getX(),post.getY(),true,post));
+        }
+    }
+
+    private int exits;
+    static int exitMask(int roll) { return roll < 42 ? 1 : roll < 84 ? 2 : 3; }
+    public JSONObject pdaStatus(PlayerData body) {
+        String dim = body.getDimension();
+        RaidRegions.Street street = regions.parent.get(dim);
+        RaidRegions.Sector sector = street == null ? null :
+            street.map == body.getMap() ? street.sector(body.getX()) : regions.rooms.get(dim);
+        int index = sector == null ? -1 : street.sectors.indexOf(sector);
+        String region = street == null ? "" : street.id();
+        if ("forest-1-1".equals(dim) || "fr-part-kamaz-2".equals(dim)) {
+            region = "passage";
+            index = "forest-1-1".equals(dim) ? 0 : 1;
+        }
+        return new JSONObject().put("region",region).put("sector",index).put("exits",exits);
+    }
+
+    public boolean exitOpen(String room) {
+        return ("fr-part-building-9".equals(room) && (exits & 1)!=0) ||
+               ("fr-part-warehouse-3".equals(room) && (exits & 2)!=0);
+    }
+
+    private void stockLeakRewards() {
+        Array<ItemData> normal = new Array<>(), hazardous = new Array<>();
+        if (crateItems.get("tunnel") != null) {
+            for (ItemData box : crateItems.get("tunnel")) {
+                switch (box.getDimension()) {
+                    case "fr-part-tunnel-1": case "fr-part-tunnel-2":
+                    case "fr-part-tunnel-5": case "fr-part-tunnel-8":
+                        hazardous.add(box);
+                        break;
+                    default: normal.add(box);
+                }
+            }
+            stockLeak(normal, false);
+            stockLeak(hazardous, true);
+        }
+        normal.addAll(hazardous);
+        stockDocuments(normal);
+    }
+
+    private void stockRegionRewards() {
+        if (!leakOccupied()) stockLeakRewards();
+        Array<ItemData> bunker = new Array<>();
+        if (crateItems.get("") != null) for (ItemData box : crateItems.get(""))
+            if (box.getDimension().startsWith("fr-part-bunker-")) bunker.add(box);
+        stockDocuments(bunker);
+        stockRoom("tower", new String[]{"weapon-flare"}, 1);
+        stockRoom("tower", new String[]{"flare-bullet-green"}, 1);
+    }
+
     private void stockLockedRooms() {
+        stockRegionRewards();
         stockRoom("apartment",new String[]{"consumable-item-milk","consumable-item-energy-drink","consumable-item-icecream"},MathUtils.random(2,4));
         stockRoom("garage-bonus",new String[]{"consumable-item-junk"},MathUtils.random(2,3));
         stockRoom("garage-bonus",new String[]{"instrument-binoculars","instrument-flashlight"},1);
@@ -1590,6 +1740,10 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         super.init(callback);
 
         initPools();
+        regions.load();
+        raindims.clear();
+        raindims.add("intro");
+        for(RaidRegions.Street street:regions.streets)raindims.add(street.id());
         spawnDoors();
         placeWorldClaymores();
         generateNewItems();
@@ -1601,11 +1755,13 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         resetBank();
         stockLockedRooms();
         populateBunker();
+        populateLeak();
+        exits = exitMask(MathUtils.random(99));
 
         scheduleTask(() -> updateTimeOfDay(true), 30000, 30000);
         scheduleTask(this::updateRain, 30000, 30000);
         scheduleTask(this::generateNewItems, 10000, 900000);
-        scheduleTask(this::generateSpecialItems, 900000, 900000);
+        scheduleTask(() -> generateSpecialItems(false), 900000, 900000);
         scheduleTask(this::spendAMinute, 60000, 60000);
         scheduleTask(this::updateCrickets, 2000, 2000);
         scheduleTask(this::syncWaves, 5000, 5000);
@@ -1805,12 +1961,12 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         Player player = BrainOutServer.ContentMgr.get("player-crow", Player.class);
         Team team = BrainOutServer.ContentMgr.get("team-freeplay", Team.class);
 
-        for (String dim : dims)
+        for (RaidRegions.Street street : regions.streets)
         {
-            Map map = Map.Get(dim);
+            Map map = street.map;
 
             int have = map.countActivesForID("player-crow");
-            int need = 11;
+            int need = street.settings.getInt("crows");
 
             for (int i = have; i < need; i++)
             {
@@ -1888,8 +2044,9 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     public void startBankAlarm()
     {
         if (bankStarted) return;
+        if(regions.bank==null)return;
         bankStarted = true;
-        Map outside = Map.Get("default");
+        Map outside = regions.bank.map;
         ActiveData bankDoor = outside.getActiveForTag_(Constants.ActiveTags.PORTAL,
             a -> a instanceof PortalData && "door-bank-1".equals(((PortalData)a).getTag()));
         Map bank = Map.Get("fr-part-bank-1");
@@ -1911,7 +2068,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             if (!(cl instanceof PlayerClient) || p == null) continue;
             String dimension = p.getDimension();
             String doorTag;
-            if ("default".equals(dimension))
+            if (outside.getDimension().equals(dimension))
                 doorTag = "door-bank-1";
             else if (dimension.startsWith("fr-part-bank-"))
                 doorTag = "door-bank-" + dimension.substring("fr-part-bank-".length());
@@ -1932,7 +2089,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         for (int i = bunkerGuards.size - 1; i >= 0; i--)
         {
             PlayerData guard = bunkerGuards.get(i);
-            if (!guard.isAlive() || guard.getMap() == null)
+            if (!activeGuard(guard))
                 bunkerGuards.removeIndex(i);
             else if (!guard.getDimension().startsWith("fr-part-bunker-"))
             {
@@ -1952,33 +2109,43 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         }
         int phase=time>=0.8f+0.4f/3 ? 2 : time>=0.8f+0.2f/3 ? 1 : 0;
         if (phase<=nightPhase) return;
-        ServerMap map=Map.Get("default",ServerMap.class);
-        if (map == null) return;
-        IntArray sectors=new IntArray();
-        for(int i=0;i<15;i++) sectors.add(i);
-        sectors.shuffle();
-        // Keep four sectors random. Prefer two distinct occupied sectors,
-        // checking actual visibility for every spawn below.
-        IntArray occupied = new IntArray();
-        for (Client client : BrainOutServer.Controller.getClients().values()) {
-            if (!(client instanceof PlayerClient)) continue;
-            PlayerData target = client.getPlayerData();
-            if (target == null || !target.isAlive() || target.getMap() != map) continue;
-            int index = MathUtils.clamp((int)(target.getX() - 128) / 192, 0, 14);
-            if (!occupied.contains(index)) occupied.add(index);
+        int size=regions.streets.size();
+        int[] players=new int[size],capacity=new int[size];
+        ObjectSet<RaidRegions.Sector> occupied=new ObjectSet<>();
+        for(int i=0;i<size;i++)capacity[i]=regions.streets.get(i).sectors.size();
+        for(Client c:BrainOutServer.Controller.getClients().values()){
+            if(!(c instanceof PlayerClient))continue;
+            PlayerData target=c.getPlayerData();
+            if(target==null || !target.isAlive())continue;
+            RaidRegions.Street st=regions.parent.get(target.getDimension());
+            if(st==null)continue;
+            players[regions.streets.indexOf(st)]++;
+            RaidRegions.Sector sector=target.getMap()==st.map ? st.sector(target.getX()) : regions.rooms.get(target.getDimension());
+            if(sector!=null)occupied.add(sector);
         }
-        occupied.shuffle();
-        for (int i = 0; i < Math.min(2, occupied.size); i++)
-            sectors.swap(i, sectors.indexOf(occupied.get(i)));
+        int[] quotas=RaidRegions.quotas(players,capacity);
         int populated=0;
-        for(int sector:sectors.toArray()) {
+        for(int i=0;i<size;i++)if(quotas[i]>0)
+            populated+=spawnWave(regions.streets.get(i),quotas[i],occupied);
+        nightPhase=phase;
+        if(Log.INFO)Log.info("Night wave "+phase+", sectors "+populated+", tracked zombies "+nightZombies.size);
+    }
+
+    private int spawnWave(RaidRegions.Street street,int quota,ObjectSet<RaidRegions.Sector> occupied){
+        ServerMap map=street.map;
+        Array<RaidRegions.Sector> sectors=new Array<>();
+        for(RaidRegions.Sector sector:street.sectors)sectors.add(sector);
+        sectors.shuffle();
+        sectors.sort((a,b)->Boolean.compare(occupied.contains(b),occupied.contains(a)));
+        int populated=0;
+        for(RaidRegions.Sector sector:sectors){
             IntArray xs=new IntArray();
-            for(int i=0;i<192;i++) xs.add(128+sector*192+i);
+            for(int x=sector.start;x<sector.end;x++)xs.add(x);
             xs.shuffle();
             int wanted=MathUtils.random(2,4), placed=0;
             for(int x:xs.toArray()) {
                 int y=groundLevel(map,x);
-                if(y<0) continue;
+                if(y<0 || !street.clear(x+.5f,y+2.5f)) continue;
                 boolean visible=false;
                 for(Client c:BrainOutServer.Controller.getClients().values()){
                     PlayerData player=c.getPlayerData();
@@ -1989,11 +2156,9 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                 nightZombies.add(spawnRaider(map,x+0.5f,y+2.5f,false));
                 if(++placed==wanted)break;
             }
-            if(placed>0 && ++populated==6)break;
+            if(placed>0 && ++populated==quota)break;
         }
-        if (populated > 0) nightPhase=phase;
-        if (Log.INFO) Log.info("Night wave " + phase + ", sectors " + populated +
-                ", tracked zombies " + nightZombies.size);
+        return populated;
     }
 
     private int groundLevel(Map map,int x) {
@@ -2008,7 +2173,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
     private void populateBunker() {
         for(int i=bunkerGuards.size-1;i>=0;i--)
-            if(!bunkerGuards.get(i).isAlive() || bunkerGuards.get(i).getMap()==null) bunkerGuards.removeIndex(i);
+            if(!activeGuard(bunkerGuards.get(i))) bunkerGuards.removeIndex(i);
         Array<Map> rooms = new Array<>();
         for (Map m : Map.All()) {
             if (m.getDimension().startsWith("fr-part-bunker-") && !hasLivingPlayer(m) &&
@@ -2023,7 +2188,12 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     }
 
     private PlayerData spawnRaider(Map m,float x,float y,boolean guard) {
+        return spawnRaider(m,x,y,guard,null);
+    }
+
+    private PlayerData spawnRaider(Map m,float x,float y,boolean guard,ActiveData post) {
         String dim=m.getDimension();
+        boolean leak=post!=null;
         Player type=BrainOutServer.ContentMgr.get(guard?"player-default":ZOMBIES.random(),Player.class);
         PlayerData p=(PlayerData)type.getData(dim);
         p.setTeam(BrainOutServer.ContentMgr.get("team-freeplay", Team.class));
@@ -2031,10 +2201,10 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         PlayerOwnerComponent owner=new PlayerOwnerComponent(p);
         PlayerRemoteComponent remote=new PlayerRemoteComponent(p);
         p.addComponent(ai);p.addComponent(owner);p.addComponent(remote);
-        p.addComponent(new ServerFreePartnerBotComponent(guard?(dim.startsWith("fr-part-bunker-")?"bunker-guards":"bank-guards"):"night-zombies"));
+        p.addComponent(new ServerFreePartnerBotComponent(leak?"leak-guards":guard?(dim.startsWith("fr-part-bunker-")?"bunker-guards":"bank-guards"):"night-zombies"));
         p.setPosition(x,y);
-        ai.getTasksStack().pushTask(guard?new TaskBankGuard(ai.getTasksStack()):new TaskZombie(ai.getTasksStack()));
-        Weapon gun=BrainOutServer.ContentMgr.get(guard?(dim.startsWith("fr-part-bunker")?
+        ai.getTasksStack().pushTask(leak?new com.desertkun.brainout.mode.freeplay.TaskLeakGuard(ai.getTasksStack(),post):guard?new TaskBankGuard(ai.getTasksStack()):new TaskZombie(ai.getTasksStack()));
+        Weapon gun=BrainOutServer.ContentMgr.get(leak?new String[]{"weapon-ak74","weapon-mp5","weapon-m4a1"}[MathUtils.random(2)]:guard?(dim.startsWith("fr-part-bunker")?
             new String[]{"weapon-g36c","weapon-m4a1"}[MathUtils.random(1)]:
             new String[]{"weapon-mp40","weapon-ppsh","weapon-aksu"}[MathUtils.random(2)]):"weapon-zombie-knife",Weapon.class);
         WeaponData wd=gun.getData(dim);
@@ -2045,13 +2215,13 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             slot.setRounds(slot.getClipSize(),100);
             if(slot.hasMagazineManagement()) {slot.setMagazine(1,slot.getClipSize(),100);slot.setMagazine(2,slot.getClipSize(),100);}
             slot.setChambered(1,100);
-            if(dim.startsWith("fr-part-bunker")) {
+            if(leak || dim.startsWith("fr-part-bunker")) {
                 give(owner.getConsumableContainer(),dim,"item-armor-vest-fp",1);
                 give(owner.getConsumableContainer(),dim,"item-helmet-pasgt-fp",1);
             }
             Bullet ammo=BrainOutServer.ContentMgr.get(gun.getPrimaryProperties().getBullet(),Bullet.class);
             owner.getConsumableContainer().putConsumable(90,ammo.acquireConsumableItem());
-            p.getComponent(PlayerAnimationComponentData.class).setSkin(BrainOutServer.ContentMgr.get("skin-player-bandit",PlayerSkin.class));
+            p.getComponent(PlayerAnimationComponentData.class).setSkin(BrainOutServer.ContentMgr.get(leak?"skin-player-protect3":"skin-player-bandit",PlayerSkin.class));
         }
         ConsumableRecord weapon=new ConsumableRecord(new InstrumentConsumableItem(wd,dim),1,owner.getConsumableContainer().newId());
         owner.getConsumableContainer().addRecord(weapon);
@@ -2109,21 +2279,18 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         }
     }
 
-    static Array<String> raindims = new Array<>(new String[]{"default", "intro"});
-    static Array<String> dims = new Array<>(new String[]{"default"});
-    static Array<String> forest_dims = new Array<>(new String[]{"default"});
-
-    private void generateCricket(String kind, Array<String> dims)
+    private final Array<String> raindims = new Array<>();
+    private void generateCricket(String kind, Map map)
     {
         Active cricketContent = BrainOutServer.ContentMgr.get(kind, Active.class);
 
-        Map map = Map.Get(dims.random());
+        int attempts=32;
         ActiveData cricket = cricketContent.getData(map.getDimension());
 
         do
         {
             cricket.setPosition(MathUtils.random(64, cricket.getMap().getWidth() - 64), 64);
-        } while (map.getClosestActive(32, cricket.getX(), cricket.getY(), ActiveData.class,
+        } while (--attempts>0 && map.getClosestActive(32, cricket.getX(), cricket.getY(), ActiveData.class,
                 activeData -> activeData != cricket && activeData.getCreator().getID().equals(kind)) != null);
 
         map.addActive(map.generateServerId(), cricket, true, true);
@@ -2136,17 +2303,14 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
         if (timeOfDay > 0.6f || timeOfDay < 0.1f)
         {
-            if (crickets.size < 4)
-            {
-                generateCricket("freeplay-coyote", forest_dims);
-            }
-            else if (crickets.size < 8)
-            {
-                generateCricket("freeplay-fox", forest_dims);
-            }
-            else if (crickets.size < 40)
-            {
-                generateCricket("freeplay-cricket", dims);
+            for(String sound:new String[]{"coyote","fox","cricket"}) {
+                String kind="freeplay-"+sound;
+                for(RaidRegions.Street st:regions.streets){
+                    if(st.map.countActivesForID(kind)<st.settings.getInt(sound)){
+                        generateCricket(kind,st.map);
+                        return;
+                    }
+                }
             }
         }
         else
@@ -2213,16 +2377,17 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         return new TaskFreePlay(taskStack, client);
     }
 
-    public static String[] WAVE_DIMENSIONS = new String[]{"default"};
+
     private static final float WAVE_SPEED = 1.0f;
 
     private void generateWaves()
     {
         Active spot = BrainOutServer.ContentMgr.get("cold-wind", Active.class);
 
-        for (String dimension : WAVE_DIMENSIONS)
+        for (RaidRegions.Street street : regions.streets)
         {
-            Map map = Map.Get(dimension);
+            String dimension=street.id();
+            Map map=street.map;
 
             if (map == null)
                 continue;
@@ -2273,9 +2438,10 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             log = true;
         }
 
-        for (String dimension : WAVE_DIMENSIONS)
+        for (RaidRegions.Street street : regions.streets)
         {
-            Map map = Map.Get(dimension);
+            String dimension=street.id();
+            Map map=street.map;
 
             if (map == null)
                 continue;
@@ -2283,7 +2449,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             WaveWrapper wave = waves.get(dimension);
 
             if (wave == null)
-                continue;;
+                continue;
 
             hadAnyWave = true;
 
@@ -2739,53 +2905,39 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         });
     }
 
-    private Spawnable getAPlaceToSpawnAt(Client client)
-    {
-        spawnPool.shuffle();
-        spawnPool.sort(Comparator.comparingInt(o -> spawnIndex(client, o)));
-
-        return (Spawnable)spawnPool.first();
+    private boolean safeLanding(Map map,ActiveData spot) {
+        float x=spot.getX(), y=spot.getY();
+        for(ActiveData a:map.getActives().values()){
+            float radius;
+            if(a instanceof PortalData) radius=8;
+            else if(a instanceof PlayerData && ((PlayerData)a).isAlive())radius=16;
+            else if(a.getCreator().getID().contains("claymore"))radius=10;
+            else if("chemical-exposure".equals(a.getCreator().getID()))radius=32;
+            else continue;
+            if(Vector2.dst2(x,y,a.getX(),a.getY())<radius*radius)return false;
+        }
+        return true;
     }
 
-    static Array<ActiveData> checkAt = new Array<>();
-
-    private int spawnIndex(Client for_, ActiveData spawn)
-    {
-        Map map = spawn.getMap();
-        if (map == null)
-            return 0;
-
-        if (!(spawn instanceof SpawnPointData))
-            return 0;
-
-        SpawnPointData ppp = ((SpawnPointData) spawn);
-
-        checkAt.clear();
-        map.countClosestActiveForTag(
-            ppp.spawnRange, ppp.getSpawnX(), ppp.getSpawnY(), ActiveData.class,
-            Constants.ActiveTags.SPAWNABLE, activeData ->
-        {
-            checkAt.add(activeData);
-            return true;
-        });
-
-        int cnt = 0;
-
-        for (ActiveData spawnCheck : checkAt)
-        {
-            cnt += map.countClosestActiveForTag(
-                64, spawnCheck.getX(), spawnCheck.getY(), ActiveData.class,
-                Constants.ActiveTags.PLAYERS, activeData ->
-                {
-                    Client clientTo = BrainOutServer.Controller.getClients().get(activeData.getOwnerId());
-                    return activeData instanceof PlayerData && isEnemies(for_, clientTo);
+    private ActiveData getAPlaceToSpawnAt(){
+        ActiveData selected=null;
+        int total=0;
+        for(RaidRegions.Street street:regions.streets){
+            Array<ActiveData> candidates=new Array<>();
+            for(ActiveData point:spawnPool){
+                if(point.getMap()!=street.map || street.sector(point.getX())==null) continue;
+                for(ActiveData spot:street.map.getActivesForTag(Constants.ActiveTags.SPAWNABLE,false)){
+                    if(street.sector(spot.getX())==null || candidates.contains(spot,true) ||
+                        Vector2.dst2(spot.getX(),spot.getY(),point.getX(),point.getY())>32*32)continue;
+                    if(safeLanding(street.map,spot))candidates.add(spot);
                 }
-            );
+            }
+            int weight=street.settings.getInt("weight");
+            if(candidates.size==0 || weight<=0)continue;
+            total+=weight;
+            if(MathUtils.random(total-1)<weight)selected=candidates.random();
         }
-
-        checkAt.clear();
-
-        return cnt;
+        return selected;
     }
 
     @Override
@@ -2937,9 +3089,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             }
         }
 
-        float spawnX;
-        float spawnY;
-        Map spawnAtMap;
+
 
         ActiveData moveTo = playerData;
         float x = playerData.getX();
@@ -2962,31 +3112,8 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
         if (!isTeamLandingCorrect)
         {
-            Spawnable spawnAt = getAPlaceToSpawnAt(playerClient);
-            if (spawnAt == null)
-                return false;
-
-            spawnAtMap = Map.Get(spawnAt.getDimension());
-            if (spawnAtMap == null)
-                return false;
-
-            spawnX = spawnAt.getSpawnX();
-            spawnY = spawnAt.getSpawnY();
-
-            Array<ActiveData> subpoints = new Array<>();
-
-            for (ActiveData activeData: spawnAtMap.getActivesForTag(Constants.ActiveTags.SPAWNABLE, false))
-            {
-                if (Vector2.dst(activeData.getX(), activeData.getY(), spawnX, spawnY) <= 32)
-                {
-                    subpoints.add(activeData);
-                }
-            }
-
-            if (subpoints.size == 0)
-                return false;
-
-            moveTo = subpoints.random();
+            moveTo=getAPlaceToSpawnAt();
+            if(moveTo==null)return false;
             x = moveTo.getX();
             y = moveTo.getY();
         }
@@ -3294,7 +3421,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     {
         if (playerData.getComponent(ServerFreePartnerBotComponent.class)!=null) {
             String party = playerData.getComponent(ServerFreePartnerBotComponent.class).getPartyId();
-            if ("bank-guards".equals(party) || "bunker-guards".equals(party)) return false;
+            if ("leak-guards".equals(party) || "bank-guards".equals(party) || "bunker-guards".equals(party)) return false;
         }
         if ("player-boar".equals(playerData.getPlayer().getID()) || playerData.getPlayer().getID().startsWith("player-zombie-"))
         {
@@ -4540,6 +4667,24 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         return shopItem.getAmount();
     }
 
+    private float dropColumn(Map map,float requested) {
+        RaidRegions.Street street=regions.parent.get(map.getDimension());
+        if(street==null || street.map!=map || street.sectors.isEmpty())return requested;
+        int low=street.sectors.get(0).start+4;
+        int high=street.sectors.get(street.sectors.size()-1).end-4;
+        int center=MathUtils.clamp(Math.round(requested),low,high);
+        for(int distance=0;distance<=high-low;distance++){
+            for(int sign=-1;sign<=1;sign+=2){
+                int x=center+sign*distance;
+                if(x<low||x>high)continue;
+                int ground=groundLevel(map,x);
+                if(ground>=0 && ground<=72 && Math.abs(groundLevel(map,x-1)-ground)<=2 &&
+                    Math.abs(groundLevel(map,x+1)-ground)<=2)return x;
+            }
+        }
+        return center;
+    }
+
     public void requestDropOff(Map map, float x, float y, String kind)
     {
         Active helicopter = BrainOutServer.ContentMgr.get("active-helicopter", Active.class);
@@ -4571,7 +4716,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                     gens.add(gen);
                 }
 
-                DropOffComponentData.DropOff off = new DropOffComponentData.DropOff(position, gens);
+                DropOffComponentData.DropOff off = new DropOffComponentData.DropOff(dropColumn(map,position), gens);
                 drops.addDropOff(off);
             }
         }

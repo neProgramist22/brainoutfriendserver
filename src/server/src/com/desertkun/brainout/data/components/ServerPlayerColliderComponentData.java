@@ -590,7 +590,7 @@ public class ServerPlayerColliderComponentData
                 ServerFreePartnerBotComponent partner =
                         playerData.getComponent(ServerFreePartnerBotComponent.class);
                 boolean guard = partner != null && ("bank-guards".equals(partner.getPartyId()) ||
-                        "bunker-guards".equals(partner.getPartyId()));
+                        ("bunker-guards".equals(partner.getPartyId()) || "leak-guards".equals(partner.getPartyId())));
 
                 // охрана банка и бункера не роняет свой инвентарь, только бонусный лут
                 if (!fullDropEnabled && !guard)
@@ -686,7 +686,7 @@ public class ServerPlayerColliderComponentData
                         (com.desertkun.brainout.mode.ServerFreeRealization)serverRealization,loot);
                     for (ConsumableRecord ammo : loot.getData().values()) records.add(ammo);
                 }
-                if (guard && "bunker-guards".equals(partner.getPartyId()))
+                if (guard && ("bunker-guards".equals(partner.getPartyId()) || "leak-guards".equals(partner.getPartyId())))
                 {
                     if (MathUtils.randomBoolean(.2f) && poc.getCurrentInstrument()!=null &&
                         poc.getCurrentInstrument().getInstrument() instanceof Weapon)

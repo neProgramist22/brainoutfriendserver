@@ -1,4 +1,5 @@
 {
+  "friends-documents": {"basePrice": 4000, "qualityMode": "fixed", "minPrice": 0, "useRemaining": false, "sellable": true},
   "friends-strength": {"basePrice": 300, "qualityMode": "fixed", "minPrice": 0, "useRemaining": false, "sellable": true},
   "friends-relief": {"basePrice": 300, "qualityMode": "fixed", "minPrice": 0, "useRemaining": false, "sellable": true},
   "friends-tea": {"basePrice": 300, "qualityMode": "fixed", "minPrice": 0, "useRemaining": false, "sellable": true},

@@ -975,6 +975,7 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     @Override
     public void onFocusOut(Menu toMenu)
     {
+        closePda();
         super.onFocusOut(toMenu);
 
         BrainOutClient.Env.getGameController().setControllerMode(GameController.ControllerMode.disabled);
@@ -1014,6 +1015,7 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     @Override
     public void onRelease()
     {
+        closePda();
         super.onRelease();
 
         BrainOut.EventMgr.unsubscribe(Event.ID.setMyPlayer, this);
@@ -1032,6 +1034,16 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     @Override
     public boolean keyDown(int keyCode)
     {
+        if (pda != null && keyCode == Input.Keys.ESCAPE) { closePda(); return true; }
+        if (!BrainOut.OnlineEnabled() && keyCode == BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.pda, Input.Keys.M)) {
+            if (pda != null) { closePda(); return true; }
+            if (hasPda()) {
+                hideWatch();
+                pda = new RaidPda();
+                addActor(pda);
+                return true;
+            }
+        }
         if (keyCode == disarmKey())
         {
             com.desertkun.brainout.data.active.ActiveData mine = disarmTarget();
@@ -1049,6 +1061,7 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         if (keyCode == BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.watch, Input.Keys.H) && !BrainOut.OnlineEnabled() && myPlayerData != null) {
             if (watch != null) { hideWatch(); return true; }
             if (hasWatch()) {
+                closePda();
                 watch = new com.badlogic.gdx.scenes.scene2d.Group();
                 watch.setSize(252,522);
                 watch.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
@@ -1588,6 +1601,17 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
     private Label digits;
     private int watchMinute=-1;
     private int cashTotal=-1;
+    private RaidPda pda;
+    private void closePda() {
+        if (pda != null) { pda.dispose(); pda = null; }
+    }
+    private boolean hasPda() {
+        if (myPlayerData == null || !myPlayerData.isAlive()) return false;
+        PlayerOwnerComponent owner = myPlayerData.getComponent(PlayerOwnerComponent.class);
+        return owner != null && owner.getConsumableContainer().hasConsumable(
+            BrainOutClient.ContentMgr.get("freeplay-pda",com.desertkun.brainout.content.consumable.ConsumableContent.class));
+    }
+
     private boolean hasWatch() {
         if (myPlayerData == null || !myPlayerData.isAlive()) return false;
         PlayerOwnerComponent owner=myPlayerData.getComponent(PlayerOwnerComponent.class);
@@ -1650,6 +1674,10 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         if(!BrainOut.OnlineEnabled()&&myPlayerData!=null&&BrainOutClient.ClientController.getUserProfile()!=null)
             myPlayerData.syncSkills(BrainOutClient.ClientController.getUserProfile());
         updateMineMarks();
+        if (pda != null) {
+            if (!hasPda()) closePda();
+            else pda.refresh(delta,getWidth(),getHeight());
+        }
         if (watch!=null) {
             GameMode mode=BrainOutClient.ClientController.getGameMode();
             if (!hasWatch() || !(mode instanceof com.desertkun.brainout.mode.GameModeFree)) hideWatch();
