@@ -321,6 +321,12 @@ public class PlayerHandlers implements Disposable
                     return;
                 }
                 item.deviceEquipped = equip;
+                if (!equip && item == owner.getCurrentInstrumentRecord() && item.isSpareBinoculars())
+                {
+                    com.desertkun.brainout.data.components.ServerPlayerControllerComponentData controller =
+                        body.getComponentWithSubclass(com.desertkun.brainout.data.components.ServerPlayerControllerComponentData.class);
+                    if (controller != null) controller.selectFirstInstrument(owner);
+                }
                 if (body.getMap().isSafeMap())
                     ((ServerFreeRealization)BrainOutServer.Controller.getGameMode().getRealization())
                         .snapshotFriendsInventory(playerClient, inventory);

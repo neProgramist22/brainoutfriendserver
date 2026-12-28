@@ -86,7 +86,12 @@ public class ServerExitDoorComponentData extends Component<ServerFreeplayExitDoo
 
         ServerFreeRealization free = ((ServerFreeRealization) mode.getRealization());
 
-        if (!free.exitOpen(getMap().getDimension())) return;
+        if (!free.exitOpen(getMap().getDimension()))
+        {
+            playerClient.sendTCP(new com.desertkun.brainout.common.msg.server.PopupMsg(
+                "friends-exit-closed", "Этот выход сейчас недоступен"));
+            return;
+        }
         playerClient.enablePlayer(false);
 
         progress.startCancellable(5.0f, () ->

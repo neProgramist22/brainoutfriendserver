@@ -415,6 +415,20 @@ public class BrainOutClient extends BrainOut implements ApplicationListener
         }
         catch (Exception e)
         {
+            // The launcher replaces game.log on the next start. Retain the last
+            // render failure and the window state for focus/resize diagnostics.
+            try (java.io.PrintWriter report = new java.io.PrintWriter("last-render-crash.log", "UTF-8"))
+            {
+                report.println(java.time.Instant.now());
+                e.printStackTrace(report);
+                report.println("Window " + Gdx.graphics.getWidth() + "x" + Gdx.graphics.getHeight() +
+                    " framebuffer " + Gdx.graphics.getBackBufferWidth() + "x" + Gdx.graphics.getBackBufferHeight());
+                if (hasState()) report.println("Menu " + topState().topMenu());
+            }
+            catch (Exception logFailure)
+            {
+                e.addSuppressed(logFailure);
+            }
             ExceptionHandler.handle(e);
         }
 

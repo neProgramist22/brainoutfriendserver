@@ -82,7 +82,7 @@ public class ServerPortalComponentData extends Component<ServerPortalComponent> 
 
         com.desertkun.brainout.components.ServerFreePartnerBotComponent party = playerData.getComponent(com.desertkun.brainout.components.ServerFreePartnerBotComponent.class);
         if (party != null && "leak-guards".equals(party.getPartyId())) return;
-        if (party != null && "bunker-guards".equals(party.getPartyId()) && !otherPortal.getDimension().startsWith("fr-part-bunker-")) return;
+        if (party != null && "bunker-guards".equals(party.getPartyId()) && !com.desertkun.brainout.mode.freeplay.TaskBankGuard.insideBunker(otherPortal.getDimension())) return;
 
         float enterTime = 0.5f;
         boolean needsKey = portal.isLocked();

@@ -24,7 +24,6 @@ import com.desertkun.brainout.content.active.Player;
 import com.desertkun.brainout.content.components.ReplaceSlotComponent;
 import com.desertkun.brainout.content.components.InstrumentLightComponent;
 import com.desertkun.brainout.content.instrument.Instrument;
-import com.desertkun.brainout.data.interfaces.BonePointData;
 import com.desertkun.brainout.data.ClientMap;
 import com.desertkun.brainout.data.Map;
 import com.desertkun.brainout.data.active.PlayerData;
@@ -43,7 +42,6 @@ import com.desertkun.brainout.playstate.PlayStateGame;
 import com.desertkun.brainout.reflection.Reflect;
 import com.desertkun.brainout.reflection.ReflectAlias;
 import com.esotericsoftware.spine.AnimationState;
-import com.esotericsoftware.spine.Bone;
 import com.esotericsoftware.spine.Skeleton;
 import com.esotericsoftware.spine.Slot;
 import com.esotericsoftware.spine.attachments.Attachment;
@@ -761,9 +759,9 @@ public class ClientPlayerComponent extends PlayerComponentData implements Watche
     }
 
     private ConeLight flashlightLight;
-    private BonePointData flashlightPoint;
+
     private String flashlightDimension = "";
-    private InstrumentData flashlightInstrument;
+
 
     private void updateFlashlight(float dt)
     {
@@ -782,29 +780,14 @@ public class ClientPlayerComponent extends PlayerComponentData implements Watche
             return;
         }
 
-        InstrumentData instrument = playerData.getCurrentInstrument();
-
-        if (flashlightInstrument != instrument ||
-                (flashlightLight != null && !flashlightDimension.equals(clientMap.getDimension())))
-        {
+        if (flashlightLight != null && !flashlightDimension.equals(clientMap.getDimension()))
             freeFlashlight();
-            flashlightInstrument = instrument;
-        }
 
-        // Melee animations have no reliable muzzle position. Aim from the player instead.
-        boolean melee = instrument != null && instrument.getInstrument().getSlot() != null &&
-            "slot-melee".equals(instrument.getInstrument().getSlot().getID());
-        InstrumentAnimationComponentData anim = instrument == null || melee ? null :
-                instrument.getComponentWithSubclass(InstrumentAnimationComponentData.class);
-        Bone bone = anim == null || anim.getSkeleton() == null ? null :
-                anim.getSkeleton().findBone("laser-bone");
-        if (bone == null) flashlightPoint = null;
-        else if (flashlightPoint == null)
-            flashlightPoint = new BonePointData(bone, anim.getInstrumentLaunch());
-
-        float lightX = flashlightPoint == null ? playerData.getX() : flashlightPoint.getX();
-        float lightY = flashlightPoint == null ? playerData.getY() + 0.6f : flashlightPoint.getY();
-        float angle = flashlightPoint == null ? playerData.getAngle() : flashlightPoint.getAngle();
+        // Weapon bones stop updating during reloads and consumable animations.
+        float lightX = playerData.getX();
+        float lightY = playerData.getY() + 0.6f;
+        Vector2 aim = getMousePosition();
+        float angle = aim.isZero() ? playerData.getAngle() : aim.angleDeg();
 
         Instrument flashlight = BrainOutClient.ContentMgr.get(
                 "instrument-flashlight", Instrument.class);
@@ -854,9 +837,7 @@ public class ClientPlayerComponent extends PlayerComponentData implements Watche
             flashlightLight = null;
         }
 
-        flashlightPoint = null;
         flashlightDimension = "";
-        flashlightInstrument = null;
     }
 
     public void updateInstrument(InstrumentData instrument, String mode)

@@ -2155,7 +2155,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             PlayerData guard = bunkerGuards.get(i);
             if (!activeGuard(guard))
                 bunkerGuards.removeIndex(i);
-            else if (!guard.getDimension().startsWith("fr-part-bunker-"))
+            else if (!TaskBankGuard.insideBunker(guard.getDimension()))
             {
                 bunkerGuards.removeIndex(i);
                 guard.getMap().removeActive(guard, true, true, false);
@@ -2240,7 +2240,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             if(!activeGuard(bunkerGuards.get(i))) bunkerGuards.removeIndex(i);
         Array<Map> rooms = new Array<>();
         for (Map m : Map.All()) {
-            if (m.getDimension().startsWith("fr-part-bunker-") && !hasLivingPlayer(m) &&
+            if (TaskBankGuard.insideBunker(m.getDimension()) && !hasLivingPlayer(m) &&
                 m.getRandomActiveForTag(Constants.ActiveTags.PORTAL) != null) rooms.add(m);
         }
         rooms.shuffle();

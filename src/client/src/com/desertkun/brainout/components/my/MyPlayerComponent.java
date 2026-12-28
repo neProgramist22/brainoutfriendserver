@@ -1247,7 +1247,7 @@ public class MyPlayerComponent extends PlayerControllerComponentData
         }
 
         Array<ConsumableRecord> records = poc.getConsumableContainer().queryRecords(
-            r -> r.getItem() instanceof InstrumentConsumableItem
+            r -> r.getItem() instanceof InstrumentConsumableItem && !r.isSpareBinoculars()
         );
 
         records.sort(Comparator.comparingInt(InstrumentConsumableItem::SortRecords));

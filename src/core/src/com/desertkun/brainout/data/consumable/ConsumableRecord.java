@@ -11,9 +11,14 @@ public class ConsumableRecord implements Json.Serializable
     private String tag;
     public boolean deviceEquipped;
 
+    public boolean isSpareBinoculars()
+    {
+        return !deviceEquipped && "instrument-binoculars".equals(getItem().getContent().getID());
+    }
+
     public static boolean isDevice(String id)
     {
-        return "instrument-flashlight".equals(id) || "consumable-item-geiger".equals(id) ||
+        return "instrument-binoculars".equals(id) || "instrument-flashlight".equals(id) || "consumable-item-geiger".equals(id) ||
             "freeplay-pda".equals(id) || "consumable-item-watches".equals(id) ||
             "consumable-item-walkietalkie".equals(id);
     }

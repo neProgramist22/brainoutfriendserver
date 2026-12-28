@@ -1144,8 +1144,6 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
             float w = BrainOutClient.getWidth() >= 1200 ? 384 : 192;
             float r = BrainOutClient.getWidth() >= 1200 ? -64 : 0;
             boolean wide = w >= 384;
-            c.add(weaponsPanel).padTop(34).size(wide ? 252 : w+16, wide ? 498 : 340);
-            if (!wide) c.row();
             devicesPanel = new ConsumableInventoryPanel(dragAndDrop, this.inventory, record -> record.deviceEquipped)
             {
                 @Override protected boolean clicked(InventoryRecord record, boolean primary)
@@ -1173,7 +1171,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
                                 holder.add(image).size(80,36).row();
                             }
                             String id = content.getID();
-                            String title = id.endsWith("flashlight") ? "Фонарь" : id.endsWith("geiger") ? "Гейгер" :
+                            String title = id.endsWith("binoculars") ? "Бинокль" : id.endsWith("flashlight") ? "Фонарь" : id.endsWith("geiger") ? "Гейгер" :
                                 id.endsWith("pda") ? "КПК" : id.endsWith("watches") ? "Часы" : "Рация";
                             holder.add(new Label(title,BrainOutClient.Skin,"title-messages-white"));
                         }
@@ -1183,7 +1181,9 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
             Table devices = new Table();
             devices.add(new Label("НАДЕТО",BrainOutClient.Skin,"title-yellow")).row();
             devices.add(devicesPanel).size(146,wide ? 444 : 126);
-            c.add(devices).padTop(wide ? 34 : 4).top().row();
+            c.add(devices).padTop(wide ? 34 : 4).top();
+            if (!wide) c.row();
+            c.add(weaponsPanel).padTop(wide ? 34 : 4).size(wide ? 252 : w+16, wide ? 498 : 340).row();
             data.add(c).padLeft(16).padRight(r).width(w).top().row();
         }
 

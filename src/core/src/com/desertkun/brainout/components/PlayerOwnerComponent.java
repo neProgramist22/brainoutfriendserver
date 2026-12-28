@@ -222,6 +222,7 @@ public class PlayerOwnerComponent extends Component implements Json.Serializable
             return null;
         }
 
+        if (record.isSpareBinoculars()) return null;
         setCurrentInstrument(record);
 
         return record;
@@ -309,7 +310,7 @@ public class PlayerOwnerComponent extends Component implements Json.Serializable
             {
                 InstrumentConsumableItem ici = ((InstrumentConsumableItem) record.getItem());
 
-                if (((Instrument) ici.getContent()).getSlot() == slot)
+                if (!record.isSpareBinoculars() && ((Instrument) ici.getContent()).getSlot() == slot)
                 {
                     return record;
                 }
@@ -328,7 +329,7 @@ public class PlayerOwnerComponent extends Component implements Json.Serializable
 
                 InstrumentConsumableItem ici = ((InstrumentConsumableItem) record.getItem());
 
-                if (((Instrument) ici.getContent()).getSlot() != slot)
+                if (record.isSpareBinoculars() || ((Instrument) ici.getContent()).getSlot() != slot)
                     return false;
 
                 return true;

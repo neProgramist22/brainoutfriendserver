@@ -1040,7 +1040,7 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
         }
 
         Array<ConsumableRecord> records = poc.getConsumableContainer().queryRecords(
-            r -> r.getItem() instanceof InstrumentConsumableItem
+            r -> r.getItem() instanceof InstrumentConsumableItem && !r.isSpareBinoculars()
         );
 
         for (ConsumableRecord r: records)

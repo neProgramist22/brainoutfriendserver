@@ -1065,6 +1065,7 @@ public abstract class InventoryPanel extends Table
     {
         ConsumableItem item = record.getItem();
 
+        if ("friends-hazmat-suit".equals(item.getContent().getID())) return 20;
         SortingRankComponent rank = item.getContent().getComponent(SortingRankComponent.class);
 
         if (rank != null)

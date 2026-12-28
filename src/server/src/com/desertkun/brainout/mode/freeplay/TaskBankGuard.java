@@ -40,13 +40,20 @@ public class TaskBankGuard extends Task {
         }
     }
 
+    public static boolean insideBunker(String dim)
+    {
+        // Connected interior beyond the entrance chamber. Rooms 7 and 8 only open outside.
+        return "fr-part-bunker-1".equals(dim) || "fr-part-bunker-3".equals(dim) ||
+            "fr-part-bunker-4".equals(dim);
+    }
+
     private ActiveData randomBunkerDoor() {
         Array<ActiveData> doors = new Array<>();
         for (ActiveData a : getMap().getActives().values()) {
             if (!(a instanceof PortalData) || distance(a, getPlayerData()) < 9) continue;
             ServerPortalComponentData sp = a.getComponent(ServerPortalComponentData.class);
             PortalData other = sp == null ? null : sp.getOtherPortal();
-            if (other != null && other.getDimension().startsWith("fr-part-bunker-")) doors.add(a);
+            if (other != null && insideBunker(other.getDimension())) doors.add(a);
         }
         return doors.size > 0 ? doors.random() : null;
     }
@@ -72,10 +79,10 @@ public class TaskBankGuard extends Task {
     @Override protected void update(float dt) {
         scan-=dt;
         if(scan>0)return;
-        scan=.5f;
+        scan=insideBunker(getMap().getDimension()) ? .3f : .5f;
         String dim=getPlayerData().getDimension();
         boolean outside=getMap() instanceof com.desertkun.brainout.data.ServerFreeplayMap &&
-            ((com.desertkun.brainout.data.ServerFreeplayMap)getMap()).getRaidRegion()!=null, bunker=dim.startsWith("fr-part-bunker");
+            ((com.desertkun.brainout.data.ServerFreeplayMap)getMap()).getRaidRegion()!=null, bunker=insideBunker(dim);
 
         ServerFreePartnerBotComponent party =
             getPlayerData().getComponent(ServerFreePartnerBotComponent.class);
@@ -113,7 +120,7 @@ public class TaskBankGuard extends Task {
             boolean local=p.getMap()==getMap();
             if(!local && (outside || !p.getDimension().startsWith(bunker?"fr-part-bunker":"fr-part-bank")))continue;
             if(outside && (post==null || distance(post,p)>40*40))continue;
-            if(bunker && !(local && getController().checkVisibility(p,55,null)))continue;
+            if(bunker && !(local && getController().checkVisibility(p,96,null)))continue;
             float d=local?distance(p,getPlayerData()):Float.MAX_VALUE/2;
             if(d<best){best=d;target=p;}
         }
@@ -142,11 +149,14 @@ public class TaskBankGuard extends Task {
             cross(nextDoor(dim,target.getDimension()));
             return;
         }
-        if(target.getMap()==getMap() && getController().checkVisibility(target,55,null)){
+        if(target.getMap()==getMap() && getController().checkVisibility(target,bunker ? 96 : 55,null)){
+            if (bunker) getController().stopFollowing();
             final PlayerData enemy=target;
-            pushTask(new TaskFollowAndShootTarget(getStack(),enemy,new RandomValue(.5f,1f),new RandomValue(.4f,.9f)){
+            pushTask(new TaskFollowAndShootTarget(getStack(),enemy,new RandomValue(.5f,1f),bunker ? new RandomValue(.45f,1f) : new RandomValue(.4f,.9f)){
+                private float lost;
                 @Override protected void update(float delta){
-                    if(enemy.getMap()!=getMap() || outside && distance(post,enemy)>40*40){
+                    if(enemy.getMap()!=getMap() || bunker && (!enemy.isAlive() ||
+                        (lost = getController().checkVisibility(enemy,96,null) ? 0 : lost + delta) > 3) || outside && distance(post,enemy)>40*40){
                         getController().stopFollowing();openFire(false);setAim(false);pop();
                     } else super.update(delta);
                 }

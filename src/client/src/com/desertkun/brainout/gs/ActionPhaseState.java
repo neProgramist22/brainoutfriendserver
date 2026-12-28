@@ -231,6 +231,27 @@ public class ActionPhaseState extends GameState implements EventReceiver
 
                 final String title = popupEvent.title;
                 final String text = popupEvent.data;
+                if ("friends-exit-closed".equals(title))
+                {
+                    com.desertkun.brainout.menu.Menu.playSound(com.desertkun.brainout.menu.Menu.MenuSound.denied);
+                    if (topMenu() != null)
+                    {
+                        com.badlogic.gdx.scenes.scene2d.Stage stage = topMenu();
+                        com.badlogic.gdx.scenes.scene2d.Actor old = stage.getRoot().findActor(title);
+                        if (old != null) old.remove();
+                        com.badlogic.gdx.scenes.scene2d.ui.Label label = new com.badlogic.gdx.scenes.scene2d.ui.Label(
+                            text, BrainOutClient.Skin, "title-yellow");
+                        label.setName(title);
+                        label.setPosition((stage.getWidth() - label.getWidth()) / 2, stage.getHeight() * .22f);
+                        label.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+                        stage.addActor(label);
+                        label.addAction(com.badlogic.gdx.scenes.scene2d.actions.Actions.sequence(
+                            com.badlogic.gdx.scenes.scene2d.actions.Actions.delay(2f),
+                            com.badlogic.gdx.scenes.scene2d.actions.Actions.fadeOut(.3f),
+                            com.badlogic.gdx.scenes.scene2d.actions.Actions.removeActor()));
+                    }
+                    return true;
+                }
 
                 addAction(new MenuAction()
                 {

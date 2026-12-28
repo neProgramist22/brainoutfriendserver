@@ -40,7 +40,9 @@ public class ClientChunkData extends ChunkData
     private static final String TILE_FRAGMENT =
         "#ifdef GL_ES\nprecision mediump float;\n#endif\n" +
         "varying vec4 v_color; varying vec2 v_texCoords; uniform sampler2D u_texture;" +
-        "void main() { gl_FragColor = v_color * texture2D(u_texture, v_texCoords); }";
+        "void main() { vec4 tex = texture2D(u_texture, v_texCoords);" +
+        " if (v_color.r == 0.0 && v_color.g == 1.0 && abs(v_color.a - 0.5) < 0.01) tex.rgb = mix(tex.rgb, vec3(41.,27.,26.)/255.,0.65);" +
+        " else tex *= v_color; gl_FragColor = tex; }";
 
 
     public class ClientBlocksLayer extends BlocksLayer
@@ -48,6 +50,7 @@ public class ClientChunkData extends ChunkData
         private SpriteCache cache;
         private int cacheId;
         private ShaderProgram tileShader;
+        private boolean soil;
 
         public ClientBlocksLayer(int layer)
         {
@@ -69,7 +72,14 @@ public class ClientChunkData extends ChunkData
                 }
             }
             // SpriteCache owns and disposes its constructor shader.
-            cache = tileShader == null ? new SpriteCache(4096, true) : new SpriteCache(4096, tileShader, true);
+            cache = tileShader == null ? new SpriteCache(4096, true) : new SpriteCache(4096, tileShader, true)
+            {
+                @Override public void setColor(com.badlogic.gdx.graphics.Color color)
+                {
+                    if (soil) super.setColor(0f, 1f, 0f, 0.5f);
+                    else super.setColor(color);
+                }
+            };
 
             if (updateCache)
             {
@@ -108,7 +118,9 @@ public class ClientChunkData extends ChunkData
                         BlockData.CURRENT_X = i + idX * Constants.Core.CHUNK_SIZE;
                         BlockData.CURRENT_Y = j + idY * Constants.Core.CHUNK_SIZE;
 
+                        soil = "ground".equals(item.getCreator().getID());
                         item.cache(map, cache);
+                        soil = false;
                     }
                 }
             }
