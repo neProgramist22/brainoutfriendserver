@@ -33,7 +33,7 @@
     },
     {
       "path": "server/client.sha256",
-      "sha256": "455964e8154cefb4753ad6b232100606818bb087dc70ddccd6626d6d97a790c7",
+      "sha256": "a6e0fded0c22023a915426cc15496e5d5637abd991126536a4c1aee7b366f050",
       "size": 64
     },
     {
@@ -355,5 +355,5 @@
   "removed": [
     "Create-Account.cmd"
   ],
-  "version": "ed1f2c78ea50fa1f"
+  "version": "2d222b8836aea6df"
 }
