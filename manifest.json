@@ -3,13 +3,13 @@
   "files": [
     {
       "path": "client/brainout-desktop.jar",
-      "sha256": "325d2bfb8fb4fc38063f31f6e2c9426198d1404f1e23dd2b09ebedf99f35a48b",
-      "size": 35634639
+      "sha256": "8c6e3503c433a1a9f2471874a5bba3e492aa0b8c8a1fcd174b5c1da68c37af8e",
+      "size": 35641397
     },
     {
       "path": "client/packages/base.zip",
-      "sha256": "94b18d3dac8db22b8d5b5d7377bb109d51f445b3c1c17dd00429b30d78497b70",
-      "size": 36331328
+      "sha256": "d4c473a2287d51862dd7256ebc42d7e03ddd2be6c865a798fa7ae3d88c64375d",
+      "size": 36331947
     },
     {
       "path": "client/packages/freeplay.zip",
@@ -33,5 +33,5 @@
     }
   ],
   "removed": [],
-  "version": "5b95020be9347b76"
+  "version": "1cec708c6fadf398"
 }
