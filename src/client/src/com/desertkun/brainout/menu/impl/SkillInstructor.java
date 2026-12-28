@@ -68,7 +68,7 @@ public final class SkillInstructor implements Renderable {
             int top=(int)(tex.getHeight()*(index==0?.615f:.58f));
             counter=new TextureRegion(tex,x,top,w,tex.getHeight()-top);
         }
-        float x=Traders.x(index),y=63.75f,w=6.6f,h=5.95f,scale=4.75f/extent.y;
+        float x=Traders.x(index),y=63.75f,w=6.6f,h=5.95f,scale=7.7f/extent.y;
         float color=batch.getPackedColor();
         // Tone down bright baked highlights at night before the local light pass.
         float light=com.badlogic.gdx.math.MathUtils.clamp(map.getAmbientBrightness(),0,1);
@@ -81,7 +81,7 @@ public final class SkillInstructor implements Renderable {
         idle(sk);
         sk.getRootBone().setPosition(0,0);
         sk.getRootBone().setScale(scale);
-        sk.setPosition(x-(origin.x+extent.x/2)*scale-.3f,y-origin.y*scale+.94f);
+        sk.setPosition(x-(origin.x+extent.x/2)*scale-.3f,y-origin.y*scale-2.05f);
         sk.updateWorldTransform();
         BrainOutClient.SkeletonRndr.draw(batch,sk);
         batch.setColor(shade,shade,blue,1);

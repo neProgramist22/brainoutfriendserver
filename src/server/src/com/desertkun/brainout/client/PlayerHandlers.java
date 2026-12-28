@@ -301,6 +301,33 @@ public class PlayerHandlers implements Disposable
                 }
                 request.success(id,new JSONObject());
             }));
+            handleRequest("friends_device", (args,id,request) -> BrainOutServer.PostRunnable(() -> {
+                PlayerData body = playerClient.getPlayerData();
+                PlayerOwnerComponent owner = body == null ? null : body.getComponent(PlayerOwnerComponent.class);
+                if (owner == null || !body.isAlive() || body.isWounded() || !owner.isEnabled() ||
+                    body.getMap() == null || !(args.opt("equip") instanceof Boolean) ||
+                    !(BrainOutServer.Controller.getGameMode().getRealization() instanceof ServerFreeRealization)) {
+                    request.error(id, "Недоступно.");
+                    return;
+                }
+                ConsumableContainer inventory = owner.getConsumableContainer();
+                ConsumableRecord item = inventory.get(args.optInt("record", -1));
+                String content = args.optString("content", "");
+                boolean equip = args.getBoolean("equip");
+                if (item == null || item.getAmount() != 1 || item.deviceEquipped == equip ||
+                    !content.equals(item.getItem().getContent().getID()) || !ConsumableRecord.isDevice(content) ||
+                    (equip && inventory.equippedDevice(content) != null)) {
+                    request.error(id, "Предмет недоступен.");
+                    return;
+                }
+                item.deviceEquipped = equip;
+                if (body.getMap().isSafeMap())
+                    ((ServerFreeRealization)BrainOutServer.Controller.getGameMode().getRealization())
+                        .snapshotFriendsInventory(playerClient, inventory);
+                playerClient.sendConsumable();
+                request.success(id, new JSONObject());
+            }));
+
             handleRequest("friends_pda", (args,id,request) -> BrainOutServer.PostRunnable(() -> {
                 PlayerData body = playerClient.getPlayerData();
                 PlayerOwnerComponent owner = body == null ? null : body.getComponent(PlayerOwnerComponent.class);

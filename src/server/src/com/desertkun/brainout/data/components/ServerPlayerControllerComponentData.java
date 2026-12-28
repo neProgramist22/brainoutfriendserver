@@ -1568,7 +1568,7 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
 
         if (u != null)
         {
-            if (!"consumable-item-walkietalkie".equals(content.getID()))
+            if (!ConsumableRecord.isDevice(content.getID()))
                 changeTo = getUniqueItem(u.getCategory(), poc.getConsumableContainer());
         }
         else if (BrainOutServer.Controller.isFreePlay() && (content instanceof Weapon))

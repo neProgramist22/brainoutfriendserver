@@ -226,8 +226,36 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
         return myPlayerComponent.dropItem(record, amount, 270);
     }
 
+    private boolean setDevice(ConsumableRecord item, boolean equip)
+    {
+        String content = item.getItem().getContent().getID();
+        if (!ConsumableRecord.isDevice(content) || item.deviceEquipped == equip ||
+                (equip && inventory.equippedDevice(content) != null))
+        {
+            Menu.playSound(MenuSound.denied);
+            return false;
+        }
+        JSONObject args = new JSONObject();
+        args.put("record", item.getId());
+        args.put("content", content);
+        args.put("equip", equip);
+        BrainOutClient.SocialController.sendRequest("friends_device", args,
+            new SocialController.RequestCallback()
+            {
+                @Override public void success(JSONObject response) { }
+                @Override public void error(String reason) { Menu.playSound(MenuSound.denied); }
+            });
+        return true;
+    }
+
     protected boolean move(InventoryPanel.InventoryRecord record, int amount, InventoryPanel from, InventoryPanel to)
     {
+        if (from == devicesPanel && to == sourcePanel)
+            return setDevice(record.getRecord(), false);
+        if (from == sourcePanel && to == devicesPanel)
+            return setDevice(record.getRecord(), true);
+        if (from == devicesPanel && to != targetPanel)
+            return false;
         if (from instanceof ConsumableInventoryPanel)
         {
             if (this.placeInto != null)
@@ -1122,7 +1150,7 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
             {
                 @Override protected boolean clicked(InventoryRecord record, boolean primary)
                 {
-                    if (primary) return move(record, 1, devicesPanel, targetPanel);
+                    if (primary) return move(record, 1, devicesPanel, sourcePanel);
                     activate(record);
                     return true;
                 }
@@ -1539,7 +1567,11 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
     private void activate(InventoryPanel.InventoryRecord record)
     {
         ConsumableRecord selected = record.getRecord();
-        if (!selected.deviceEquipped && ConsumableRecord.isDevice(selected.getItem().getContent().getID())) return;
+        if (!selected.deviceEquipped && ConsumableRecord.isDevice(selected.getItem().getContent().getID()))
+        {
+            setDevice(selected, true);
+            return;
+        }
         if (playerData == null)
             return;
 
@@ -2051,7 +2083,6 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
     {
         super.onRelease();
 
-        devicesPanel.release();
         devicesPanel.release();
         sourcePanel.release();
         targetPanel.release();

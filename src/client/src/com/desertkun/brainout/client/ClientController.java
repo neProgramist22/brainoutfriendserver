@@ -866,8 +866,13 @@ public class ClientController extends Controller
         return state;
     }
 
+    private final com.desertkun.brainout.menu.ui.Notifications.GoalQueue goalNotices =
+        new com.desertkun.brainout.menu.ui.Notifications.GoalQueue();
+
     public boolean received(Object object)
     {
+        if (object instanceof NotifyMsg && goalNotices.accept((NotifyMsg)object)) return true;
+
         if (object instanceof ReliableUdpMessage)
         {
             ReliableUdpMessage m = ((ReliableUdpMessage) object);
@@ -901,6 +906,7 @@ public class ClientController extends Controller
 
     public void onConnect(NetworkConnection connection)
     {
+        goalNotices.reset();
         this.serverConnection = connection;
         this.serverLocation = connection.getHost();
 
@@ -1080,6 +1086,7 @@ public class ClientController extends Controller
         }
 
         syncCheck(dt);
+        goalNotices.update(dt);
     }
 
     private void syncCheck(float dt)

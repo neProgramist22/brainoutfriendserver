@@ -52,6 +52,58 @@ public class Notifications
         return -1;
     }
 
+    // Network messages can arrive between two menus, e.g. on extraction.
+    // Store only the goal index, never a pooled event or a reference to a closed menu.
+    public static final class GoalQueue
+    {
+        private final java.util.concurrent.ConcurrentLinkedQueue<Integer> pending =
+            new java.util.concurrent.ConcurrentLinkedQueue<>();
+        private java.lang.ref.WeakReference<Menu> shownOn;
+        private float remaining;
+
+        public boolean accept(com.desertkun.brainout.common.msg.server.NotifyMsg msg)
+        {
+            if (msg.notifyAward != NotifyAward.ownable || msg.reason != NotifyReason.unlockedOwnable ||
+                !(msg.data instanceof ContentND)) return false;
+            int index = goalIndex(((ContentND)msg.data).id);
+            if (index < 0) return false;
+            pending.offer(index);
+            return true;
+        }
+
+        public void reset()
+        {
+            pending.clear();
+            shownOn = null;
+        }
+
+        public void update(float dt)
+        {
+            Integer index = pending.peek();
+            if (index == null) return;
+            GameState state = BrainOutClient.getInstance().topState();
+            Menu menu = state == null ? null : state.topMenu();
+            if (!(menu instanceof com.desertkun.brainout.menu.impl.ActionPhaseMenu)) return;
+            if (shownOn != null && shownOn.get() == menu)
+            {
+                remaining -= dt;
+                if (remaining <= 0)
+                {
+                    pending.poll();
+                    shownOn = null;
+                }
+                return;
+            }
+            if (BrainOutClient.Actions.getCurrentAction() != null) return;
+            ContentND data = new ContentND();
+            data.id = FriendSkills.goal(index);
+            processMessageNotification(1, "label-ownable", NotifyReason.unlockedOwnable,
+                NotifyAward.ownable, data, "Достижение выполнено", true, null);
+            shownOn = new java.lang.ref.WeakReference<>(menu);
+            remaining = 3.6f;
+        }
+    }
+
     private static void processMessageNotification(int eventAmount, String notice, NotifyReason eventReason,
         NotifyAward notifyAward, NotifyData eventData, String title, boolean finalPositive, Actor defaultAdditional)
     {
@@ -306,7 +358,7 @@ public class Notifications
                             additional.add(ac).padTop(48).expandX().fillX().row();
                         }
 
-                        if (ownableContent.getTitle().isValid())
+                        if (goal >= 0 || ownableContent.getTitle().isValid())
                         {
                             final Label contentTitle = new Label(goal<0?ownableContent.getTitle().get():
                                     FriendSkills.GOALS[goal]+"  +"+FriendSkills.POINTS[goal]+" ОН",
