@@ -5,6 +5,8 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteCache;
 import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.desertkun.brainout.data.FreePlayMap;
 import com.desertkun.brainout.BrainOutClient;
 import com.desertkun.brainout.Constants;
 import com.desertkun.brainout.data.Map;
@@ -17,10 +19,35 @@ public class ClientChunkData extends ChunkData
 {
     private boolean visible;
 
+    // Round world vertices before adding the integer camera displacement. Adjacent
+    // chunks share the same grid. For 16 texels across a quarter-pixel grid,
+    // a 1/128 pixel bias keeps nearest sampling between boundary cases.
+    private static final String TILE_VERTEX =
+        "attribute vec4 a_position; attribute vec4 a_color; attribute vec2 a_texCoord0;" +
+        "uniform mat4 u_projectionViewMatrix; uniform vec2 u_halfSize;" +
+        "varying vec4 v_color; varying vec2 v_texCoords;" +
+        "void main() {" +
+        "  v_color = a_color; v_color.a *= 255.0/254.0; v_texCoords = a_texCoord0;" +
+        "  mat4 m = u_projectionViewMatrix;" +
+        "  gl_Position = m * a_position;" +
+        "  if (m[0].y == 0.0 && m[1].x == 0.0) {" +
+        "    vec2 world = a_position.xy * vec2(m[0].x, m[1].y) * u_halfSize;" +
+        "    vec2 shift = floor(m[3].xy * u_halfSize + 0.5);" +
+        "    gl_Position.xy = (floor(world * 4.0 + 0.5) * 0.25 + shift + 0.0078125) / u_halfSize;" +
+        "  }" +
+        "}";
+
+    private static final String TILE_FRAGMENT =
+        "#ifdef GL_ES\nprecision mediump float;\n#endif\n" +
+        "varying vec4 v_color; varying vec2 v_texCoords; uniform sampler2D u_texture;" +
+        "void main() { gl_FragColor = v_color * texture2D(u_texture, v_texCoords); }";
+
+
     public class ClientBlocksLayer extends BlocksLayer
     {
         private SpriteCache cache;
         private int cacheId;
+        private ShaderProgram tileShader;
 
         public ClientBlocksLayer(int layer)
         {
@@ -31,7 +58,18 @@ public class ClientChunkData extends ChunkData
 
         public void init(boolean updateCache)
         {
-            this.cache = new SpriteCache(4096, true);
+            if (getMap() instanceof FreePlayMap)
+            {
+                tileShader = new ShaderProgram(TILE_VERTEX, TILE_FRAGMENT);
+                if (!tileShader.isCompiled())
+                {
+                    Gdx.app.error("Terrain", tileShader.getLog());
+                    tileShader.dispose();
+                    tileShader = null;
+                }
+            }
+            // SpriteCache owns and disposes its constructor shader.
+            cache = tileShader == null ? new SpriteCache(4096, true) : new SpriteCache(4096, tileShader, true);
 
             if (updateCache)
             {
@@ -86,6 +124,8 @@ public class ClientChunkData extends ChunkData
 
                 cache.setProjectionMatrix(batch.getProjectionMatrix());
                 cache.begin();
+                if (tileShader != null)
+                    tileShader.setUniformf("u_halfSize", context.width * .5f, context.height * .5f);
                 Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
                 Gdx.gl.glEnable(GL20.GL_BLEND);
                 cache.draw(cacheId);
