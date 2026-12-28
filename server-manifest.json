@@ -28,12 +28,12 @@
     },
     {
       "path": "server/brainout-server.jar",
-      "sha256": "a211a95c1e7dda8c78aaf200423b0d9c650013b5c48a921d60bd6b68aa0bc6b7",
-      "size": 19713379
+      "sha256": "aa361a4a524d1e13fa1d035c8a7973b4dad4b10d4c1182d3efdce93364a2d1d4",
+      "size": 19713783
     },
     {
       "path": "server/client.sha256",
-      "sha256": "a6e0fded0c22023a915426cc15496e5d5637abd991126536a4c1aee7b366f050",
+      "sha256": "c3ba082a84b4a72bfd7ee5b10ba90e303d53db405d2e261f403c04bba864f850",
       "size": 64
     },
     {
@@ -355,5 +355,5 @@
   "removed": [
     "Create-Account.cmd"
   ],
-  "version": "2d222b8836aea6df"
+  "version": "845f74da3eec3b44"
 }
