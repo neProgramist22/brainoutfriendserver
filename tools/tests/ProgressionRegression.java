@@ -24,7 +24,7 @@ public final class ProgressionRegression {
           pc.skills.add(q,1000);
           if(p.getInt("skillpts",-1)!=total)throw new AssertionError("duplicate "+q);
         }
-        System.out.println("POINTS 25/25 total="+total);
+        System.out.println("POINTS "+TARGET.length+"/"+TARGET.length+" total="+total);
         int n=0,min=999,max=0;
         for(int i=0;i<5;i++)for(int j=i+1;j<5;j++)
         for(int u=5;u<9;u++)for(int v=u+1;v<9;v++)
@@ -34,11 +34,13 @@ public final class ProgressionRegression {
           if(!open(p,q))throw new AssertionError("locked "+q);
           p.setInt(key(q),COST[q].length);
          }
-         if(open(p,27-topSkill)||!validBuild(p))throw new AssertionError("tier 4");
+         if(!open(p,27-topSkill)||!validBuild(p))throw new AssertionError("tier 4");
          min=Math.min(min,spent(p));max=Math.max(max,spent(p));n++;
+         p.setInt(key(27-topSkill),1);
+         if(validBuild(p)!=(spent(p)<=total))throw new AssertionError("both skills budget");
         }
         System.out.println("COMBINATIONS "+n+" "+min+" "+max);
-        if (total != 50 || n != 720 || min != 43 || max != 50)
+        if (total != 52 || n != 720 || min != 43 || max != 50)
             throw new AssertionError("Unexpected progression budget");
     }
 }

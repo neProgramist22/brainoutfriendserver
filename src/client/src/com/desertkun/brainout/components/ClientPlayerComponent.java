@@ -520,7 +520,7 @@ public class ClientPlayerComponent extends PlayerComponentData implements Watche
             rsc.upgradeSkeleton(anim.getSkeleton());
         }
 
-        if (playerData.getCustomAnimationSlots() != null)
+        if (!(BrainOutClient.ClientController.getGameMode() instanceof com.desertkun.brainout.mode.GameModeFree) && playerData.getCustomAnimationSlots() != null)
         {
             for (ObjectMap.Entry<String, String> entry : playerData.getCustomAnimationSlots())
             {

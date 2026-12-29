@@ -109,6 +109,11 @@ public final class SkillService {
     }
     public void kill(ActiveData victim,Client target,com.desertkun.brainout.data.instrument.InstrumentInfo info){
         if(victim==null||victim.getMap()==null||victim.getMap().isSafeMap()||target==client||BrainOut.OnlineEnabled())return;
+        com.desertkun.brainout.components.ServerFreePartnerBotComponent group=victim.getComponent(com.desertkun.brainout.components.ServerFreePartnerBotComponent.class);
+        if(com.desertkun.brainout.mode.freeplay.TaskPatrol.member(group)){
+            add(25,1);
+            return;
+        }
         String type=victim.getCreator().getID();
         if(type.contains("zombie")){
             add(12,1);

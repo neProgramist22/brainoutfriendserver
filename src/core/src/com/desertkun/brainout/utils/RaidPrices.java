@@ -30,6 +30,12 @@ public final class RaidPrices {
     public static BigDecimal price(ConsumableRecord record, int count) {
         if(Traders.NOTE.equals(record.getItem().getContent().getID()))
             return BigDecimal.valueOf((Traders.valid(record.getItem())?500L:100L)*count);
+        if (record.getItem() instanceof InstrumentConsumableItem) {
+            InstrumentData gun = ((InstrumentConsumableItem)record.getItem()).getInstrumentData();
+            if (gun != null && gun.getInfo().skin != null &&
+                "skin-weapon-desert-gold".equals(gun.getInfo().skin.getID()))
+                return BigDecimal.valueOf(2500L * count);
+        }
         JsonValue rule = rules.get(record.getItem().getContent().getID());
         if (rule == null) return BigDecimal.valueOf(100L * count);
         if (!rule.getBoolean("sellable")) return BigDecimal.ZERO;

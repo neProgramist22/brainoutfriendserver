@@ -44,7 +44,7 @@ import com.desertkun.brainout.utils.ContentImage;
 public class Notifications
 {
     private static final String[] GOAL_ICONS = {
-        "scout", "surgeon", "victim", "butcher", "gunner", "grenader", "mg42", "pigheaded", "breaker", "collector", "support", "second-death", "hunter", "sniper", "demoman", "medal-of-honor", "duelist", "9-lives", "collector", "hitman", "desert", "scout", "9-lives", "medic", "gunslinger"
+        "scout", "surgeon", "victim", "butcher", "gunner", "grenader", "mg42", "pigheaded", "breaker", "collector", "support", "second-death", "hunter", "sniper", "demoman", "medal-of-honor", "duelist", "9-lives", "collector", "hitman", "desert", "scout", "9-lives", "medic", "gunslinger", "gunner"
     };
     private static int goalIndex(String id){
         if(id!=null && id.startsWith("friends-goal-"))

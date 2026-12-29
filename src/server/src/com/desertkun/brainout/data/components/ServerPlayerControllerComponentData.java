@@ -660,6 +660,9 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
                                     return true;
                                 }
 
+                                Object raidMode = BrainOutServer.Controller.getGameMode().getRealization();
+                                if (raidMode instanceof com.desertkun.brainout.mode.ServerFreeRealization)
+                                    ((com.desertkun.brainout.mode.ServerFreeRealization)raidMode).patrolShot(pd);
                                 sendUDPExceptDimension(new OtherPlayerBulletLaunch(pd, x, y,
                                         pd.getX(), pd.getY(), angles,
                                         weaponData, bullet, slot, silent));

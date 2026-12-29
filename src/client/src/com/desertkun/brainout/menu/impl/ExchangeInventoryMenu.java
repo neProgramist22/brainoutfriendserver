@@ -979,13 +979,16 @@ public class ExchangeInventoryMenu extends Menu implements EventReceiver
                                 i++;
                             }
 
+                            // Keep every magazine inside the equipment column, including on narrow screens.
+                            float scale = Math.min(1f, 192f / (48f * Math.max(1, i)));
+                            section.setScale(scale);
                             return section;
                         }
 
                         @Override
                         public boolean extendedSectionToTheRight()
                         {
-                            return BrainOutClient.getWidth() >= 1200;
+                            return false;
                         }
 
                         @Override

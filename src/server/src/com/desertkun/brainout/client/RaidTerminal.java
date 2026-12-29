@@ -104,6 +104,9 @@ final class RaidTerminal {
                     remote.setCurrentInstrument(owner.getCurrentInstrument());
                     remote.setHookedInstrument(owner.getHookedInstrument());
                 }
+                com.desertkun.brainout.data.components.ServerPlayerControllerComponentData controller =
+                    p.getComponentWithSubclass(com.desertkun.brainout.data.components.ServerPlayerControllerComponentData.class);
+                if (controller != null) controller.updateAttachments();
                 owner.updated(p);
                 client.sendConsumable();
                 if (owner.getCurrentInstrumentRecord() != null)

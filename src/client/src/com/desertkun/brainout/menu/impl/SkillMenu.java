@@ -173,7 +173,7 @@ public class SkillMenu extends Menu {
             for(int c:COST[i])cost+=(cost.isEmpty()?"":" / ")+c;
             side.add(text("Цена  "+cost)).pad(6).row();
             boolean max=n==COST[i].length;
-            String reason=max?"Максимум":!open(p,i)?(i>=13&&level(p,27-i)>0?"Уже выбран другой":"Нужны 2 навыка тира "+tier(i)):
+            String reason=max?"Максимум":!open(p,i)?"Нужны 2 навыка тира "+tier(i):
                 remaining<COST[i][n]?"Не хватает очков":"Улучшить за "+COST[i][n];
             TextButton buy=button(reason,()->request("buy"));
             buy.setDisabled(max||!open(p,i)||remaining<COST[i][n]);
@@ -189,7 +189,7 @@ public class SkillMenu extends Menu {
         ScrollPane scroll=new ScrollPane(content,BrainOutClient.Skin,"scroll-default");
         scroll.setFadeScrollBars(false);main.add(scroll).expand().fill().pad(8).row();setScrollFocus(scroll);
         Label note=text(!message.isEmpty()?message:goals?"Каждая награда выдаётся один раз":
-            "Для следующего тира прокачай два навыка предыдущего до максимума. Супернавык можно выбрать один.");
+            "Для следующего тира прокачай два навыка предыдущего до максимума.");
         note.setWrap(true); note.setAlignment(Align.center); main.add(note).width(width).row();
         main.add(button("Назад",this::pop)).size(240,40).pad(8);
     }

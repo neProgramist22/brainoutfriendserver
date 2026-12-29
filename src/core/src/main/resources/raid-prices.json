@@ -489,7 +489,7 @@
     "sellable": true
   },
   "freeplay-pda": {
-    "basePrice": 300,
+    "basePrice": 2000,
     "qualityMode": "fixed",
     "minPrice": 0,
     "useRemaining": false,

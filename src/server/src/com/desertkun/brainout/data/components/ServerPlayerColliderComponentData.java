@@ -62,6 +62,14 @@ import com.desertkun.brainout.reflection.ReflectAlias;
 public class ServerPlayerColliderComponentData
     extends PlayerActiveColliderComponentData<ServerPlayerColliderComponent>
 {
+    private static final String[] CAMP_DRINKS = {
+        "consumable-item-vodka", "consumable-item-brandy", "consumable-item-pythonmeister"
+    };
+
+    static String campDrink() {
+        return CAMP_DRINKS[MathUtils.random(CAMP_DRINKS.length - 1)];
+    }
+
     private final PlayerData playerData;
     private Array<ConsumableRecord> toUpdate;
     private static Vector2 TMP = new Vector2();
@@ -589,7 +597,8 @@ public class ServerPlayerColliderComponentData
 
                 ServerFreePartnerBotComponent partner =
                         playerData.getComponent(ServerFreePartnerBotComponent.class);
-                boolean guard = partner != null && ("bank-guards".equals(partner.getPartyId()) ||
+                boolean patrol=com.desertkun.brainout.mode.freeplay.TaskPatrol.member(partner);
+                boolean guard = partner != null && (patrol || "bank-guards".equals(partner.getPartyId()) ||
                         ("bunker-guards".equals(partner.getPartyId()) || "leak-guards".equals(partner.getPartyId())));
 
                 // охрана банка и бункера не роняет свой инвентарь, только бонусный лут
@@ -694,12 +703,32 @@ public class ServerPlayerColliderComponentData
                         (com.desertkun.brainout.mode.ServerFreeRealization)serverRealization,loot);
                     for (ConsumableRecord ammo : loot.getData().values()) records.add(ammo);
                 }
-                if (guard && ("bunker-guards".equals(partner.getPartyId()) || "leak-guards".equals(partner.getPartyId())))
+                if(patrol){
+                    if ("patrol-camp".equals(partner.getPartyId())) {
+                        ConsumableContent drink=BrainOutServer.ContentMgr.get(campDrink(),ConsumableContent.class);
+                        records.add(new ConsumableRecord(drink.acquireConsumableItem(),1,0));
+                    }
+                    if(MathUtils.randomBoolean(.1f)){
+                        ConsumableContent med=BrainOutServer.ContentMgr.get(MathUtils.randomBoolean()?"consumable-item-bandages":"consumable-item-medikit",ConsumableContent.class);
+                        records.add(new ConsumableRecord(med.acquireConsumableItem(),1,0));
+                    }
+                }
+                if (guard && (patrol || "bunker-guards".equals(partner.getPartyId()) || "leak-guards".equals(partner.getPartyId())))
                 {
-                    if (MathUtils.randomBoolean(.2f) && poc.getCurrentInstrument()!=null &&
-                        poc.getCurrentInstrument().getInstrument() instanceof Weapon)
+                    InstrumentData equipped=poc.getCurrentInstrument();
+                    Weapon weapon=equipped!=null && equipped.getInstrument() instanceof Weapon
+                        ? (Weapon)equipped.getInstrument() : null;
+                    // The musician carries a sidearm even while holding the guitar.
+                    if (patrol && "patrol-camp".equals(partner.getPartyId()) && weapon==null) {
+                        for (ConsumableRecord piece : poc.getConsumableContainer().getData().values()) {
+                            if ("weapon-makarov".equals(piece.getItem().getContent().getID())) {
+                                weapon=(Weapon)piece.getItem().getContent();
+                                break;
+                            }
+                        }
+                    }
+                    if (MathUtils.randomBoolean(.2f) && weapon!=null)
                     {
-                        Weapon weapon=(Weapon)poc.getCurrentInstrument().getInstrument();
                         InstrumentData gun=weapon.getData(playerData.getDimension());
                         gun.setSkin(weapon.getDefaultSkin());
                         gun.init();

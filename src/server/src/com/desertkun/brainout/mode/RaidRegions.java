@@ -14,11 +14,15 @@ import java.util.List;
 final class RaidRegions {
     static final class Sector {
         final int start, end;
-        final String title;
+        final String title, file;
         Sector(JSONObject data) {
             start=data.getInt("start");
             end=start+data.getInt("width");
             title=data.getString("title");
+            file=data.getString("file");
+        }
+        boolean mineHotspot() {
+            return "maps/fr-part-bunker.map".equals(file) || "maps/fr-part-tunnel.map".equals(file);
         }
         boolean contains(float x) { return x>=start && x<end; }
     }
@@ -38,6 +42,15 @@ final class RaidRegions {
                    (a instanceof SpriteData && String.valueOf(((SpriteData)a).getSpriteName()).contains("ladder")))
                     protectedSites.add(a);
             }
+        }
+        int mineCount(int index) {
+            Sector here=sectors.get(index);
+            if(here.mineHotspot())return 2;
+            if("maps/fr-part-tower.map".equals(here.file) || "maps/fr-part-swamp-volga.map".equals(here.file))return 1;
+            // Street ends connect through the loop maps, which are not sectors.
+            int size=sectors.size();
+            return sectors.get((index+size-1)%size).mineHotspot() ||
+                sectors.get((index+1)%size).mineHotspot() ? 1 : 0;
         }
         Sector sector(float x) {
             for(Sector s:sectors)if(s.contains(x))return s;

@@ -23,39 +23,11 @@ public class RaidTerminalMenu extends Menu {
     private Table panel;
     private String ticket="";
     private boolean busy;
-    private Table results;
     private Table overlay, overlayCenter;
     public static boolean casinoOpen() {
         com.desertkun.brainout.gs.GameState state = BrainOutClient.getInstance().topState();
         return state != null && state.topMenu() instanceof RaidTerminalMenu;
     }
-    private void batchResult(JSONObject data) {
-        renderReply(data);
-        results = new Table();
-        results.setFillParent(true);
-        results.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.enabled);
-        Table summary = new Table(BrainOutClient.Skin);
-        summary.setBackground("form-gray");
-        results.add(summary).pad(8);
-        addActor(results);
-        JSONArray outcomes = data.getJSONArray("outcomes");
-        label(summary,"Итоги 10 прокрутов"); summary.row();
-        for (int i=0;i<outcomes.length();i++) {
-            JSONObject roll = outcomes.getJSONObject(i);
-            String reward = roll.optString("prize");
-            int matches=Integer.bitCount(roll.getInt("reels"));
-            int won=matches==1?2:matches==2?4:0;
-            label(summary,(i+1)+". "+(reward.isEmpty() ? (won>0 ? "+"+won+" жет." : "мимо") : "контейнер: "+title(reward)));
-            summary.row();
-            if (!reward.isEmpty()) pending.add(reward);
-        }
-        button(summary,"Крутить ещё", () -> { if (!busy) { closeResults(); send("spin10"); } });
-        summary.row();
-        button(summary,"Назад", this::closeResults);
-        busy = false;
-        showNextPrize();
-    }
-    private void closeResults() { if (results != null) { results.remove(); results = null; } }
     private boolean prizesBusy() { return showingPrize || !pending.isEmpty(); }
     private final java.util.ArrayDeque<String> pending=new java.util.ArrayDeque<>();
     private boolean showingPrize;
@@ -100,14 +72,16 @@ public class RaidTerminalMenu extends Menu {
         name.setEllipsis(true);
         card.add(name).width(310).padBottom(10);
         card.setSize(336,160);
-        card.setPosition((getWidth()-336)/2,getHeight()-164);
+        float room=(getHeight()-656*Math.min(1,Math.min(getWidth()/1024f,getHeight()/680f)))/2;
+        float size=overlay==null?1:Math.max(.5f,Math.min(1,room/160f));
+        card.setPosition((getWidth()-336)/2,getHeight()-80-80*size);
         card.setTouchable(Touchable.disabled);
         card.setTransform(true);
         card.setOrigin(168,80);
         addActor(card);
         playSound(MenuSound.contentOwned);
-        card.addAction(Actions.sequence(Actions.alpha(0),Actions.scaleTo(.86f,.86f),
-            Actions.parallel(Actions.fadeIn(.18f),Actions.scaleTo(1,1,.28f,com.badlogic.gdx.math.Interpolation.swingOut)),
+        card.addAction(Actions.sequence(Actions.alpha(0),Actions.scaleTo(.86f*size,.86f*size),
+            Actions.parallel(Actions.fadeIn(.18f),Actions.scaleTo(size,size,.28f,com.badlogic.gdx.math.Interpolation.swingOut)),
             Actions.delay(1.45f),Actions.fadeOut(.22f),
             Actions.run(()->{card.remove();showingPrize=false;showNextPrize();})));
     }
@@ -550,7 +524,7 @@ public class RaidTerminalMenu extends Menu {
                 Gdx.app.postRunnable(() -> {
                     busy = false;
                     shop.pop();
-                    showCaseRoulette(reply);
+                    showBoard(reply,"case");
                 });
             }
             public void error(String reason) {
@@ -605,111 +579,206 @@ public class RaidTerminalMenu extends Menu {
         return back;
     }
 
-    private void showCaseRoulette(JSONObject data) {
+    private com.badlogic.gdx.graphics.Texture pixel;
+
+    private void showBoard(JSONObject data, String op) {
         renderReply(data);
-
         Table center = openOverlay();
-        Table window = new Table(BrainOutClient.Skin);
-        window.setBackground("form-gray");
-        window.pad(14);
+        center.addActor(new CasinoBoard(data, op));
+    }
 
-        window.add(new Label("РУЛЕТКА КЕЙСОВ", BrainOutClient.Skin, "title-medium"))
-            .colspan(2).pad(6).row();
+    private final class CasinoBoard extends com.badlogic.gdx.scenes.scene2d.Group {
+        private static final String GOLD="ffc750", GRAY="bab9ad", WHITE="fff5df";
+        private final Array<Case> pool = BrainOutClient.ContentMgr.queryContent(Case.class,
+            c -> !"case-secret".equals(c.getID()) && !"case-5year".equals(c.getID()));
+        private final String op;
+        private final Label status;
+        private final TextButton back, repeat;
+        private final Array<String> prizes = new Array<>();
+        private int tokens, misses;
 
-        final String prize = data.getString("prize");
-        com.badlogic.gdx.utils.Array<com.desertkun.brainout.content.gamecase.Case> pool =
-            BrainOutClient.ContentMgr.queryContent(com.desertkun.brainout.content.gamecase.Case.class,
-                c -> !prize.equals(c.getID()) && !"case-secret".equals(c.getID()) && !"case-5year".equals(c.getID()));
-        pool.shuffle();
-        if (pool.size > 19) pool.truncate(19);
-        com.desertkun.brainout.content.gamecase.Case targetCase =
-            BrainOutClient.ContentMgr.get(prize, com.desertkun.brainout.content.gamecase.Case.class);
-        if (targetCase != null) pool.add(targetCase);
-        pool.shuffle();
-
-        final int count = pool.size;
-        int target = 0;
-        final float width = 148, speed = 9;
-        float viewWidth = Math.min(880, getWidth() - 90);
-
-        Table viewport = new Table();
-        viewport.setClip(true);
-        window.add(viewport).width(viewWidth).height(102).row();
-
-        Label marker = new Label("^", BrainOutClient.Skin, "title-yellow");
-        window.add(marker).padTop(-2).row();
-
-        final Label result = new Label("Крутим...", BrainOutClient.Skin, "title-small");
-        window.add(result).pad(6).row();
-
-        TextButton back = overlayBack();
-        TextButton again = new TextButton("Крутить ещё",BrainOutClient.Skin,"button-default");
-        again.setVisible(false);
-        again.addListener(new ChangeListener() {
-            public void changed(ChangeEvent event,Actor actor){
-                if (!busy) { closeOverlay(); send(data.has("reels")?"spin":"case"); }
+        CasinoBoard(JSONObject data, String op) {
+            this.op=op;
+            boolean single=op.equals("case"), slots=op.equals("spin10");
+            setSize(1120,740);
+            if(pixel==null) {
+                com.badlogic.gdx.graphics.Pixmap p=new com.badlogic.gdx.graphics.Pixmap(1,1,com.badlogic.gdx.graphics.Pixmap.Format.RGBA8888);
+                p.setColor(1,1,1,1);p.fill();
+                pixel=new com.badlogic.gdx.graphics.Texture(p);p.dispose();
             }
-        });
-        window.add(again).width(190).height(42).padTop(6).row();
-        window.add(back).width(190).height(42).padTop(6).row();
-
-        center.add(window).center();
-
-        Table[] cards = new Table[count];
-        for (int i = 0; i < count; i++) {
-            com.desertkun.brainout.content.gamecase.Case item = pool.get(i);
-            if (prize.equals(item.getID())) target = i;
-
-            Table card = new Table(BrainOutClient.Skin);
-            card.setBackground("form-gray");
-            Table icon = preview(item);
-            icon.setClip(true);
-            card.add(icon).size(width - 10, 60).row();
-            Label name = new Label(title(item.getID()), BrainOutClient.Skin, "title-small");
-            name.setEllipsis(true);
-            card.add(name).width(width - 10);
-            card.setSize(width - 2, 96);
-            viewport.addActor(card);
-            cards[i] = card;
+            box(60,42,1000,656,"686867","171819");
+            box(72,54,976,632,"363738","202123");
+            rect(76,58,968,70,"303133");
+            for(int x:new int[]{79,1041}) for(int y:new int[]{61,669}){
+                rect(x,y,9,9,"626360");rect(x+1,y+3,7,3,"161718");
+            }
+            for(int i=0;i<3;i++) put(detail(0,80,76,76),98+27*i,78,29,30);
+            text(slots?"ИТОГИ 10 КРУТОК":single?"РУЛЕТКА КЕЙСОВ":"РУЛЕТКА КЕЙСОВ  X10",525,93,650,WHITE,true);
+            text("ЖЕТОНЫ: "+data.getString("tokens"),934,93,190,GOLD,false);
+            for(int x=96;x<1020;x+=20)rect(x,132,12,3,"bc9142");
+            status=text("ПРОКРУТКА...",560,173,920,GOLD,false);
+            rect(96,590,928,2,"444547");
+            back=put(overlayBack(),260,610,204,56);
+            repeat=put(new TextButton(slots?"КРУТИТЬ ЕЩЕ   5 000 РУБ.":single?
+                "ЕЩЕ ОДИН   20 ЖЕТОНОВ":"ЕЩЕ 10   200 ЖЕТОНОВ",BrainOutClient.Skin,"button-checkable-green"),480,610,380,56);
+            style(back,"343638","484a4c");
+            style(repeat,"405e2e","567c40");
+            repeat.setVisible(false);
+            repeat.addListener(new ChangeListener(){
+                public void changed(ChangeEvent event, Actor actor){
+                    if(busy)return;
+                    closeOverlay(); send(op);
+                }
+            });
+            if(single) single(data.getString("prize"));
+            else grid(data.getJSONArray("outcomes"),slots);
         }
+        @Override public void act(float dt){
+            super.act(dt);
+            float w=RaidTerminalMenu.this.getWidth(),h=RaidTerminalMenu.this.getHeight();
+            float scale=Math.min(1,Math.min(w/1024,h/680));
+            setScale(scale);
+            setPosition(Math.round((w-1120*scale)/2),Math.round((h-740*scale)/2));
 
-        final float cruise = com.badlogic.gdx.math.MathUtils.random(1f, 3f);
-        final float atBrake = speed * cruise;
-        final float finish = target + count * (float) Math.ceil((atBrake + 8 - target) / count);
-        final float brake = 2 * (finish - atBrake) / speed;
-
-        viewport.addAction(new com.badlogic.gdx.scenes.scene2d.Action() {
-            float elapsed;
-            int lastTick = -1;
-
-            public boolean act(float dt) {
-                elapsed += dt;
-                float t = Math.min(brake, Math.max(0, elapsed - cruise));
-                float pos = elapsed < cruise ? elapsed * speed : atBrake + speed * t * (1 - t / (2 * brake));
-
-                for (int i = 0; i < count; i++) {
-                    float offset = i - pos;
-                    offset -= count * (float) Math.floor(offset / count + .5f);
-                    cards[i].setPosition((viewport.getWidth() - width) / 2 + offset * width, 3);
+        }
+        private void style(TextButton button,String base,String hover){
+            TextButton.TextButtonStyle style=new TextButton.TextButtonStyle(button.getStyle());
+            com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable bg=
+                new com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable(new TextureRegion(pixel));
+            style.up=bg.tint(com.badlogic.gdx.graphics.Color.valueOf(base));
+            style.over=bg.tint(com.badlogic.gdx.graphics.Color.valueOf(hover));
+            button.setStyle(style);
+        }
+        private <T extends Actor> T put(T a,int x,int y,int w,int h){
+            a.setBounds(x,740-y-h,w,h);addActor(a);return a;
+        }
+        private Image rect(int x,int y,int w,int h,String color){
+            Image a=put(new Image(pixel),x,y,w,h);
+            a.setColor(com.badlogic.gdx.graphics.Color.valueOf(color));return a;
+        }
+        private Image box(int x,int y,int w,int h,String edge,String fill){
+            Image a=rect(x,y,w,h,edge);rect(x+2,y+2,w-4,h-4,fill);return a;
+        }
+        private Label text(String s,int x,int y,int width,String color,boolean large){
+            Label l=new Label(s,BrainOutClient.Skin,large?"title-medium":"title-small");
+            l.setAlignment(com.badlogic.gdx.utils.Align.center);l.setEllipsis(true);
+            l.setColor(com.badlogic.gdx.graphics.Color.valueOf(color));
+            return put(l,x-width/2,y-17,width,34);
+        }
+        private void finish(String summary){
+            status.setText(summary);status.setColor(.65f,.91f,.52f,1);
+            busy=false;back.setVisible(true);repeat.setVisible(true);
+            for(String id:prizes)pending.add(id);
+            showNextPrize();
+        }
+        private void grid(JSONArray rolls,boolean slots){
+            for(int i=0;i<rolls.length();i++){
+                JSONObject roll=rolls.getJSONObject(i);
+                String id=roll.optString("prize","");
+                int x=100+i%5*186,y=214+i/5*178;
+                Image edge=box(x,y,176,166,"505254","282a2c");
+                text((i<9?"0":"")+(i+1),x+21,y+15,40,GRAY,false);
+                float stop=1.65f+i*.29f;
+                if(!id.isEmpty())prizes.add(id);
+                Label result=text("",x+88,y+(slots?139:140),168,WHITE,false);
+                if(slots){
+                    int mask=roll.getInt("reels"),hits=Integer.bitCount(mask);
+                    if(hits==0)misses++;
+                    if(hits<3)tokens+=hits*2;
+                    for(int j=0;j<3;j++){
+                        int u=x+14+j*50;
+                        box(u,y+31,48,57,"101111","e3d8bd");
+                        Table reel=put(new Table(),u+2,y+34,44,51);reel.setClip(true);
+                        Image seven=detail(0,80,76,76),dash=new Image(pixel);
+                        dash.setColor(.64f,.59f,.51f,1);
+                        seven.setSize(40,40);dash.setSize(16,4);
+                        reel.addActor(seven);reel.addActor(dash);
+                        animate(new Actor[]{seven,dash},reel,51,false,stop-.18f*(2-j),
+                            (mask&(1<<j))!=0?0:1,false);
+                    }
+                    if(!id.isEmpty()){
+                        Table icon=put(preview(BrainOutClient.ContentMgr.get(id)),x+38,y+90,100,58);
+                        icon.setTransform(true);icon.setScale(.7f);icon.moveBy(15,16);
+                        icon.setVisible(false);icon.addAction(Actions.sequence(Actions.delay(stop),Actions.visible(true)));
+                    }
+                    result.setText(id.isEmpty()?hits==0?"МИМО":"+"+(hits*2)+" ЖЕТ.":title(id));
+                    result.setColor(com.badlogic.gdx.graphics.Color.valueOf(hits==0?GRAY:GOLD));
+                }else{
+                    rect(x+10,y+28,156,94,"181a1b");
+                    strip(id,x+10,y+28,156,94,stop,false);
+                    result.setText(title(id));
                 }
-
-                int tick = Math.round(pos);
-                if (tick != lastTick) {
-                    playSound(MenuSound.select);
-                    lastTick = tick;
-                }
-
-                if (elapsed < cruise + brake + .7f) return false;
-
-                busy = false;
-                pending.add(prize);
-                showNextPrize();
-                again.setVisible(true);
-                result.setText("Выпал контейнер: " + title(prize));
-                back.setVisible(true);
-                return true;
+                result.setVisible(false);
+                result.addAction(Actions.sequence(Actions.delay(stop),Actions.run(()->{
+                    result.setVisible(true);playSound(MenuSound.select);
+                    if(slots && !id.isEmpty())edge.setColor(com.badlogic.gdx.graphics.Color.valueOf(GOLD));
+                })));
             }
-        });
+            addAction(Actions.sequence(Actions.delay(1.65f+(rolls.length()-1)*.29f+.12f),Actions.run(()->
+                finish(slots?"КЕЙСЫ: "+prizes.size+"       ЖЕТОНЫ: +"+tokens+"       ПРОМАХИ: "+misses:
+                    prizes.size+" КЕЙСОВ ДОБАВЛЕНО НА СКЛАД"))));
+        }
+        private void single(String id){
+            prizes.add(id);
+            box(90,244,940,208,"505150","0d0e0f");
+            float stop=com.badlogic.gdx.math.MathUtils.random(5f,10f)+2f;
+            strip(id,96,250,928,196,stop,true);
+            for(int i=0;i<10;i++){
+                rect(540+2*i,228+3*i,40-4*i,3,GOLD);
+                rect(540+2*i,465-3*i,40-4*i,3,GOLD);
+            }
+            addAction(Actions.sequence(Actions.delay(stop),Actions.run(()->{
+                text(title(id),560,502,900,GOLD,true);
+                text("ДОБАВЛЕН НА СКЛАД",560,545,900,GRAY,false);
+                finish("КЕЙС ПОЛУЧЕН");
+            })));
+        }
+        private void strip(String id,int x,int y,int w,int h,float stop,boolean large){
+            Table view=put(new Table(),x,y,w,h);view.setClip(true);
+            pool.shuffle();
+            Array<String> ids=new Array<>();ids.add(id);
+            for(Case c:pool)if(!id.equals(c.getID()) && ids.size<20)ids.add(c.getID());
+            Actor[] cards=new Actor[ids.size];
+            for(int i=0;i<cards.length;i++){
+                Table tile=new Table();
+                tile.setSize(large?188:152,large?184:90);
+                tile.add(preview(BrainOutClient.ContentMgr.get(ids.get(i)))).expand().row();
+                if(large){
+                    Image bg=new Image(pixel);
+                    bg.setSize(188,184);bg.setColor(.16f,.17f,.18f,1);tile.addActorAt(0,bg);
+                    Label name=new Label(title(ids.get(i)),BrainOutClient.Skin,"title-small");
+                    name.setEllipsis(true);name.setAlignment(com.badlogic.gdx.utils.Align.center);
+                    tile.add(name).width(180).padBottom(22);
+                    if(i==0)bg.addAction(Actions.sequence(Actions.delay(stop-.2f),Actions.color(com.badlogic.gdx.graphics.Color.valueOf("694719"),.2f)));
+                }
+                view.addActor(tile);cards[i]=tile;
+            }
+            animate(cards,view,large?196:94,large,stop,0,large);
+        }
+        // Work backwards from the server-selected index so frame skips cannot change the award.
+        private void animate(Actor[] cards,Table view,int pitch,boolean horizontal,float stop,int winner,boolean ticks){
+            view.addAction(new com.badlogic.gdx.scenes.scene2d.Action(){
+                float time;
+                int last=-1;
+                public boolean act(float dt){
+                    time+=dt;
+                    float left=Math.max(0,stop-time), brake=Math.min(2,stop*.65f);
+                    float remaining=9*(left<brake?left*left/(2*brake):left-brake/2);
+                    if(ticks && last!=Math.round(remaining)){
+                        last=Math.round(remaining);playSound(MenuSound.select);
+                    }
+                    for(int i=0;i<cards.length;i++){
+                        Actor a=cards[i];
+                        float n=i-winner+remaining;
+                        n-=cards.length*(float)Math.floor(n/cards.length+.5f);
+                        a.setVisible(Math.abs(n)<(horizontal?3:1.1f));
+                        a.setPosition(Math.round((view.getWidth()-a.getWidth())/2+(horizontal?n*pitch:0)),
+                            Math.round((view.getHeight()-a.getHeight())/2+(horizontal?0:n*pitch)));
+                    }
+                    return left==0;
+                }
+            });
+        }
     }
 
     private com.badlogic.gdx.graphics.Texture details;
@@ -720,6 +789,7 @@ public class RaidTerminalMenu extends Menu {
 
     @Override public void onRelease() {
         super.onRelease();
+        if(pixel!=null){pixel.dispose();pixel=null;}
         if(details!=null) { details.dispose(); details=null; }
     }
 
@@ -814,114 +884,8 @@ public class RaidTerminalMenu extends Menu {
             result.setText(hits==3?"ДЖЕКПОТ!":hits==2?"+4 жетона":hits==1?"+2 жетона":"Мимо");
             if(!data.has("prize")) { busy=false; buttons.setVisible(true); }
         }),Actions.delay(.8f),Actions.run(()->{
-            if(data.has("prize"))showCaseRoulette(data);
+            if(data.has("prize"))showBoard(data,"case");
         })));
-    }
-
-    private void showCase10(JSONObject data) {
-        renderReply(data);
-
-        Table center = openOverlay();
-        Table window = new Table(BrainOutClient.Skin);
-        window.setBackground("form-gray");
-        window.pad(10);
-
-        window.add(new Label("10 КЕЙСОВ", BrainOutClient.Skin, "title-medium"))
-            .colspan(2).pad(4).row();
-
-        JSONArray outcomes = data.getJSONArray("outcomes");
-        final int total = outcomes.length();
-        final int[] done = {0};
-        TextButton back = overlayBack();
-
-        float viewWidth = Math.min(920, getWidth() - 100);
-        float width = 64;
-
-        Table rows = new Table(BrainOutClient.Skin);
-        Table backHolder = new Table(BrainOutClient.Skin);
-        final Label result = new Label("Крутим 10 кейсов...", BrainOutClient.Skin, "title-small");
-
-        Array<Case> candidates = BrainOutClient.ContentMgr.queryContent(Case.class,
-            item -> !"case-secret".equals(item.getID()) && !"case-5year".equals(item.getID()));
-        for (int rowIndex = 0; rowIndex < total; rowIndex++) {
-            final String prize = outcomes.getJSONObject(rowIndex).optString("prize", "");
-            Array<Case> pool = new Array<>(candidates.size);
-            for (Case candidate : candidates)
-                if (!prize.equals(candidate.getID())) pool.add(candidate);
-            pool.shuffle();
-            if (pool.size > 17) pool.truncate(17);
-
-            com.desertkun.brainout.content.gamecase.Case targetCase =
-                BrainOutClient.ContentMgr.get(prize, com.desertkun.brainout.content.gamecase.Case.class);
-            if (targetCase != null) pool.add(targetCase);
-            pool.shuffle();
-
-            final int count = pool.size;
-            int target = 0;
-
-            Table row = new Table(BrainOutClient.Skin);
-            Table viewport = new Table();
-            viewport.setClip(true);
-            row.add(viewport).width(viewWidth).height(46).row();
-            row.add(new Label("^", BrainOutClient.Skin, "title-yellow")).padTop(-5);
-
-            Table[] cards = new Table[count];
-            for (int i = 0; i < count; i++) {
-                com.desertkun.brainout.content.gamecase.Case item = pool.get(i);
-                if (prize.equals(item.getID())) target = i;
-
-                Table card = new Table(BrainOutClient.Skin);
-                card.setBackground("form-gray");
-                Table icon = preview(item);
-                icon.setClip(true);
-                card.add(icon).size(width - 8, 34);
-                card.setSize(width - 2, 42);
-                viewport.addActor(card);
-                cards[i] = card;
-            }
-
-            final float speed = 9;
-            final float cruise = com.badlogic.gdx.math.MathUtils.random(0.7f, 2.2f);
-            final float atBrake = speed * cruise;
-            final float finish = target + count * (float) Math.ceil((atBrake + 6 - target) / count);
-            final float brake = 2 * (finish - atBrake) / speed;
-
-            viewport.addAction(new com.badlogic.gdx.scenes.scene2d.Action() {
-                float elapsed;
-                public boolean act(float dt) {
-                    elapsed += dt;
-                    float t = Math.min(brake, Math.max(0, elapsed - cruise));
-                    float pos = elapsed < cruise ? elapsed * speed : atBrake + speed * t * (1 - t / (2 * brake));
-
-                    for (int i = 0; i < count; i++) {
-                        float offset = i - pos;
-                        offset -= count * (float) Math.floor(offset / count + .5f);
-                        cards[i].setPosition((viewport.getWidth() - width) / 2 + offset * width, 2);
-                    }
-
-                    if (elapsed < cruise + brake + .5f) return false;
-
-                    pending.add(prize);
-                    showNextPrize();
-                    if (++done[0] >= total) {
-                        busy = false;
-                        back.setVisible(true);
-                        result.setText("Получено контейнеров: " + total);
-                    }
-                    return true;
-                }
-            });
-
-            rows.add(row).padBottom(1).row();
-        }
-
-        backHolder.add(result).expandX().left().pad(4);
-        backHolder.add(back).width(170).height(40);
-
-        window.add(rows).row();
-        window.add(backHolder).fillX().padTop(4).row();
-
-        center.add(window).center();
     }
 
     @Override
@@ -948,16 +912,15 @@ public class RaidTerminalMenu extends Menu {
     private String title(String id){Content c=BrainOutClient.ContentMgr.get(id);return c instanceof Case ? ((Case)c).displayName() : c==null?id:c.getTitle().get();}
     private void send(String op){
         if(busy)return;
-        if(prizesBusy() && (op.equals("spin")||op.equals("case")||op.equals("case10"))) return;
+        if(prizesBusy() && op.equals("spin")) return;
         busy=true;
         JSONObject a=new JSONObject().put("op",op).put("casino",true).put("ticket",ticket);
         BrainOutClient.SocialController.sendRequest("raid_terminal",a,new SocialController.RequestCallback(){
             public void success(JSONObject reply) {
                 Gdx.app.postRunnable(() -> {
-                    if (op.equals("case10")) showCase10(reply);
-                    else if (reply.has("outcomes")) batchResult(reply);
+                    if (reply.has("outcomes")) showBoard(reply,op);
                     else if (reply.has("reels")) showSlotSpin(reply);
-                    else if (reply.has("prize")) showCaseRoulette(reply);
+                    else if (reply.has("prize")) showBoard(reply,op);
                     else {
                         busy = false;
                         renderReply(reply);
@@ -976,7 +939,6 @@ public class RaidTerminalMenu extends Menu {
     @Override public boolean escape() {
         if (busy) return true;
         if (overlay != null) { closeOverlay(); return true; }
-        if (results != null) { closeResults(); return true; }
         pop();
         return true;
     }

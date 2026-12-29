@@ -123,7 +123,6 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
             return false;
 
         String cause = hcp.getLethalDamageKind();
-        if ("fall".equals(cause)) return false;
         if ("radio".equals(cause))
         {
             fp.removeRadio(Math.max(0, fp.getRadio() - fp.getContentComponent().getRadioMax() * .75f));

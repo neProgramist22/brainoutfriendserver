@@ -65,6 +65,13 @@ public class TaskZombie extends Task
             float d=com.badlogic.gdx.math.Vector2.dst2(p.getX(),p.getY(),getPlayerData().getX(),getPlayerData().getY());
             if(d<best){best=d;nearest=p;}
         }
+        for(com.desertkun.brainout.data.active.ActiveData a:getMap().getActives().values()){
+            if(!(a instanceof PlayerData) || !((PlayerData)a).isAlive())continue;
+            com.desertkun.brainout.components.ServerFreePartnerBotComponent team=a.getComponent(com.desertkun.brainout.components.ServerFreePartnerBotComponent.class);
+            if(!com.desertkun.brainout.mode.freeplay.TaskPatrol.member(team))continue;
+            float d=com.badlogic.gdx.math.Vector2.dst2(a.getX(),a.getY(),getPlayerData().getX(),getPlayerData().getY());
+            if(d<best && d<48*48){best=d;nearest=(PlayerData)a;}
+        }
         target=nearest;
         if(nearest==null){getController().stopFollowing();return;}
         if(best>6.25f || getMap().rayCast(getPlayerData().getX(),getPlayerData().getY(),nearest.getX(),nearest.getY())) {
