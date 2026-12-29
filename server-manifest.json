@@ -28,12 +28,12 @@
     },
     {
       "path": "server/brainout-server.jar",
-      "sha256": "f7e9a366dad07f7140384bed0ed46767015dd58e2549be5a2c750ab0de86ee33",
-      "size": 19713841
+      "sha256": "a717795a231b6c7e0cde2121f78e81892ac16c5dd74bef846bd020c13385caa9",
+      "size": 19723125
     },
     {
       "path": "server/client.sha256",
-      "sha256": "6b112e0ee99f39e31930cbde23c2d997bd25ae07496df0b6dea332c1b4c59e46",
+      "sha256": "d57d0c5fcb3b17016a9f035fd3252392a65df3980fe45e48020d14e91ed21727",
       "size": 64
     },
     {
@@ -163,8 +163,8 @@
     },
     {
       "path": "server/maps/fr-part-bridge.map",
-      "sha256": "f36f67cbe19c23f1a22957ee6c8fd654441a1f4ece50f7d020b4593af51bea22",
-      "size": 3288
+      "sha256": "461cebc75771e97805ed4266a71ef22bef832e4cd3f9f4a9dbb4d93f1e59e3c5",
+      "size": 3192
     },
     {
       "path": "server/maps/fr-part-btr.map",
@@ -193,8 +193,8 @@
     },
     {
       "path": "server/maps/fr-part-construction.map",
-      "sha256": "bc15d5429fe4426fc2f2f6bfaa66630cff385e39be689acd5db8d320756e603e",
-      "size": 8551
+      "sha256": "0fd3a262bd11be8b0f7249f32809bf92ec6f21925f5770d0e605ac2c0bfdb223",
+      "size": 8553
     },
     {
       "path": "server/maps/fr-part-first.map",
@@ -308,7 +308,7 @@
     },
     {
       "path": "server/packages/base.zip",
-      "sha256": "cbe67c3e146871f3aa300ffca66078922a0247f0330561e7903b861ad2dddf6d",
+      "sha256": "199869c957fde8d9f016b3951f0e82a9265fcdbca9cafa7ea402355d6b4fe7d3",
       "size": 4024395
     },
     {
@@ -355,5 +355,5 @@
   "removed": [
     "Create-Account.cmd"
   ],
-  "version": "72a5d47d829d5e02"
+  "version": "32a2da46fa92a1c3"
 }
