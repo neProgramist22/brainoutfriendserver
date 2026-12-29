@@ -52,7 +52,7 @@ public final class SkillInstructor implements Renderable {
             com.desertkun.brainout.content.Animation actor=BrainOutClient.ContentMgr.get(
                 "anim-actor",com.desertkun.brainout.content.Animation.class);
             com.desertkun.brainout.content.PlayerSkin trainer=BrainOutClient.ContentMgr.get(
-                "skin-player-"+new String[]{"sergeant","doctor","engineer"}[index],com.desertkun.brainout.content.PlayerSkin.class);
+                "skin-player-"+new String[]{"sergeant","doctor","engineer","alpha"}[index],com.desertkun.brainout.content.PlayerSkin.class);
             if(actor==null || trainer==null || trainer.getData()==null)return;
             model=new UIAnimation(actor);
             com.esotericsoftware.spine.Skeleton sk=model.getSkeleton();
@@ -62,10 +62,10 @@ public final class SkillInstructor implements Renderable {
             sk.updateWorldTransform();
             sk.getBounds(origin,extent,vertices);
             if(!(extent.y>0)){model=null;return;}
-            com.badlogic.gdx.graphics.Texture tex=TraderArt.texture(index==0?"kiosk":"shops");
-            int w=index==0?tex.getWidth():tex.getWidth()/2,x=index==2?w:0;
+            com.badlogic.gdx.graphics.Texture tex=TraderArt.texture(index==3?"duel":index==0?"kiosk":"shops");
+            int w=index==0||index==3?tex.getWidth():tex.getWidth()/2,x=index==2?w:0;
             cabin=new TextureRegion(tex,x,0,w,tex.getHeight());
-            int top=(int)(tex.getHeight()*(index==0?.615f:.58f));
+            int top=(int)(tex.getHeight()*(index==0||index==3?.615f:.58f));
             counter=new TextureRegion(tex,x,top,w,tex.getHeight()-top);
         }
         float x=Traders.x(index),y=63.75f,w=6.6f,h=5.95f,scale=7.7f/extent.y;

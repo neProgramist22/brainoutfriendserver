@@ -113,7 +113,7 @@ public class ClientMap extends Map
                 if (!com.desertkun.brainout.BrainOut.OnlineEnabled() && "intro".equals(getDimension()))
                 {
                     // The map's RayHandler owns these lamps and disposes them with the map.
-                    for (int i = 0; i < 3; i++)
+                    for (int i = 0; i < 4; i++)
                     {
                         float x = com.desertkun.brainout.utils.Traders.x(i);
                         box2dLight.PointLight lamp = new box2dLight.PointLight(lights, 48,
@@ -223,7 +223,7 @@ public class ClientMap extends Map
             playMusic();
         }
 
-        String ambientLightCustom = getCustom("ambient-light");
+        String ambientLightCustom = getDimension().startsWith("duel-") ? "1" : getCustom("ambient-light");
         if (ambientLightCustom == null) ambientLightCustom = getCustom("ambientLight");
 
         if (ambientLightCustom != null)
@@ -313,7 +313,7 @@ public class ClientMap extends Map
         root.addRenderableItem(actives.getRenderLayer(Constants.Layers.ACTIVE_LAYER_1TOP), RenderFilter.pre);
         root.addRenderableItem(blocks.getRenderLayer(Constants.Layers.BLOCK_LAYER_FOREGROUND), RenderFilter.pre);
         if (!com.desertkun.brainout.BrainOut.OnlineEnabled() && "intro".equals(getDimension()))
-            for(int i=0;i<3;i++)root.addRenderableItem(new com.desertkun.brainout.menu.impl.SkillInstructor(i, this),RenderFilter.pre);
+            for(int i=0;i<4;i++)root.addRenderableItem(new com.desertkun.brainout.menu.impl.SkillInstructor(i, this),RenderFilter.pre);
         root.addRenderableItem(actives.getRenderLayer(Constants.Layers.ACTIVE_LAYER_2), RenderFilter.pre);
         root.addItem(bullets, RenderFilter.pre);
         root.addItem(effects.get(Constants.Layers.EFFECT_LAYER_2), RenderFilter.pre);

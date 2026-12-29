@@ -92,6 +92,6 @@ public class TaskZombie extends Task
         health.damage((com.desertkun.brainout.events.DamageEvent)com.desertkun.brainout.events.DamageEvent.obtain(
             15,-1,null,null,nearest.getX(),nearest.getY(),0,"zombie"));
         com.desertkun.brainout.data.components.FreeplayPlayerComponentData fp=nearest.getComponent(com.desertkun.brainout.data.components.FreeplayPlayerComponentData.class);
-        if(fp!=null){fp.addRadio(20);fp.sync();}
+        if(fp!=null && !com.desertkun.brainout.mode.RankedDuels.arena(nearest)){fp.addRadio(20);fp.sync();}
     }
 }

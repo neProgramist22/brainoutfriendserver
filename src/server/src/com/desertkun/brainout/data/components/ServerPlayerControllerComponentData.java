@@ -847,7 +847,7 @@ public class ServerPlayerControllerComponentData extends PlayerControllerCompone
                 ((InstrumentConsumableItem) record.getItem()).getInstrumentData());
     }
 
-    private void applyPreferredWeaponSkin(InstrumentData instrumentData)
+    public void applyPreferredWeaponSkin(InstrumentData instrumentData)
     {
         Client client = getClient();
 

@@ -125,10 +125,10 @@
     "sellable": true
   },
   "consumable-item-bandages": {
-    "basePrice": 350,
+    "basePrice": 400,
     "qualityMode": "fixed",
     "minPrice": 0,
-    "useRemaining": false,
+    "useRemaining": true,
     "sellable": true
   },
   "consumable-item-beans": {

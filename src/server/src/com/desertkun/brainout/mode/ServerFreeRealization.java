@@ -1610,7 +1610,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         if (Log.INFO) Log.info("World claymores placed: " + street.id()+" "+ placed);
     }
 
-    private void give(ConsumableContainer inventory,String dimension,String id,int amount) {
+    void give(ConsumableContainer inventory,String dimension,String id,int amount) {
         Content c = BrainOutServer.ContentMgr.get(id);
         if (c == null) {
             if (Log.INFO) Log.info("Skipping unknown content: " + id);
@@ -1831,6 +1831,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         scheduleTask(this::updateCrickets, 2000, 2000);
         scheduleTask(this::syncWaves, 5000, 5000);
         scheduleTask(this::spawnCrows, 2000, 2000);
+        if(!BrainOut.OnlineEnabled())scheduleTask(ranked::tick,250,250);
         scheduleTask(this::checkRaidEvents, 1000, 1000);
 
         //spawnSnow();
@@ -2261,7 +2262,9 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         }
     }
 
-    private PlayerData spawnRaider(Map m,float x,float y,boolean guard) {
+    public final RankedDuels ranked=new RankedDuels(this);
+
+    PlayerData spawnRaider(Map m,float x,float y,boolean guard) {
         return spawnRaider(m,x,y,guard,null);
     }
 
@@ -2940,6 +2943,13 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     }
 
     @Override
+    public void clientCompletelyInitialized(Client client)
+    {
+        super.clientCompletelyInitialized(client);
+        if(client instanceof PlayerClient)ranked.ready((PlayerClient)client);
+    }
+
+    @Override
     public void clientInitialized(Client client, boolean reconnected)
     {
         super.clientInitialized(client, reconnected);
@@ -3279,7 +3289,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         if (freePayload.isTeamLandingTimer())
         {
             Client targetClient = BrainOutServer.Controller.getClients().get(freePayload.getTeamLandingTargetId());
-            if (targetClient != null && targetClient.isAlive() && !Map.IsSafeMap(targetClient.getPlayerData().getDimension()))
+            if (targetClient != null && targetClient.isAlive() && !RankedDuels.arena(targetClient.getPlayerData()) && !Map.IsSafeMap(targetClient.getPlayerData().getDimension()))
             {
                 moveTo = targetClient.getPlayerData();
                 x = moveTo.getX();
@@ -3595,12 +3605,13 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     @Override
     public boolean canDropConsumable(Client playerClient, ConsumableItem item)
     {
-        return true;
+        return !RankedDuels.arena(playerClient.getPlayerData());
     }
 
     @Override
     public boolean isFullDropEnabled(PlayerData playerData)
     {
+        if(RankedDuels.arena(playerData))return false;
         if (playerData.getComponent(ServerFreePartnerBotComponent.class)!=null) {
             String party = playerData.getComponent(ServerFreePartnerBotComponent.class).getPartyId();
             if ("leak-guards".equals(party) || "bank-guards".equals(party) || "bunker-guards".equals(party)) return false;
@@ -3639,6 +3650,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     @Override
     public void clientReleased(Client client)
     {
+        if(client instanceof PlayerClient)ranked.disconnect((PlayerClient)client);
         super.clientReleased(client);
 
         if (client instanceof PlayerClient)
@@ -3905,6 +3917,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
     public void snapshotFriendsInventory(PlayerClient client, ConsumableContainer carried)
     {
+        if(RankedDuels.arena(client.getPlayerData()))return;
         FreePlayContainer snapshot = new FreePlayContainer();
         dumpConsumableContainerToFP(client, carried, snapshot);
         client.getProfile().getContainers().put("h", snapshot);
@@ -3912,6 +3925,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
     private void saveFPContainers(PlayerData playerData, PlayerClient playerClient)
     {
+        if(RankedDuels.arena(playerData) || ranked.contains(playerClient))return;
         FreePayload payload = getPayload(playerClient);
         if (payload != null)
         {
@@ -4127,6 +4141,10 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     @Override
     public void onClientReconnect(PlayerClient client, PlayerData playerData)
     {
+        if(RankedDuels.arena(playerData)||ranked.contains(client)){
+            ranked.disconnect(client);
+            return;
+        }
         if (playerData != null && Map.IsSafeMap(playerData.getDimension()))
         {
             saveFPContainers(playerData, client);
@@ -4234,6 +4252,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
 
     private void removeItemsOnHand(PlayerClient client)
     {
+        if(ranked.contains(client))return;
         if (BrainOutServer.IsShuttingDown())
             return;
 
@@ -4339,6 +4358,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     @Override
     public boolean isEnemies(Client a, Client b)
     {
+        if(a!=null && b!=null && RankedDuels.arena(a.getPlayerData()))return a!=b;
         if (a instanceof BotClient && b instanceof BotClient)
         {
             return false;

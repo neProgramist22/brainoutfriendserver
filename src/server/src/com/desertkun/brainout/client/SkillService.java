@@ -48,6 +48,7 @@ public final class SkillService {
         client.sendTCP(new StatUpdatedMsg(field,value));
     }
     public void add(int i,int delta){
+        if(com.desertkun.brainout.mode.RankedDuels.arena(client.getPlayerData()))return;
         ClientProfile p=client.getProfile();
         if(BrainOut.OnlineEnabled()||p==null||i<0||i>=TARGET.length||delta<=0||p.getInt(VERSION,0)==0)return;
         int old=p.getInt(goal(i),0);

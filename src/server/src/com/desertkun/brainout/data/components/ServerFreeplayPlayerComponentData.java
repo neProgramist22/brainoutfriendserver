@@ -237,6 +237,7 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
     public void update(float dt)
     {
         super.update(dt);
+        if(com.desertkun.brainout.mode.RankedDuels.arena(playerData))return;
         if(disarming!=null){
             ActiveProgressComponentData current=playerData.getComponent(ActiveProgressComponentData.class);
             if(current==null||current.getEndTime()!=disarmEnd)disarming=null;
@@ -635,6 +636,11 @@ public class ServerFreeplayPlayerComponentData extends Component<ServerFreeplayP
         {
             case onZeroHealth:
             {
+                if(com.desertkun.brainout.mode.RankedDuels.arena(playerData)){
+                    Object mode=BrainOutServer.Controller.getGameMode().getRealization();
+                    if(mode instanceof com.desertkun.brainout.mode.ServerFreeRealization &&
+                        ((com.desertkun.brainout.mode.ServerFreeRealization)mode).ranked.down(playerData))return true;
+                }
                 return wound();
             }
 

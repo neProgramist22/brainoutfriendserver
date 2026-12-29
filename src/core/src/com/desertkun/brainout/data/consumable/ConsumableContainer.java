@@ -30,6 +30,13 @@ public class ConsumableContainer implements Json.Serializable, ConsumableHolder
         this.inited = false;
     }
 
+    public static ConsumableContainer forArena(ActiveData owner,int round) {
+        ConsumableContainer inventory=new ConsumableContainer(owner);
+        // Clients merge item updates by ID. Never reuse IDs from the lobby or previous kit.
+        inventory.lastId=1000000+1024*(round%100000);
+        return inventory;
+    }
+
     public ConsumableRecord equippedDevice(String id)
     {
         for (ConsumableRecord record : data.values())

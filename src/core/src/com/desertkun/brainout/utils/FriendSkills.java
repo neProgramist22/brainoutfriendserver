@@ -57,6 +57,8 @@ public final class FriendSkills {
     }
     public static float bonus(Object player,int i,float a,float b,float c) {
         if(!(player instanceof PlayerData))return 0;
+        String dim=((PlayerData)player).getDimension();
+        if(dim!=null && dim.startsWith("duel-"))return 0;
         switch(level(((PlayerData)player).friendProfile,i)){
             case 1:return a;
             case 2:return b;

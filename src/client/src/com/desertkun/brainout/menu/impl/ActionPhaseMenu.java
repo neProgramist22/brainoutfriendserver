@@ -1674,11 +1674,13 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
         else {nearbyMines.clear();nextMineScan=0;}
         for(int i=used;i<mineMarks.size();i++)mineMarks.get(i).setVisible(false);
     }
+    RankedMenu.Monitor rankedMonitor;
     @Override
     public void act(float delta)
     {
         if(!BrainOut.OnlineEnabled()&&myPlayerData!=null&&BrainOutClient.ClientController.getUserProfile()!=null)
             myPlayerData.syncSkills(BrainOutClient.ClientController.getUserProfile());
+        RankedMenu.hud(this,myPlayerData,delta);
         updateMineMarks();
         if (pda != null) {
             if (!hasPda()) closePda();
@@ -1729,7 +1731,7 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
             int vendor=com.desertkun.brainout.utils.Traders.near(myPlayerData);
             if (vendor>=0){
                 int code=BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.playerList,Input.Keys.TAB);
-                hint="["+Input.Keys.toString(code)+"] "+com.desertkun.brainout.utils.Traders.NAMES[vendor]+(vendor==0?" · Навыки":vendor==1?" · Препараты":" · Ключи");
+                hint="["+Input.Keys.toString(code)+"] "+com.desertkun.brainout.utils.Traders.NAMES[vendor]+(vendor==0?" · Навыки":vendor==1?" · Препараты":vendor==3?" · Рейтинг 1x1":" · Ключи");
             }
             if (disarmTarget() != null)
                 hint = "[" + Input.Keys.toString(disarmKey()) + "] Обезвредить клеймору · 20 с";

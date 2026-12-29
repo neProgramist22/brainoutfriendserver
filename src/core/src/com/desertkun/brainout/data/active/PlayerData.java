@@ -552,13 +552,18 @@ public class PlayerData extends PointData
     private int previousHealthLevel=-1;
     public transient com.desertkun.brainout.online.UserProfile friendProfile;
     public void syncSkills(com.desertkun.brainout.online.UserProfile profile) {
-        int level=FriendSkills.level(profile,9);
+        boolean duel=getDimension()!=null && getDimension().startsWith("duel-");
+        if(duel)profile=null;
+        int level=duel?-2:FriendSkills.level(profile,9);
         if(friendProfile==profile&&level==previousHealthLevel)return;
         friendProfile=profile;
         previousHealthLevel=level;
         com.desertkun.brainout.data.components.HealthComponentData hp=getComponentWithSubclass(
             com.desertkun.brainout.data.components.HealthComponentData.class);
-        if(hp!=null) hp.skillMaximum(FriendSkills.bonus(this,9,15,25,50));
+        if(hp!=null){
+            if(duel)hp.skillMaximum(150-((com.desertkun.brainout.content.components.HealthComponent)hp.getContentComponent()).getHealth());
+            else hp.skillMaximum(FriendSkills.bonus(this,9,15,25,50));
+        }
     }
 
     public transient boolean crowDiving;

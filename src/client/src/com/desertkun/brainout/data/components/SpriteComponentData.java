@@ -58,8 +58,8 @@ public class SpriteComponentData extends Component<SpriteComponent> implements C
                 TextureRegion region = BrainOutClient.getRegion("casino-slot");
 
                 if (region != null)
-                    batch.draw(region, spriteData.getX() - 1.2f, spriteData.getY(),
-                        size.x, size.y);
+                    batch.draw(region, spriteData.getX() - size.x, spriteData.getY() - 2f,
+                        size.x * 2f, size.y * 2f);
             }
             else
             {

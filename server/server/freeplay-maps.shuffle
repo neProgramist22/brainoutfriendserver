@@ -167,6 +167,7 @@
         "cricket": 10
       }
     },
+    "ranked": {"maps": {"maps/duel.map": {}}},
     "intro": {
       "maps": {
         "maps/fr-intro.map": {}

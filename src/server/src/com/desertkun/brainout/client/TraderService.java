@@ -43,7 +43,7 @@ public final class TraderService {
         PlayerData p=client.getPlayerData();
         ClientProfile profile=client.getProfile();
         int near=Traders.near(p);
-        if(near<1 || profile==null || near!=args.optInt("shop",-1)){
+        if(near<1 || near>2 || profile==null || near!=args.optInt("shop",-1)){
             reply.error(id,"Подойди к продавцу");return;
         }
         BigDecimal rub;

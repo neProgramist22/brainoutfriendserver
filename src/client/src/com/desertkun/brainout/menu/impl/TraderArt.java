@@ -11,10 +11,50 @@ public final class TraderArt {
     private static final HashMap<String,Texture> textures=new HashMap<>();
     static Texture texture(String name){
         return textures.computeIfAbsent(name,id->{
+            if("duel".equals(id))return officerBooth();
             Texture tex=new Texture(Gdx.files.classpath("traders/"+id+".png"),true);
             tex.setFilter(Texture.TextureFilter.MipMapLinearLinear,Texture.TextureFilter.Linear);
             return tex;
         });
+    }
+    private static Texture officerBooth(){
+        Pixmap p=new Pixmap(106,96,Pixmap.Format.RGBA8888);
+        p.setColor(0x191b1dff);p.fillRectangle(1,5,104,91);
+        java.util.Random noise=new java.util.Random(117);
+        for(int y=8;y<94;y++)for(int x=4;x<102;x++){
+            int v=noise.nextInt(8)+(y<59?0:17);
+            p.drawPixel(x,y,0x292b24ff+v*0x01010100);
+        }
+        for(int x:new int[]{2,98}){
+            p.setColor(0x595c4aff);p.fillRectangle(x,4,6,90);
+            p.setColor(0x808167ff);p.fillRectangle(x,5,1,87);
+        }
+        for(int y:new int[]{0,7,59,64,90}){
+            p.setColor(0x24241fff);p.fillRectangle(0,y,106,6);
+            p.setColor(0x686b55ff);p.fillRectangle(0,y,106,3);
+            p.setColor(0x909276ff);p.fillRectangle(1,y,104,1);
+        }
+        for(int x=2;x<104;x+=4){
+            p.setColor(0x424337ff);p.fillRectangle(x,2,2,6);
+        }
+        for(int x:new int[]{19,86}){
+            p.setColor(0x907950ff);p.fillRectangle(x-8,20,17,24);
+            for(int r=7;r>=1;r-=2){
+                p.setColor(r==7||r==3?0xe0d4acff:0x9d3021ff);p.fillCircle(x,30,r);
+            }
+            p.setColor(0x161518ff);p.fillCircle(x+2,29,1);p.fillCircle(x-4,33,1);
+        }
+        for(int i=0;i<2;i++){
+            int sign=i==0?1:-1;
+            p.setColor(0xd4b36aff);
+            for(int j=-13;j<=14;j++){
+                int x=52+sign*j,y=77-j/2;
+                p.fillRectangle(x,y,j< -6?3:2,j< -6?4:j<7?3:1);
+                if(j==2||j==-3)p.fillRectangle(x,y+2,2,4);
+            }
+        }
+        p.setColor(0xffcc79ff);p.fillRectangle(47,11,12,3);
+        Texture t=new Texture(p);p.dispose();return t;
     }
     static AtlasRegion tea(){
         Texture tex=textures.computeIfAbsent("tea",key->

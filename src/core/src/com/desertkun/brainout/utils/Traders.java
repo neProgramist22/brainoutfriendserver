@@ -9,7 +9,7 @@ import com.desertkun.brainout.content.consumable.impl.DefaultConsumableItem;
 
 public final class Traders {
     private Traders() {}
-    public static final String[] NAMES={"Инструктор","Аптекарь","Хламовщик"};
+    public static final String[] NAMES={"Инструктор","Аптекарь","Хламовщик","Офицер"};
     public static final String[] EFFECTS={"strength","relief","focus","tea"};
     public static final String NOTE="friends-note";
     public static final String[] ITEMS={"friends-strength","friends-relief","friends-focus",
@@ -21,14 +21,14 @@ public final class Traders {
         return shop==(index<3 || (index>=8 && index<=10) ? 1 : 2);
     }
     public static volatile int cycle;
-    public static float x(int shop){return 192f-7.5f*shop;}
+    public static float x(int shop){return shop==3?305f:192f-7.5f*shop;}
     public static int near(PlayerData p){
         if(p==null || BrainOut.OnlineEnabled() || !"intro".equals(p.getDimension()) ||
             p.getMap()==null || !p.getMap().isSafeMap() || !p.isAlive() || p.isWounded() ||
             !(Math.abs(p.getY()-65.5f)<2.5f))return -1;
         int shop=-1;
         float distance=5.5f;
-        for(int i=0;i<3;i++){
+        for(int i=0;i<NAMES.length;i++){
             float dx=Math.abs(p.getX()-x(i));
             if(dx<distance){shop=i;distance=dx;}
         }

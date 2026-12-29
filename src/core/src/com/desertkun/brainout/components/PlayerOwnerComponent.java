@@ -293,6 +293,15 @@ public class PlayerOwnerComponent extends Component implements Json.Serializable
         }
     }
 
+    // Keep the entire lobby container intact, including record IDs and weapon attachments.
+    public ConsumableContainer exchangeContainer(ConsumableContainer replacement) {
+        ConsumableContainer old=container;
+        currentInstrument=null;
+        hookedInstrument=null;
+        container=replacement;
+        return old;
+    }
+
     public ConsumableContainer getConsumableContainer()
     {
         return container;

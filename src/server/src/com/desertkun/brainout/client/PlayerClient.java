@@ -4819,7 +4819,8 @@ public class PlayerClient extends Client
 
             store();
 
-            reconnectTimer = Constants.Connection.RECONNECT_TIME_OUT;
+            reconnectTimer = com.desertkun.brainout.mode.RankedDuels.arena(getPlayerData())
+                ? 60 : Constants.Connection.RECONNECT_TIME_OUT;
             setState(State.reconnect);
 
             if (gameMode != null && gameMode.getRealization() instanceof ServerRealization)

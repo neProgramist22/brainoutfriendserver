@@ -185,6 +185,12 @@ public class PlayerHandlers implements Disposable
         handleRequest("put_market_item", this::putMarketItem);
         if (!BrainOut.OnlineEnabled())
         {
+            handleRequest("ranked", (args,id,request) -> BrainOutServer.PostRunnable(() -> {
+                Object mode=BrainOutServer.Controller.getGameMode().getRealization();
+                if(mode instanceof com.desertkun.brainout.mode.ServerFreeRealization)
+                    ((com.desertkun.brainout.mode.ServerFreeRealization)mode).ranked.request(playerClient,args,id,request);
+                else request.error(id,"Дуэли недоступны");
+            }));
             handleRequest("friends_trader", (args,id,request) -> BrainOutServer.PostRunnable(() ->
                 playerClient.traders.request(args,id,request)));
             handleRequest("friends_skills", (args,id,request) -> BrainOutServer.PostRunnable(() ->
@@ -354,6 +360,9 @@ public class PlayerHandlers implements Disposable
                     return;
                 }
 
+                if(com.desertkun.brainout.mode.RankedDuels.arena(body)){
+                    request.error(id,"Сначала заверши дуэль");return;
+                }
                 String to = args.optString("to", "");
                 String creator = "casino".equals(to) ? "friends-casino"
                     : "stash".equals(to) ? "personal-container" : null;
