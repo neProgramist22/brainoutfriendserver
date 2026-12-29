@@ -28,12 +28,12 @@
     },
     {
       "path": "server/brainout-server.jar",
-      "sha256": "a717795a231b6c7e0cde2121f78e81892ac16c5dd74bef846bd020c13385caa9",
-      "size": 19723125
+      "sha256": "34d77743e22f5458d0d2cdc51c0b0ea22277d26eb86e22b31b552b328a75ac30",
+      "size": 19739381
     },
     {
       "path": "server/client.sha256",
-      "sha256": "d57d0c5fcb3b17016a9f035fd3252392a65df3980fe45e48020d14e91ed21727",
+      "sha256": "b7cd09764f983d394b6e685e7037a4245bef41bae449f49e79babad5ea468704",
       "size": 64
     },
     {
@@ -63,8 +63,8 @@
     },
     {
       "path": "server/freeplay-maps.shuffle",
-      "sha256": "1c0de063c455c62c47cef184e1f8432e75e29efbb59fb901074785ee1a7669bb",
-      "size": 4503
+      "sha256": "acba4ff2589707cacfc8b88faebafc447fef99913dde833c3ee4967adc235405",
+      "size": 4551
     },
     {
       "path": "server/greetings-default.xml",
@@ -120,6 +120,11 @@
       "path": "server/maps/apt-1-9.map",
       "sha256": "fc03af3859f1dfe3470f0f1dcf2aa0082fa947f1ec5f4b6c6bf3899e3b2c62c4",
       "size": 3784
+    },
+    {
+      "path": "server/maps/duel.map",
+      "sha256": "875a23d2355abdbfaf0abd3b1a7e3f49b09ecf429e64904fe5c69a73cd4ffe3f",
+      "size": 13656
     },
     {
       "path": "server/maps/fr-intro.map",
@@ -355,5 +360,5 @@
   "removed": [
     "Create-Account.cmd"
   ],
-  "version": "32a2da46fa92a1c3"
+  "version": "8b37731645fbba54"
 }
