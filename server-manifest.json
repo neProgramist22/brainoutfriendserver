@@ -28,12 +28,12 @@
     },
     {
       "path": "server/brainout-server.jar",
-      "sha256": "34d77743e22f5458d0d2cdc51c0b0ea22277d26eb86e22b31b552b328a75ac30",
-      "size": 19739381
+      "sha256": "c36fa3c130826104282ee50fe68ea6cd40bac8c02aef4743fc330a6359ecfa40",
+      "size": 19738917
     },
     {
       "path": "server/client.sha256",
-      "sha256": "b7cd09764f983d394b6e685e7037a4245bef41bae449f49e79babad5ea468704",
+      "sha256": "b75628a33d8459202c7e9c87c54db2eced144828f1352c1bcb0cf97fe6a9c925",
       "size": 64
     },
     {
@@ -128,8 +128,8 @@
     },
     {
       "path": "server/maps/fr-intro.map",
-      "sha256": "d8df69b1d81222ea111b8f0b6abc2eae506900cee4d3efb2ba846601a7c093fc",
-      "size": 15616
+      "sha256": "58a00a256e92a24aa96f0929c276b2c5ec5810757a039fbf81410a280285031d",
+      "size": 15311
     },
     {
       "path": "server/maps/fr-loop-forest-left.map",
@@ -360,5 +360,5 @@
   "removed": [
     "Create-Account.cmd"
   ],
-  "version": "8b37731645fbba54"
+  "version": "a1b754c2c5fb0b9e"
 }
