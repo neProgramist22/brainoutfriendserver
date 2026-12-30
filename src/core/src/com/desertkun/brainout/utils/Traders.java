@@ -9,7 +9,7 @@ import com.desertkun.brainout.content.consumable.impl.DefaultConsumableItem;
 
 public final class Traders {
     private Traders() {}
-    public static final String[] NAMES={"Инструктор","Аптекарь","Хламовщик","Офицер"};
+    public static final String[] NAMES={"Инструктор","Аптекарь","Хламовщик","Рейтинг дуэли"};
     public static final String[] EFFECTS={"strength","relief","focus","tea"};
     public static final String NOTE="friends-note";
     public static final String[] ITEMS={"friends-strength","friends-relief","friends-focus",

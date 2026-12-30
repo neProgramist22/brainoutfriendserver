@@ -17,7 +17,7 @@ TOOLS = ROOT / "tools"
 TAG = re.compile(r"v\d+\.\d+(?:\.\d+)?")
 MODULUS = re.compile(r"\$ManifestModulus\s*=\s*'([^']+)'")
 UPDATERS = (ROOT / "bootstrap/Update-Client.ps1", ROOT / "server/Update-Server.ps1")
-RELEASE_PATHS = ("self/", "manifest.json", "manifest.json.sig", "server-manifest.json", "server-manifest.json.sig", "objects/")
+RELEASE_PATHS = ("server/server/client.sha256", "self/", "manifest.json", "manifest.json.sig", "server-manifest.json", "server-manifest.json.sig", "objects/")
 BRANCH = "client-updates"
 
 

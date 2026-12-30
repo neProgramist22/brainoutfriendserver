@@ -62,14 +62,6 @@ import com.desertkun.brainout.reflection.ReflectAlias;
 public class ServerPlayerColliderComponentData
     extends PlayerActiveColliderComponentData<ServerPlayerColliderComponent>
 {
-    private static final String[] CAMP_DRINKS = {
-        "consumable-item-vodka", "consumable-item-brandy", "consumable-item-pythonmeister"
-    };
-
-    static String campDrink() {
-        return CAMP_DRINKS[MathUtils.random(CAMP_DRINKS.length - 1)];
-    }
-
     private final PlayerData playerData;
     private Array<ConsumableRecord> toUpdate;
     private static Vector2 TMP = new Vector2();
@@ -704,10 +696,6 @@ public class ServerPlayerColliderComponentData
                     for (ConsumableRecord ammo : loot.getData().values()) records.add(ammo);
                 }
                 if(patrol){
-                    if ("patrol-camp".equals(partner.getPartyId())) {
-                        ConsumableContent drink=BrainOutServer.ContentMgr.get(campDrink(),ConsumableContent.class);
-                        records.add(new ConsumableRecord(drink.acquireConsumableItem(),1,0));
-                    }
                     if(MathUtils.randomBoolean(.1f)){
                         ConsumableContent med=BrainOutServer.ContentMgr.get(MathUtils.randomBoolean()?"consumable-item-bandages":"consumable-item-medikit",ConsumableContent.class);
                         records.add(new ConsumableRecord(med.acquireConsumableItem(),1,0));
@@ -718,15 +706,6 @@ public class ServerPlayerColliderComponentData
                     InstrumentData equipped=poc.getCurrentInstrument();
                     Weapon weapon=equipped!=null && equipped.getInstrument() instanceof Weapon
                         ? (Weapon)equipped.getInstrument() : null;
-                    // The musician carries a sidearm even while holding the guitar.
-                    if (patrol && "patrol-camp".equals(partner.getPartyId()) && weapon==null) {
-                        for (ConsumableRecord piece : poc.getConsumableContainer().getData().values()) {
-                            if ("weapon-makarov".equals(piece.getItem().getContent().getID())) {
-                                weapon=(Weapon)piece.getItem().getContent();
-                                break;
-                            }
-                        }
-                    }
                     if (MathUtils.randomBoolean(.2f) && weapon!=null)
                     {
                         InstrumentData gun=weapon.getData(playerData.getDimension());

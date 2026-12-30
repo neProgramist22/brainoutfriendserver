@@ -46,7 +46,7 @@ public class SpriteData extends PointData implements WithTag
     public int getLayer()
     {
         if ("casino-slot".equals(spriteName))
-            return 2;
+            return com.desertkun.brainout.Constants.Layers.ACTIVE_LAYER_2;
 
         return super.getLayer();
     }

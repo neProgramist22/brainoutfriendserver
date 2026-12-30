@@ -11,30 +11,68 @@ import com.desertkun.brainout.data.components.ServerPortalComponentData;
 import com.desertkun.brainout.utils.RandomValue;
 
 import com.desertkun.brainout.data.components.HealthComponentData;
-import com.desertkun.brainout.data.consumable.ConsumableRecord;
 import com.desertkun.brainout.content.active.Player;
 import com.badlogic.gdx.math.MathUtils;
 
 public class TaskPatrol extends Task {
     public final PlayerData actor;
     public final String home;
-    private final ConsumableRecord weapon;
     private PlayerData enemy;
     private PortalData entrance, back;
-    private float scan, heal, camp, search, lastX, lastY, walk;
-    private final float start;
+    private float scan, heal, search, lastX, lastY, walk;
+    private final float left, right;
+    private float direction, previousX;
+    private boolean returning;
 
-    public TaskPatrol(TaskStack stack,PlayerData actor,ConsumableRecord gun,boolean camping) {
+    private void rest(){
+        getController().stopFollowing();
+        direction=0;
+        walk=MathUtils.random(2f,5f);
+    }
+
+    private void patrol(){
+        float x=actor.getX();
+        if(x<left || x>right){
+            // After a chase use navigation only until back in the home sector.
+            ActiveData nearest=null;
+            float best=Float.MAX_VALUE;
+            for(ActiveData a:getMap().getActives().values()){
+                if(!(a instanceof ItemData || a instanceof PortalData) || a.getX()<left || a.getX()>right)continue;
+                float distance=Vector2.dst2(x,actor.getY(),a.getX(),a.getY());
+                if(distance<best){nearest=a;best=distance;}
+            }
+            returning=true;
+            if(nearest!=null){approach(nearest);return;}
+            getController().stopFollowing();
+            getController().setMoveDirection(x<left?.45f:-.45f,0);
+            return;
+        }
+        if(returning || getController().isFollowingAnything()){
+            returning=false;rest();return;
+        }
+        if(direction==0){
+            if(walk>0)return;
+            direction=x<left+3?1:x>right-3?-1:MathUtils.randomBoolean()?1:-1;
+            walk=MathUtils.random(2f,5f);
+        }else if(walk<=0 || Math.abs(previousX-x)<.08f ||
+                 (direction<0 && x<=left+2) || (direction>0 && x>=right-2)){
+            rest();return;
+        }
+        previousX=x;
+        getController().stopFollowing();
+        getController().setMoveDirection(direction*.45f,0);
+    }
+
+    public TaskPatrol(TaskStack stack,PlayerData actor,int start,int end) {
         super(stack);
         this.actor=actor;
         home=actor.getDimension();
-        start=actor.getX();
-        weapon=gun;
-        camp=camping?55:0;
+        left=start+1;right=end-1;
+        walk=MathUtils.random(2f,5f);
     }
 
     public static boolean member(ServerFreePartnerBotComponent group) {
-        return group!=null && ("patrol".equals(group.getPartyId()) || "patrol-camp".equals(group.getPartyId()));
+        return group!=null && "patrol".equals(group.getPartyId());
     }
 
     private boolean hostile(PlayerData p){
@@ -46,7 +84,7 @@ public class TaskPatrol extends Task {
     }
 
     private void remember(ActiveData p){
-        lastX=p.getX();lastY=p.getY();search=15;camp=0;
+        lastX=p.getX();lastY=p.getY();search=15;
     }
     @Override public void gotShotFrom(ActiveData shooter){
         if(shooter instanceof PlayerData && hostile((PlayerData)shooter))remember(shooter);
@@ -68,7 +106,7 @@ public class TaskPatrol extends Task {
         if(portal!=null)portal.enter(null,actor);
     }
     @Override protected void update(float dt){
-        scan-=dt;camp-=dt;heal-=dt;search-=dt;walk-=dt;
+        scan-=dt;heal-=dt;search-=dt;walk-=dt;
         if(scan>0)return;
         scan=.4f;
         boolean outside=home.equals(actor.getDimension());
@@ -81,20 +119,14 @@ public class TaskPatrol extends Task {
             PlayerData p=(PlayerData)obj;
             float d=Vector2.dst2(actor.getX(),actor.getY(),p.getX(),p.getY());
             if(d>=best || !hostile(p))continue;
-            // A guitar has no muzzle. Check the line of sight from the musician instead.
-            boolean guitar=actor.getCurrentInstrument()!=null &&
-                "instrument-guitar".equals(actor.getCurrentInstrument().getContent().getID());
-            if(guitar ? !getMap().rayCast(actor.getX(),actor.getY(),p.getX(),p.getY()) :
-                getController().checkVisibility(p,range,null)){
+            if(getController().checkVisibility(p,range,null)){
                 best=d;target=p;
             }
         }
         if(target!=null){
+            if(direction!=0 || returning){returning=false;rest();}
             setState(Player.State.normal);
             enemy=target;remember(enemy);entrance=null;
-            if(actor.getCurrentInstrument()!=((com.desertkun.brainout.content.consumable.impl.InstrumentConsumableItem)weapon.getItem()).getInstrumentData()){
-                selectInstrument(weapon);scan=.9f;return;
-            }
             final PlayerData focus=enemy;
             pushTask(new TaskFollowAndShootTarget(getStack(),focus,new RandomValue(.4f,.9f),new RandomValue(.45f,1f)){
                 private float elapsed;
@@ -112,21 +144,23 @@ public class TaskPatrol extends Task {
             heal=30;
             if(MathUtils.randomBoolean(.5f)){h.addHealth(30);h.updated(actor);}
         }
-        if(camp>0){setState(Player.State.sit);return;}
         setState(Player.State.normal);
         if(outside && entrance!=null && search>0 && !entrance.isLocked()){enter(entrance);return;}
         if(!outside && search<=0){enter(back);return;}
         if(!outside && entrance!=null){entrance=null;lastX=back.getX();lastY=back.getY();}
-        if(search<=0)enemy=null;
-        if(walk>0 && search<=0 && getController().isFollowingAnything())return;
-        float goal=search>0?lastX:Math.max(start-180,Math.min(start+180,actor.getX()+(MathUtils.randomBoolean()?70:-70)));
+        if(search<=0){
+            if(enemy!=null){enemy=null;entrance=null;rest();}
+            patrol();return;
+        }
+        if(direction!=0)rest();
+        float goal=lastX;
         ActiveData anchor=null;
         float min=Float.MAX_VALUE;
         for(ActiveData a:getMap().getActives().values()){
             if(!(a instanceof ItemData || a instanceof PortalData))continue;
-            float d=Vector2.dst2(a.getX(),a.getY(),goal,search>0?lastY:actor.getY());
+            float d=Vector2.dst2(a.getX(),a.getY(),goal,lastY);
             if(d<min){min=d;anchor=a;}
         }
-        if(anchor!=null){approach(anchor);walk=10;}
+        if(anchor!=null)approach(anchor);
     }
 }

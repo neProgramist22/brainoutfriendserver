@@ -1731,7 +1731,7 @@ public class ActionPhaseMenu extends Menu implements EventReceiver
             int vendor=com.desertkun.brainout.utils.Traders.near(myPlayerData);
             if (vendor>=0){
                 int code=BrainOutClient.ClientSett.getControls().getKeyCode(KeyProperties.Keys.playerList,Input.Keys.TAB);
-                hint="["+Input.Keys.toString(code)+"] "+com.desertkun.brainout.utils.Traders.NAMES[vendor]+(vendor==0?" · Навыки":vendor==1?" · Препараты":vendor==3?" · Рейтинг 1x1":" · Ключи");
+                hint="["+Input.Keys.toString(code)+"] "+com.desertkun.brainout.utils.Traders.NAMES[vendor]+(vendor==0?" · Навыки":vendor==1?" · Препараты":vendor==3?"":" · Ключи");
             }
             if (disarmTarget() != null)
                 hint = "[" + Input.Keys.toString(disarmKey()) + "] Обезвредить клеймору · 20 с";

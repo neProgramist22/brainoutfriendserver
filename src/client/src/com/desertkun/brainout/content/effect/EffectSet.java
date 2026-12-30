@@ -58,6 +58,10 @@ public class EffectSet
 
             for (EffectAttach effect : effects)
             {
+                // StepMsg carries volume and pan, not world coordinates.
+                if (launchData instanceof com.desertkun.brainout.data.interfaces.StepPointData &&
+                    "fr-part-tunnel-3".equals(launchData.getDimension()) &&
+                    effect.effect instanceof ParticleEffect) continue;
                 map.addEffect(effect.effect, launchData);
             }
         }

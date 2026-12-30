@@ -1343,6 +1343,20 @@ public class CSGame extends ControllerState
                 ConsumableContainer cc = poc.getConsumableContainer();
 
                 cc.read(json, new JsonReader().parse(upd.data));
+                for (com.desertkun.brainout.data.consumable.ConsumableRecord record : cc.getData().values())
+                {
+                    if (!(record.getItem() instanceof com.desertkun.brainout.content.consumable.impl.InstrumentConsumableItem)) continue;
+                    InstrumentData item = ((com.desertkun.brainout.content.consumable.impl.InstrumentConsumableItem)record.getItem()).getInstrumentData();
+                    if (item == null || item.getInstrument().getSlot() == null ||
+                        !"slot-melee".equals(item.getInstrument().getSlot().getID())) continue;
+                    com.desertkun.brainout.data.components.InstrumentAnimationComponentData anim =
+                        item.getComponentWithSubclass(com.desertkun.brainout.data.components.InstrumentAnimationComponentData.class);
+                    com.desertkun.brainout.content.Skin skin = item.getInfo().skin;
+                    if (anim == null || anim.getSkin() == skin) continue;
+                    com.desertkun.brainout.content.components.ReplaceInstrumentAnimationComponent replacement =
+                        skin == null ? null : skin.getComponent(com.desertkun.brainout.content.components.ReplaceInstrumentAnimationComponent.class);
+                    anim.refreshMeleeSkin(skin, replacement == null ? null : replacement.getStates());
+                }
 
                 BrainOut.EventMgr.sendEvent(SimpleEvent.obtain(SimpleEvent.Action.consumablesUpdated));
                 BrainOut.EventMgr.sendEvent(SimpleEvent.obtain(SimpleEvent.Action.instrumentUpdated));

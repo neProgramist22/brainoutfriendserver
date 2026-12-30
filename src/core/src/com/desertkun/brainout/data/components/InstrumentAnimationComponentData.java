@@ -239,6 +239,25 @@ public class InstrumentAnimationComponentData<T extends InstrumentAnimationCompo
         this.skin = skin;
     }
 
+    public void refreshMeleeSkin(Skin next, InstrumentAnimationStates replacement)
+    {
+        if (getSkeleton() == null) return;
+        skin = next;
+        states = new InstrumentAnimationStates(instrumentComponent.getStates());
+        if (replacement != null) states.update(replacement);
+        updateSkin();
+        getSkeleton().setSlotsToSetupPose();
+        if (instrumentData.getOwner() instanceof PlayerData)
+        {
+            PlayerData player = (PlayerData)instrumentData.getOwner();
+            if (player.getCurrentInstrument() == instrumentData)
+            {
+                PlayerComponentData pc = player.getComponentWithSubclass(PlayerComponentData.class);
+                if (pc != null) pc.setInstrumentState(states);
+            }
+        }
+    }
+
     public InstrumentAnimationStates getStates()
     {
         return states;

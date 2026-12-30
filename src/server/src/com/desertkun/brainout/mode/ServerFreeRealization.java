@@ -1639,6 +1639,11 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     }
 
     // One roll per selected crate. Refill only missing stock at the daily reset.
+    private static final String[] LEAK_GUNS = {
+        "weapon-m98b", "weapon-m4a1", "weapon-ak12", "weapon-auga3",
+        "weapon-hk416", "weapon-scar", "weapon-svds", "weapon-pkm"
+    };
+
     private void stockLeak(Array<ItemData> boxes, boolean hazardous) {
         int need = MathUtils.random(4, hazardous ? 5 : 6);
         Array<ItemData> empty = new Array<>();
@@ -1653,7 +1658,12 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             String id;
             int amount = 1;
             if (hazardous) {
-                if (roll < 15) id = MathUtils.randomBoolean() ? "weapon-m98b" : "weapon-m4a1";
+                if (roll < 15) {
+                    id = LEAK_GUNS[MathUtils.random(LEAK_GUNS.length-1)];
+                    Weapon gun = BrainOutServer.ContentMgr.get(id, Weapon.class);
+                    give(box.getRecords(), box.getDimension(), gun.getPrimaryProperties().getBullet(),
+                        gun.getPrimaryProperties().getClipSize());
+                }
                 else if (roll < 25) id = "item-armor-vest-fp";
                 else if (roll < 35) id = "item-helmet-pasgt-fp";
                 else if (roll < 50) { id = "bullet-338-Lapua"; amount = 10; }
@@ -2313,11 +2323,10 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
             Array<RaidRegions.Sector> choices=new Array<>();
             for(RaidRegions.Sector sector:street.sectors)choices.add(sector);
             choices.shuffle();
-            boolean camp=remaining>=3 && MathUtils.randomBoolean(.1f);
             int groups=0;
             for(RaidRegions.Sector sector:choices){
                 if(remaining<=0 || groups>=2)break;
-                int count=camp?3:Math.min(remaining,MathUtils.random(1,2));
+                int count=Math.min(remaining,MathUtils.random(1,2));
                 IntArray places=new IntArray();
                 for(int x=sector.start+2;x<sector.end-2*count;x++)places.add(x);
                 places.shuffle();
@@ -2333,16 +2342,10 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
                                 c.canSeePoint(px,y+2.5f))continue candidate;
                         }
                     }
-                    if(camp){
-                        ItemData fire=(ItemData)BrainOutServer.ContentMgr.get("camp-fire",Active.class).getData(street.id());
-                        fire.setPosition(x+1.5f,y+1);
-                        street.map.addActive(street.map.generateServerId(),fire,true,true,ActiveData.ComponentWriter.TRUE);
-                    }
                     for(int i=0;i<count;i++)
-                        spawnRaider(street.map,x+2*i+.5f,y+2.5f,true,null,true,camp,i==0);
+                        spawnRaider(street.map,x+2*i+.5f,y+2.5f,true,null,sector,i==0);
                     remaining-=count;
                     groups++;
-                    camp=false;
                     break;
                 }
             }
@@ -2350,11 +2353,12 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
     }
 
     private PlayerData spawnRaider(Map m,float x,float y,boolean guard,ActiveData post) {
-        return spawnRaider(m,x,y,guard,post,false,false,false);
+        return spawnRaider(m,x,y,guard,post,null,false);
     }
 
     private PlayerData spawnRaider(Map m,float x,float y,boolean guard,ActiveData post,
-                                    boolean roaming,boolean camp,boolean leader) {
+                                    RaidRegions.Sector sector,boolean leader) {
+        boolean roaming=sector!=null;
         String dim=m.getDimension();
         boolean leak=post!=null;
         Player type=BrainOutServer.ContentMgr.get(guard?"player-default":ZOMBIES.random(),Player.class);
@@ -2364,10 +2368,10 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         PlayerOwnerComponent owner=new PlayerOwnerComponent(p);
         PlayerRemoteComponent remote=new PlayerRemoteComponent(p);
         p.addComponent(ai);p.addComponent(owner);p.addComponent(remote);
-        p.addComponent(new ServerFreePartnerBotComponent(roaming?(camp?"patrol-camp":"patrol"):leak?"leak-guards":guard?(dim.startsWith("fr-part-bunker-")?"bunker-guards":"bank-guards"):"night-zombies"));
+        p.addComponent(new ServerFreePartnerBotComponent(roaming?"patrol":leak?"leak-guards":guard?(dim.startsWith("fr-part-bunker-")?"bunker-guards":"bank-guards"):"night-zombies"));
         p.setPosition(x,y);
         if(!roaming)ai.getTasksStack().pushTask(leak?new com.desertkun.brainout.mode.freeplay.TaskLeakGuard(ai.getTasksStack(),post):guard?new TaskBankGuard(ai.getTasksStack()):new TaskZombie(ai.getTasksStack()));
-        Weapon gun=BrainOutServer.ContentMgr.get(roaming?(camp&&leader?"weapon-makarov":PATROL_GUNS[MathUtils.random(PATROL_GUNS.length-1)]):leak?new String[]{"weapon-ak74","weapon-mp5","weapon-m4a1"}[MathUtils.random(2)]:guard?(dim.startsWith("fr-part-bunker")?
+        Weapon gun=BrainOutServer.ContentMgr.get(roaming?PATROL_GUNS[MathUtils.random(PATROL_GUNS.length-1)]:leak?new String[]{"weapon-ak74","weapon-mp5","weapon-m4a1"}[MathUtils.random(2)]:guard?(dim.startsWith("fr-part-bunker")?
             new String[]{"weapon-g36c","weapon-m4a1"}[MathUtils.random(1)]:
             new String[]{"weapon-mp40","weapon-ppsh","weapon-aksu"}[MathUtils.random(2)]):"weapon-zombie-knife",Weapon.class);
         WeaponData wd=gun.getData(dim);
@@ -2391,16 +2395,7 @@ public class ServerFreeRealization extends ServerRealization<GameModeFree>
         owner.getConsumableContainer().addRecord(weapon);
         owner.setCurrentInstrument(weapon);p.setCurrentInstrument(wd);remote.setCurrentInstrument(wd);
         if(roaming){
-            if(camp && leader){
-                give(owner.getConsumableContainer(),dim,"instrument-guitar",1);
-                for(ConsumableRecord r:owner.getConsumableContainer().getData().values())
-                    if("instrument-guitar".equals(r.getItem().getContent().getID())){
-                        InstrumentData guitar=((InstrumentConsumableItem)r.getItem()).getInstrumentData();
-                        guitar.setOwner(p);guitar.init();
-                        owner.setCurrentInstrument(r);p.setCurrentInstrument(guitar);remote.setCurrentInstrument(guitar);
-                    }
-            }
-            com.desertkun.brainout.mode.freeplay.TaskPatrol task=new com.desertkun.brainout.mode.freeplay.TaskPatrol(ai.getTasksStack(),p,weapon,camp);
+            com.desertkun.brainout.mode.freeplay.TaskPatrol task=new com.desertkun.brainout.mode.freeplay.TaskPatrol(ai.getTasksStack(),p,sector.start,sector.end);
             patrols.add(task);
             ai.getTasksStack().pushTask(task);
         }

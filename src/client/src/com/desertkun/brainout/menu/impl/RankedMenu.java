@@ -130,7 +130,7 @@ public final class RankedMenu extends Menu {
         Table t=new Table(BrainOutClient.Skin);t.setBackground("form-gray");t.pad(14);
         ScrollPane pane=new ScrollPane(t,BrainOutClient.Skin,"scroll-default");pane.setScrollingDisabled(true,false);
         main.add(pane).maxSize(getWidth()-16,getHeight()-16);setScrollFocus(pane);
-        t.add(new Label("РЕЙТИНГ   /   1x1",BrainOutClient.Skin,"title-medium")).pad(8).row();
+        t.add(new Label("РЕЙТИНГ ДУЭЛИ",BrainOutClient.Skin,"title-medium")).pad(8).row();
         if(data.has("board")){
             Table table=new Table();
             for(String s:new String[]{"Игрок","MMR","Победы","Поражения","Победы %"})table.add(gold(s)).pad(7);

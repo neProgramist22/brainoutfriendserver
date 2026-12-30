@@ -144,7 +144,10 @@ public class ContainersMenu extends Menu
         cases.add(title).expand().fillX().top().pad(36).row();
 
         this.itemsPane = new ScrollPane(elements, BrainOutClient.Skin, "scroll-default");
-        cases.add(itemsPane).size(512, 96).padBottom(14).row();
+        itemsPane.setScrollingDisabled(false,true);
+        itemsPane.setFadeScrollBars(false);
+        itemsPane.setScrollbarsOnTop(false);
+        cases.add(itemsPane).size(512, 116).padBottom(14).row();
 
         updateElements(elements);
 

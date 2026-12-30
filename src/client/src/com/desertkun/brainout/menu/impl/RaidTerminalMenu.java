@@ -371,6 +371,7 @@ public class RaidTerminalMenu extends Menu {
             if (c instanceof InstrumentSkin) {
                 com.desertkun.brainout.content.shop.InstrumentSlotItem item =
                     ((InstrumentSkin) c).getSlotItem();
+                if (item != null && item.getSlot()!=null && ("slot-primary".equals(item.getSlot().getID()) || "slot-secondary".equals(item.getSlot().getID()))) return "gun:"+item.getID();
                 if (item != null && item.getCategory() != null) {
                     String slot = item.getSlot() != null ? item.getSlot().getID() : "";
                     return slot + ":" + item.getCategory();
@@ -443,13 +444,14 @@ public class RaidTerminalMenu extends Menu {
                 if ((filter==Filter.OWNED && !unlocked) || (filter==Filter.LOCKED && unlocked)) continue;
                 String key = groupKey(c);
                 groups.computeIfAbsent(key, k -> new java.util.ArrayList<>()).add(c);
-                if (!titles.containsKey(key)) titles.put(key, groupTitle(c));
+                if (!titles.containsKey(key)) titles.put(key, key.startsWith("gun:") ? groupTitle(c)+" · "+((InstrumentSkin)c).getSlotItem().getTitle().get() : groupTitle(c));
             }
 
             int visible=0;
             java.util.List<java.util.Map.Entry<String, java.util.List<OwnableContent>>> entries =
                 new java.util.ArrayList<>(groups.entrySet());
 
+            if (entries.size()>0 && entries.get(0).getKey().startsWith("gun:")) entries.sort(java.util.Comparator.comparing(e->titles.get(e.getKey())));
             if (category == Category.SUIT) {
                 entries.sort(new java.util.Comparator<java.util.Map.Entry<String, java.util.List<OwnableContent>>>() {
                     @Override
@@ -524,7 +526,9 @@ public class RaidTerminalMenu extends Menu {
                 Gdx.app.postRunnable(() -> {
                     busy = false;
                     shop.pop();
-                    showBoard(reply,"case");
+                    renderReply(reply);
+                    pending.add(reply.getString("prize"));
+                    showNextPrize();
                 });
             }
             public void error(String reason) {
@@ -627,7 +631,7 @@ public class RaidTerminalMenu extends Menu {
             repeat.addListener(new ChangeListener(){
                 public void changed(ChangeEvent event, Actor actor){
                     if(busy)return;
-                    closeOverlay(); send(op);
+                    send(op);
                 }
             });
             if(single) single(data.getString("prize"));
@@ -678,7 +682,7 @@ public class RaidTerminalMenu extends Menu {
                 int x=100+i%5*186,y=214+i/5*178;
                 Image edge=box(x,y,176,166,"505254","282a2c");
                 text((i<9?"0":"")+(i+1),x+21,y+15,40,GRAY,false);
-                float stop=1.65f+i*.29f;
+                float stop=slots?1.65f+i*.29f:1f+i*.2f;
                 if(!id.isEmpty())prizes.add(id);
                 Label result=text("",x+88,y+(slots?139:140),168,WHITE,false);
                 if(slots){
@@ -714,14 +718,14 @@ public class RaidTerminalMenu extends Menu {
                     if(slots && !id.isEmpty())edge.setColor(com.badlogic.gdx.graphics.Color.valueOf(GOLD));
                 })));
             }
-            addAction(Actions.sequence(Actions.delay(1.65f+(rolls.length()-1)*.29f+.12f),Actions.run(()->
+            addAction(Actions.sequence(Actions.delay((slots?1.65f+(rolls.length()-1)*.29f:1f+(rolls.length()-1)*.2f)+.12f),Actions.run(()->
                 finish(slots?"КЕЙСЫ: "+prizes.size+"       ЖЕТОНЫ: +"+tokens+"       ПРОМАХИ: "+misses:
                     prizes.size+" КЕЙСОВ ДОБАВЛЕНО НА СКЛАД"))));
         }
         private void single(String id){
             prizes.add(id);
             box(90,244,940,208,"505150","0d0e0f");
-            float stop=com.badlogic.gdx.math.MathUtils.random(5f,10f)+2f;
+            float stop=com.badlogic.gdx.math.MathUtils.random(1f,3f);
             strip(id,96,250,928,196,stop,true);
             for(int i=0;i<10;i++){
                 rect(540+2*i,228+3*i,40-4*i,3,GOLD);
@@ -870,8 +874,8 @@ public class RaidTerminalMenu extends Menu {
             button.addListener(new ChangeListener(){
                 public void changed(ChangeEvent event,Actor actor){
                     if(busy)return;
-                    closeOverlay();
                     if(index<2)send(index==0?"spin":"spin10");
+                    else closeOverlay();
                 }
             });
             buttons.add(button).size(158,44).pad(5);
@@ -927,7 +931,7 @@ public class RaidTerminalMenu extends Menu {
                     }
                 });
             }
-            public void error(String reason){Gdx.app.postRunnable(()->{busy=false; panel.clearChildren();if (op.equals("case") || op.equals("case10")) {
+            public void error(String reason){Gdx.app.postRunnable(()->{closeOverlay(); panel.clearChildren();if (op.equals("case") || op.equals("case10")) {
                 label(panel,reason.equals("Недостаточно жетонов.") || reason.equals("Недостаточно средств.") ? "Недостаточно жетонов" : reason);
                 panel.row(); button(panel,"Назад",()->send("list")); return;
             }
@@ -1024,5 +1028,7 @@ public class RaidTerminalMenu extends Menu {
         layout.add(bottom).padTop(8).row();
 
         panel.add(layout);
+        panel.invalidateHierarchy();
+        panel.validate();
     }
 }
